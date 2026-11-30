@@ -1,0 +1,36 @@
+name: Daily Supabase Backup & Keep-Alive
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch data from Supabase & Save JSON
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p backups
+          DATE=$(date +%Y-%m-%d)
+          curl -s "${SUPABASE_URL}/rest/v1/students?select=*,accounts(phone,source),ledger(*)" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            -o "backups/club_backup_${DATE}.json"
+          echo "Backup completed for ${DATE}"
+
+      - name: Commit and push backup file to GitHub
+        run: |
+          git config user.name "Club Backup Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add backups/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto backup: $(date +%Y-%m-%d)" && git push)
