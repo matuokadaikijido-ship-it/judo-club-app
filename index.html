@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Judo Club — Attendance & Pass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .apple-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ==========================================
+    // 本番接続設定（設定完了済み）
+    // ==========================================
+    const SUPABASE_URL = 'https://zkzbyuplvjjwdtykcnbl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_XprsD5QfNy9RKQj5TDe-vg_2ygWQUFh';
+    const COACH_PASSCODE = '0000';
+
+    const PACKAGE_SESSIONS = 10;
+    const PACKAGE_PRICE_SAR = 1500;
+    const DEFAULT_SOURCES = ['Instagram', 'Friend / Referral', 'Walk-in', 'Website', 'Other'];
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ==========================================
+    // ユーティリティ
+    // ==========================================
+    const normalizePhone = (raw) => {
+      if (!raw) return '';
+      let digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('966')) digits = '0' + digits.slice(3);
+      if (digits.startsWith('5') && digits.length === 9) digits = '0' + digits;
+      return digits;
+    };
+
+    const formatDate = (iso) => {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+
+    const formatTime = (iso) => {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    };
+
+    // ==========================================
+    // QRコード描画コンポーネント
+    // ==========================================
+    const QRCodeCanvas = ({ url }) => {
+      const qrRef = useRef(null);
+      useEffect(() => {
+        if (!qrRef.current) return;
+        qrRef.current.innerHTML = '';
+        new QRCode(qrRef.current, {
+          text: url,
+          width: 220,
+          height: 220,
+          colorDark: '#1D1D1F',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }, [url]);
+      return <div ref={qrRef} className="inline-block p-4 bg-white rounded-3xl shadow-sm border border-gray-100" />;
+    };
+
+    // ==========================================
+    // スライド確定ボタン（Mis-tap防止）
+    // ==========================================
+    const SlideToConfirm = ({ label, onConfirm, disabled = false, color = 'bg-emerald-600' }) => {
+      const [progress, setProgress] = useState(0);
+      const [dragging, setDragging] = useState(false);
+      const trackRef = useRef(null);
+
+      const handleMove = (clientX) => {
+        if (!dragging || disabled || !trackRef.current) return;
+        const rect = trackRef.current.getBoundingClientRect();
+        const maxDist = rect.width - 52;
+        const pos = Math.max(0, Math.min(clientX - rect.left - 26, maxDist));
+        const pct = pos / maxDist;
+        setProgress(pct);
+        if (pct >= 0.92) {
+          setDragging(false);
+          setProgress(0);
+          onConfirm();
+        }
+      };
+
+      useEffect(() => {
+        const up = () => {
+          if (dragging) {
+            setDragging(false);
+            setProgress(0);
+          }
+        };
+        const moveMouse = (e) => handleMove(e.clientX);
+        const moveTouch = (e) => handleMove(e.touches[0].clientX);
+        window.addEventListener('mouseup', up);
+        window.addEventListener('mousemove', moveMouse);
+        window.addEventListener('touchend', up);
+        window.addEventListener('touchmove', moveTouch);
+        return () => {
+          window.removeEventListener('mouseup', up);
+          window.removeEventListener('mousemove', moveMouse);
+          window.removeEventListener('touchend', up);
+          window.removeEventListener('touchmove', moveTouch);
+        };
+      }, [dragging, disabled]);
+
+      return (
+        <div
+          ref={trackRef}
+          className={`relative h-14 rounded-full select-none overflow-hidden flex items-center justify-center transition-opacity ${
+            disabled ? 'bg-gray-200 opacity-50' : 'bg-gray-100 border border-gray-200'
+          }`}
+        >
+          <div
+            className={`absolute left-0 top-0 bottom-0 ${color} opacity-15 transition-all duration-75`}
+            style={{ width: `${progress * 100}%` }}
+          />
+          <span className="text-sm font-semibold text-gray-600 pointer-events-none z-10">
+            {label}
+          </span>
+          <div
+            onMouseDown={() => !disabled && setDragging(true)}
+            onTouchStart={() => !disabled && setDragging(true)}
+            style={{ transform: `translateX(${progress * 210}px)` }}
+            className={`absolute left-1.5 w-11 h-11 rounded-full ${color} text-white flex items-center justify-center shadow-md cursor-grab active:cursor-grabbing z-20 transition-transform duration-75`}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </div>
+        </div>
+      );
+    };
+
+    // ==========================================
+    // メインアプリケーション
+    // ==========================================
+    function App() {
+      const [mode, setMode] = useState('member'); // 'member' | 'coach'
+      const [showPasscodeModal, setShowPasscodeModal] = useState(false);
+      const [passcodeInput, setPasscodeInput] = useState('');
+      const [passcodeError, setPasscodeError] = useState(false);
+
+      // データベース状態
+      const [accounts, setAccounts] = useState([]);
+      const [students, setStudents] = useState([]);
+      const [ledger, setLedger] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [toast, setToast] = useState(null);
+
+      // 会員側状態
+      const [savedAccountId, setSavedAccountId] = useState(() => localStorage.getItem('judo_account_id') || null);
+      const [memberStep, setMemberStep] = useState('auto'); // 'auto' | 'register' | 'login' | 'checkin' | 'done'
+      const [selectedIds, setSelectedIds] = useState([]);
+      const [lastCheckinSummary, setLastCheckinSummary] = useState([]);
+
+      // 新規登録フォーム
+      const [regPhone, setRegPhone] = useState('');
+      const [regPin, setRegPin] = useState('');
+      const [regName, setRegName] = useState('');
+      const [regClass, setRegClass] = useState('kids');
+      const [regSource, setRegSource] = useState('Instagram');
+      const [isAddingSibling, setIsAddingSibling] = useState(false);
+
+      // ログインフォーム（別端末・機種変更時）
+      const [loginPhone, setLoginPhone] = useState('');
+      const [loginPin, setLoginPin] = useState('');
+
+      // コーチ管理画面状態
+      const [coachTab, setCoachTab] = useState('today'); // 'today' | 'members' | 'finance' | 'qr'
+      const [searchQuery, setSearchQuery] = useState('');
+      const [classFilter, setClassFilter] = useState('all'); // 'all' | 'kids' | 'adults'
+      const [statusFilter, setStatusFilter] = useState('active'); // 'active' | 'low' | 'archived'
+      const [selectedStudentId, setSelectedStudentId] = useState(null);
+      const [payMethod, setPayMethod] = useState('Bank Transfer');
+      const [adjustNote, setAdjustNote] = useState('');
+
+      const showToast = (msg, type = 'success') => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      // 初期データ取得＆リアルタイム購読
+      const fetchAllData = async () => {
+        try {
+          const [accRes, stuRes, ledRes] = await Promise.all([
+            supabaseClient.from('accounts').select('*').order('created_at', { ascending: false }),
+            supabaseClient.from('students').select('*').order('created_at', { ascending: true }),
+            supabaseClient.from('ledger').select('*').order('created_at', { ascending: false })
+          ]);
+          if (accRes.data) setAccounts(accRes.data);
+          if (stuRes.data) setStudents(stuRes.data);
+          if (ledRes.data) setLedger(ledRes.data);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      useEffect(() => {
+        fetchAllData();
+        const channel = supabaseClient
+          .channel('club-realtime')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'accounts' }, fetchAllData)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, fetchAllData)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'ledger' }, fetchAllData)
+          .subscribe();
+        return () => supabaseClient.removeChannel(channel);
+      }, []);
+
+      // 生徒ごとの残数計算（台帳からの派生計算）
+      const studentStats = useMemo(() => {
+        const map = {};
+        students.forEach((s) => {
+          const entries = ledger.filter((l) => l.student_id === s.id);
+          const remaining = entries.reduce((sum, l) => sum + (l.delta || 0), 0);
+          const totalPurchased = entries
+            .filter((l) => l.type === 'purchase')
+            .reduce((sum, l) => sum + (l.delta || 0), 0);
+          const totalAttended = entries.filter(
+            (l) => l.type === 'checkin' || l.type === 'trial_checkin'
+          ).length;
+          const lastCheckin = entries.find(
+            (l) => l.type === 'checkin' || l.type === 'trial_checkin'
+          );
+          map[s.id] = { remaining, totalPurchased, totalAttended, lastCheckin, entries };
+        });
+        return map;
+      }, [students, ledger]);
+
+      // 端末に保存された家族アカウント
+      const currentAccount = useMemo(
+        () => accounts.find((a) => a.id === savedAccountId) || null,
+        [accounts, savedAccountId]
+      );
+      const familyStudents = useMemo(
+        () => students.filter((s) => s.account_id === savedAccountId && s.status !== 'archived'),
+        [students, savedAccountId]
+      );
+
+      useEffect(() => {
+        if (loading) return;
+        if (currentAccount && familyStudents.length > 0) {
+          if (memberStep === 'auto') {
+            setMemberStep('checkin');
+            setSelectedIds(familyStudents.map((s) => s.id));
+          }
+        } else if (memberStep === 'auto') {
+          setMemberStep('register');
+        }
+      }, [loading, currentAccount, familyStudents]);
+
+      // 新規登録＋そのまま通常チェックイン（-1消費）
+      const handleRegisterAndCheckin = async (e) => {
+        e.preventDefault();
+        const phone = normalizePhone(regPhone);
+        if (!phone || regPin.length !== 4 || !regName.trim()) {
+          showToast('Please enter phone, 4-digit PIN, and name.', 'error');
+          return;
+        }
+
+        try {
+          let account = accounts.find((a) => a.phone === phone);
+          if (!account) {
+            const { data: newAcc, error: accErr } = await supabaseClient
+              .from('accounts')
+              .insert([{ phone, pin: regPin, source: regSource }])
+              .select()
+              .single();
+            if (accErr) throw accErr;
+            account = newAcc;
+          } else if (account.pin !== regPin) {
+            showToast('This phone is already registered. Incorrect PIN.', 'error');
+            return;
+          }
+
+          const { data: newStu, error: stuErr } = await supabaseClient
+            .from('students')
+            .insert([{
+              account_id: account.id,
+              name: regName.trim(),
+              class_type: regClass,
+              status: 'active',
+              is_trial: false
+            }])
+            .select()
+            .single();
+          if (stuErr) throw stuErr;
+
+          // 通常チェックインとして -1 を記録
+          const { error: ledErr } = await supabaseClient.from('ledger').insert([{
+            student_id: newStu.id,
+            delta: -1,
+            amount_sar: 0,
+            type: 'checkin',
+            note: 'Class Check-in'
+          }]);
+          if (ledErr) throw ledErr;
+
+          localStorage.setItem('judo_account_id', account.id);
+          setSavedAccountId(account.id);
+          setLastCheckinSummary([{ name: newStu.name, remaining: -1 }]);
+          setMemberStep('done');
+          setRegName('');
+          await fetchAllData();
+        } catch (err) {
+          console.error(err);
+          showToast('Registration failed. Please try again.', 'error');
+        }
+      };
+
+      // 兄弟追加
+      const handleAddSibling = async (e) => {
+        e.preventDefault();
+        if (!currentAccount || !regName.trim()) return;
+        try {
+          const { data: newStu, error } = await supabaseClient
+            .from('students')
+            .insert([{
+              account_id: currentAccount.id,
+              name: regName.trim(),
+              class_type: regClass,
+              status: 'active',
+              is_trial: false
+            }])
+            .select()
+            .single();
+          if (error) throw error;
+          setRegName('');
+          setIsAddingSibling(false);
+          await fetchAllData();
+          setSelectedIds((prev) => [...prev, newStu.id]);
+          showToast(`${newStu.name} added!`);
+        } catch (err) {
+          showToast('Could not add member.', 'error');
+        }
+      };
+
+      // 既存アカウントログイン（別スマホ・機種変更用）
+      const handleLogin = (e) => {
+        e.preventDefault();
+        const phone = normalizePhone(loginPhone);
+        const found = accounts.find((a) => a.phone === phone && a.pin === loginPin);
+        if (!found) {
+          showToast('Phone number or PIN does not match.', 'error');
+          return;
+        }
+        localStorage.setItem('judo_account_id', found.id);
+        setSavedAccountId(found.id);
+        setMemberStep('checkin');
+        showToast('Welcome back!');
+      };
+
+      // ワンタップ出席確定（複数人同時対応・一律 -1）
+      const handleConfirmCheckin = async () => {
+        if (selectedIds.length === 0) return;
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        try {
+          const summary = [];
+          for (const sid of selectedIds) {
+            const stu = students.find((s) => s.id === sid);
+            const stats = studentStats[sid] || { remaining: 0 };
+
+            // 同日重複チェックイン防止
+            const alreadyToday = ledger.some(
+              (l) =>
+                l.student_id === sid &&
+                (l.type === 'checkin' || l.type === 'trial_checkin') &&
+                l.created_at.slice(0, 10) === todayStr
+            );
+            if (alreadyToday) {
+              summary.push({ name: stu.name, remaining: stats.remaining, already: true });
+              continue;
+            }
+
+            const delta = -1;
+            await supabaseClient.from('ledger').insert([{
+              student_id: sid,
+              delta,
+              amount_sar: 0,
+              type: 'checkin',
+              note: 'Class Check-in'
+            }]);
+
+            summary.push({
+              name: stu.name,
+              remaining: stats.remaining + delta
+            });
+          }
+
+          setLastCheckinSummary(summary);
+          setMemberStep('done');
+          await fetchAllData();
+        } catch (err) {
+          showToast('Check-in failed. Try again.', 'error');
+        }
+      };
+
+      // コーチ操作：10回券（1,500 SAR）入金確定
+      const handleRecordPurchase = async (studentId) => {
+        try {
+          await supabaseClient.from('ledger').insert([{
+            student_id: studentId,
+            delta: PACKAGE_SESSIONS,
+            amount_sar: PACKAGE_PRICE_SAR,
+            payment_method: payMethod,
+            type: 'purchase',
+            note: `10-Session Package (${payMethod})`
+          }]);
+          await fetchAllData();
+          showToast(`+10 Sessions (${PACKAGE_PRICE_SAR} SAR) recorded!`);
+        } catch (err) {
+          showToast('Failed to record payment.', 'error');
+        }
+      };
+
+      // コーチ操作：手動回数調整（+1 / -1）
+      const handleManualAdjust = async (studentId, delta) => {
+        try {
+          await supabaseClient.from('ledger').insert([{
+            student_id: studentId,
+            delta,
+            amount_sar: 0,
+            type: 'adjust',
+            note: adjustNote.trim() || (delta > 0 ? 'Coach +1 adjustment' : 'Coach -1 adjustment')
+          }]);
+          setAdjustNote('');
+          await fetchAllData();
+          showToast(`Balance adjusted (${delta > 0 ? '+' : ''}${delta})`);
+        } catch (err) {
+          showToast('Adjustment failed.', 'error');
+        }
+      };
+
+      // コーチ操作：休会・アーカイブ切替
+      const handleToggleArchive = async (student) => {
+        const nextStatus = student.status === 'archived' ? 'active' : 'archived';
+        await supabaseClient.from('students').update({ status: nextStatus }).eq('id', student.id);
+        await fetchAllData();
+        showToast(nextStatus === 'archived' ? 'Member archived' : 'Member restored');
+      };
+
+      // コーチ認証
+      const handleCoachUnlock = (e) => {
+        e.preventDefault();
+        if (passcodeInput === COACH_PASSCODE) {
+          setMode('coach');
+          setShowPasscodeModal(false);
+          setPasscodeInput('');
+          setPasscodeError(false);
+        } else {
+          setPasscodeError(true);
+        }
+      };
+
+      // 本日の出席リスト
+      const todayCheckins = useMemo(() => {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        return ledger
+          .filter(
+            (l) =>
+              (l.type === 'checkin' || l.type === 'trial_checkin') &&
+              l.created_at.slice(0, 10) === todayStr
+          )
+          .map((l) => {
+            const stu = students.find((s) => s.id === l.student_id);
+            const acc = stu ? accounts.find((a) => a.id === stu.account_id) : null;
+            return { ...l, student: stu, account: acc };
+          })
+          .filter((item) => item.student);
+      }, [ledger, students, accounts]);
+
+      // 財務集計（Stripe風指標）
+      const financeStats = useMemo(() => {
+        const now = new Date();
+        const thisMonth = now.toISOString().slice(0, 7);
+        const purchases = ledger.filter((l) => l.type === 'purchase');
+        const monthRevenue = purchases
+          .filter((l) => l.created_at.slice(0, 7) === thisMonth)
+          .reduce((sum, l) => sum + (l.amount_sar || 0), 0);
+        const totalRevenue = purchases.reduce((sum, l) => sum + (l.amount_sar || 0), 0);
+        const bankRevenue = purchases
+          .filter((l) => l.payment_method === 'Bank Transfer')
+          .reduce((sum, l) => sum + (l.amount_sar || 0), 0);
+        const cashRevenue = purchases
+          .filter((l) => l.payment_method === 'Cash')
+          .reduce((sum, l) => sum + (l.amount_sar || 0), 0);
+
+        const activeStudents = students.filter((s) => s.status !== 'archived');
+        const lowBalanceCount = activeStudents.filter((s) => {
+          const st = studentStats[s.id];
+          return st && st.remaining <= 2;
+        }).length;
+
+        return {
+          monthRevenue,
+          totalRevenue,
+          bankRevenue,
+          cashRevenue,
+          activeCount: activeStudents.length,
+          lowBalanceCount
+        };
+      }, [ledger, students, studentStats]);
+
+      // フィルタリング済み会員リスト
+      const filteredStudents = useMemo(() => {
+        return students.filter((s) => {
+          const acc = accounts.find((a) => a.id === s.account_id);
+          const stats = studentStats[s.id] || { remaining: 0 };
+
+          if (statusFilter === 'archived') {
+            if (s.status !== 'archived') return false;
+          } else {
+            if (s.status === 'archived') return false;
+            if (statusFilter === 'low' && stats.remaining > 2) return false;
+          }
+
+          if (classFilter !== 'all' && s.class_type !== classFilter) return false;
+
+          if (searchQuery.trim()) {
+            const q = searchQuery.toLowerCase();
+            const matchName = s.name.toLowerCase().includes(q);
+            const matchPhone = acc && acc.phone.includes(q);
+            if (!matchName && !matchPhone) return false;
+          }
+          return true;
+        });
+      }, [students, accounts, studentStats, statusFilter, classFilter, searchQuery]);
+
+      // CSVエクスポート
+      const handleExportCSV = () => {
+        const headers = ['Name', 'Class', 'Phone', 'Source', 'Remaining Sessions', 'Total Attended', 'Status'];
+        const rows = students.map((s) => {
+          const acc = accounts.find((a) => a.id === s.account_id);
+          const st = studentStats[s.id] || { remaining: 0, totalAttended: 0 };
+          return [
+            `"${s.name}"`,
+            s.class_type,
+            acc ? `"${acc.phone}"` : '',
+            acc ? `"${acc.source}"` : '',
+            st.remaining,
+            st.totalAttended,
+            s.status
+          ].join(',');
+        });
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `judo_club_members_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      };
+
+      const selectedStudent = students.find((s) => s.id === selectedStudentId) || null;
+      const appUrl = window.location.href.split('?')[0];
+
+      if (loading) {
+        return (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-gray-200 border-t-black rounded-full animate-spin" />
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen pb-16">
+          {/* トースト通知 */}
+          {toast && (
+            <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-gray-900 text-white text-sm font-medium shadow-xl flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full ${toast.type === 'error' ? 'bg-red-400' : 'bg-emerald-400'}`} />
+              {toast.msg}
+            </div>
+          )}
+
+          {/* コーチ認証モーダル */}
+          {showPasscodeModal && (
+            <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-5">
+              <div className="apple-card w-full max-w-xs p-6 text-center">
+                <h3 className="text-lg font-bold">Coach Access</h3>
+                <p className="text-xs text-gray-500 mt-1 mb-4">Enter 4-digit coach passcode</p>
+                <form onSubmit={handleCoachUnlock} className="space-y-4">
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    autoFocus
+                    placeholder="••••"
+                    value={passcodeInput}
+                    onChange={(e) => setPasscodeInput(e.target.value.replace(/\D/g, ''))}
+                    className={`w-full h-12 rounded-xl bg-gray-100 text-center text-2xl tracking-[0.5em] font-bold outline-none border ${
+                      passcodeError ? 'border-red-500' : 'border-transparent focus:border-black'
+                    }`}
+                  />
+                  {passcodeError && <p className="text-xs text-red-500">Incorrect passcode</p>}
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPasscodeModal(false);
+                        setPasscodeInput('');
+                        setPasscodeError(false);
+                      }}
+                      className="flex-1 h-11 rounded-xl bg-gray-100 text-xs font-semibold text-gray-600"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 h-11 rounded-xl bg-black text-white text-xs font-semibold"
+                    >
+                      Unlock
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* トップヘッダー */}
+          <header className="sticky top-0 z-30 bg-[#F5F5F7]/85 backdrop-blur-md border-b border-gray-200/60">
+            <div className="max-w-2xl mx-auto px-5 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-bold text-base shadow-sm">
+                  柔
+                </div>
+                <div>
+                  <h1 className="text-base font-bold tracking-tight leading-tight">Riyadh Judo Club</h1>
+                  <p className="text-[11px] text-gray-500 font-medium">
+                    {mode === 'coach' ? 'Coach Console' : 'Attendance & Pass'}
+                  </p>
+                </div>
+              </div>
+
+              {mode === 'member' ? (
+                <button
+                  onClick={() => setShowPasscodeModal(true)}
+                  className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-black transition"
+                  title="Coach Admin"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                  </svg>
+                </button>
+              ) : (
+                <button
+                  onClick={() => setMode('member')}
+                  className="px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Exit Coach View
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* ========================================== */}
+          {/* 1. 会員・保護者側ビュー                    */}
+          {/* ========================================== */}
+          {mode === 'member' && (
+            <main className="max-w-md mx-auto px-5 pt-6">
+              {/* STEP A: 初回登録＆そのままチェックイン */}
+              {memberStep === 'register' && (
+                <div className="apple-card p-6">
+                  <div className="mb-6">
+                    <span className="inline-block px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold mb-2">
+                      New Member Registration
+                    </span>
+                    <h2 className="text-2xl font-bold tracking-tight">Welcome to the Dojo</h2>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Register once to check in for today’s session and track your 10-session pass.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleRegisterAndCheckin} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                        Student Full Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Tariq Al-Qahtani"
+                        value={regName}
+                        onChange={(e) => setRegName(e.target.value)}
+                        className="w-full h-12 px-4 rounded-xl bg-gray-100/80 border border-transparent focus:bg-white focus:border-black outline-none text-base transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                        Class Division
+                      </label>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {[
+                          { id: 'kids', label: 'Kids Class', sub: 'Ages 6–14' },
+                          { id: 'adults', label: 'Adults Class', sub: 'Ages 15+' }
+                        ].map((c) => (
+                          <button
+                            type="button"
+                            key={c.id}
+                            onClick={() => setRegClass(c.id)}
+                            className={`p-3.5 rounded-xl border text-left transition ${
+                              regClass === c.id
+                                ? 'border-black bg-black text-white'
+                                : 'border-gray-200 bg-white text-gray-800'
+                            }`}
+                          >
+                            <div className="font-semibold text-sm">{c.label}</div>
+                            <div className={`text-xs mt-0.5 ${regClass === c.id ? 'text-gray-300' : 'text-gray-400'}`}>
+                              {c.sub}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div className="col-span-2">
+                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                          Mobile Number
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          placeholder="05XXXXXXXX"
+                          value={regPhone}
+                          onChange={(e) => setRegPhone(e.target.value)}
+                          className="w-full h-12 px-4 rounded-xl bg-gray-100/80 border border-transparent focus:bg-white focus:border-black outline-none text-base tabular-nums transition"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                          4-Digit PIN
+                        </label>
+                        <input
+                          type="password"
+                          inputMode="numeric"
+                          maxLength={4}
+                          required
+                          placeholder="••••"
+                          value={regPin}
+                          onChange={(e) => setRegPin(e.target.value.replace(/\D/g, ''))}
+                          className="w-full h-12 px-3 rounded-xl bg-gray-100/80 border border-transparent focus:bg-white focus:border-black outline-none text-center text-lg tracking-widest tabular-nums transition"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+                        How did you find us?
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {DEFAULT_SOURCES.map((src) => (
+                          <button
+                            type="button"
+                            key={src}
+                            onClick={() => setRegSource(src)}
+                            className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
+                              regSource === src
+                                ? 'bg-gray-900 text-white'
+                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            }`}
+                          >
+                            {src}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full h-14 mt-2 rounded-2xl bg-black text-white font-semibold text-base shadow-sm active:scale-[0.99] transition"
+                    >
+                      Register & Check In Now
+                    </button>
+                  </form>
+
+                  <div className="mt-5 pt-4 border-t border-gray-100 text-center">
+                    <button
+                      onClick={() => setMemberStep('login')}
+                      className="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      Already registered on another phone? Sign in
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP B: 別スマホログイン */}
+              {memberStep === 'login' && (
+                <div className="apple-card p-6">
+                  <h2 className="text-2xl font-bold tracking-tight">Find Your Pass</h2>
+                  <p className="text-sm text-gray-500 mt-1 mb-6">
+                    Enter your registered mobile number and 4-digit PIN.
+                  </p>
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">
+                        Mobile Number
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="05XXXXXXXX"
+                        value={loginPhone}
+                        onChange={(e) => setLoginPhone(e.target.value)}
+                        className="w-full h-12 px-4 rounded-xl bg-gray-100/80 outline-none focus:bg-white focus:border-black border border-transparent text-base tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">
+                        4-Digit PIN
+                      </label>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        required
+                        placeholder="••••"
+                        value={loginPin}
+                        onChange={(e) => setLoginPin(e.target.value.replace(/\D/g, ''))}
+                        className="w-full h-12 px-4 rounded-xl bg-gray-100/80 outline-none focus:bg-white focus:border-black border border-transparent text-lg tracking-widest tabular-nums"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full h-14 rounded-2xl bg-black text-white font-semibold text-base"
+                    >
+                      Continue to Check-In
+                    </button>
+                  </form>
+                  <div className="mt-5 pt-4 border-t border-gray-100 text-center">
+                    <button
+                      onClick={() => setMemberStep('register')}
+                      className="text-xs font-semibold text-gray-500 hover:text-black"
+                    >
+                      ← Back to New Registration
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP C: 2回目以降のワンタップ出席画面 */}
+              {memberStep === 'checkin' && currentAccount && (
+                <div className="space-y-4">
+                  <div className="apple-card p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                          Family Pass • {currentAccount.phone}
+                        </p>
+                        <h2 className="text-2xl font-bold tracking-tight mt-0.5">Select Attending</h2>
+                      </div>
+                      <button
+                        onClick={() => {
+                          localStorage.removeItem('judo_account_id');
+                          setSavedAccountId(null);
+                          setMemberStep('register');
+                        }}
+                        className="text-xs text-gray-400 hover:text-gray-700"
+                      >
+                        Switch
+                      </button>
+                    </div>
+
+                    <div className="space-y-3">
+                      {familyStudents.map((stu) => {
+                        const stats = studentStats[stu.id] || { remaining: 0 };
+                        const checked = selectedIds.includes(stu.id);
+                        const isLow = stats.remaining <= 2;
+
+                        return (
+                          <div
+                            key={stu.id}
+                            onClick={() =>
+                              setSelectedIds((prev) =>
+                                prev.includes(stu.id) ? prev.filter((id) => id !== stu.id) : [...prev, stu.id]
+                              )
+                            }
+                            className={`p-4 rounded-2xl border-2 cursor-pointer transition flex items-center justify-between ${
+                              checked
+                                ? 'border-black bg-gray-50/80'
+                                : 'border-gray-100 bg-white opacity-70'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3.5">
+                              <div
+                                className={`w-6 h-6 rounded-full flex items-center justify-center border transition ${
+                                  checked ? 'bg-black border-black text-white' : 'border-gray-300'
+                                }`}
+                              >
+                                {checked && (
+                                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                  </svg>
+                                )}
+                              </div>
+                              <div>
+                                <div className="font-bold text-base">{stu.name}</div>
+                                <div className="text-xs text-gray-500 capitalize">{stu.class_type} Class</div>
+                              </div>
+                            </div>
+
+                            <div className="text-right">
+                              <div
+                                className={`text-xl font-extrabold tabular-nums leading-none ${
+                                  stats.remaining <= 0
+                                    ? 'text-red-600'
+                                    : isLow
+                                    ? 'text-amber-600'
+                                    : 'text-gray-900'
+                                }`}
+                              >
+                                {stats.remaining}
+                              </div>
+                              <div className="text-[11px] text-gray-400 font-medium mt-0.5">
+                                sessions left
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* 兄弟追加フォーム */}
+                    {!isAddingSibling ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsAddingSibling(true)}
+                        className="mt-4 w-full py-2.5 rounded-xl border border-dashed border-gray-300 text-xs font-semibold text-gray-500 hover:text-black hover:border-gray-400 transition"
+                      >
+                        + Add Sibling / Family Member
+                      </button>
+                    ) : (
+                      <form onSubmit={handleAddSibling} className="mt-4 p-4 rounded-2xl bg-gray-50 space-y-3">
+                        <div className="text-xs font-bold text-gray-700">New Family Member</div>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Full Name"
+                          value={regName}
+                          onChange={(e) => setRegName(e.target.value)}
+                          className="w-full h-11 px-3.5 rounded-xl bg-white border border-gray-200 text-sm outline-none"
+                        />
+                        <div className="flex gap-2">
+                          {['kids', 'adults'].map((c) => (
+                            <button
+                              type="button"
+                              key={c}
+                              onClick={() => setRegClass(c)}
+                              className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize ${
+                                regClass === c ? 'bg-black text-white' : 'bg-white border border-gray-200 text-gray-600'
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setIsAddingSibling(false)}
+                            className="flex-1 py-2.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            className="flex-1 py-2.5 rounded-xl bg-black text-white text-xs font-semibold"
+                          >
+                            Save Member
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    <button
+                      disabled={selectedIds.length === 0}
+                      onClick={handleConfirmCheckin}
+                      className="w-full h-14 mt-6 rounded-2xl bg-black disabled:bg-gray-300 text-white font-semibold text-base shadow-sm active:scale-[0.99] transition"
+                    >
+                      Confirm Check-In ({selectedIds.length})
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP D: チェックイン完了画面 */}
+              {memberStep === 'done' && (
+                <div className="apple-card p-7 text-center">
+                  <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                  <h2 className="text-2xl font-bold tracking-tight">Checked In!</h2>
+                  <p className="text-sm text-gray-500 mt-1 mb-6">
+                    Have a great training session today.
+                  </p>
+
+                  <div className="space-y-2.5 text-left mb-6">
+                    {lastCheckinSummary.map((item, idx) => (
+                      <div key={idx} className="p-4 rounded-2xl bg-gray-50 flex items-center justify-between">
+                        <div>
+                          <div className="font-bold text-sm">{item.name}</div>
+                          <div className="text-xs text-gray-500">
+                            {item.already ? 'Already checked in today' : '1 session used'}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span
+                            className={`text-lg font-extrabold tabular-nums ${
+                              item.remaining <= 0
+                                ? 'text-red-600'
+                                : item.remaining <= 2
+                                ? 'text-amber-600'
+                                : 'text-gray-900'
+                            }`}
+                          >
+                            {item.remaining}
+                          </span>
+                          <span className="text-xs text-gray-400 ml-1">left</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {lastCheckinSummary.some((i) => i.remaining <= 2) && (
+                    <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/70 text-amber-900 text-xs text-left mb-6">
+                      <strong>Pass Renewal Reminder:</strong> Please renew your 10-session pass (1,500 SAR) with the coach via Bank Transfer or Cash.
+                    </div>
+                  )}
+
+                  <button
+                    onClick={() => setMemberStep('checkin')}
+                    className="w-full h-12 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition"
+                  >
+                    Done
+                  </button>
+                </div>
+              )}
+            </main>
+          )}
+
+          {/* ========================================== */}
+          {/* 2. コーチ管理画面ビュー（Stripe風明瞭UI）  */}
+          {/* ========================================== */}
+          {mode === 'coach' && (
+            <main className="max-w-2xl mx-auto px-5 pt-5">
+              {/* ナビゲーションピル */}
+              <div className="flex gap-1.5 p-1 bg-gray-200/70 rounded-2xl mb-5 overflow-x-auto no-scrollbar">
+                {[
+                  { id: 'today', label: `Today (${todayCheckins.length})` },
+                  { id: 'members', label: `Members (${financeStats.activeCount})` },
+                  { id: 'finance', label: 'Revenue' },
+                  { id: 'qr', label: 'Dojo QR' }
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => {
+                      setCoachTab(t.id);
+                      setSelectedStudentId(null);
+                    }}
+                    className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                      coachTab === t.id ? 'bg-white text-black shadow-sm' : 'text-gray-600 hover:text-black'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* TAB 1: 本日の出席者リアルタイム一覧 */}
+              {coachTab === 'today' && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="apple-card p-4">
+                      <div className="text-xs font-medium text-gray-500">Checked In Today</div>
+                      <div className="text-2xl font-extrabold tabular-nums mt-1">{todayCheckins.length}</div>
+                    </div>
+                    <div className="apple-card p-4">
+                      <div className="text-xs font-medium text-gray-500">Low / Unpaid (≤2)</div>
+                      <div className="text-2xl font-extrabold tabular-nums text-amber-600 mt-1">
+                        {financeStats.lowBalanceCount}
+                      </div>
+                    </div>
+                    <div className="apple-card p-4">
+                      <div className="text-xs font-medium text-gray-500">Active Members</div>
+                      <div className="text-2xl font-extrabold tabular-nums text-gray-900 mt-1">
+                        {financeStats.activeCount}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="apple-card p-5">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-bold text-base">Today’s Mat Attendance</h3>
+                      <span className="text-xs text-gray-400">{formatDate(new Date().toISOString())}</span>
+                    </div>
+
+                    {todayCheckins.length === 0 ? (
+                      <div className="py-10 text-center text-sm text-gray-400">
+                        No check-ins recorded yet today.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-gray-100">
+                        {todayCheckins.map((item) => {
+                          const st = studentStats[item.student.id] || { remaining: 0 };
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={() => {
+                                setSelectedStudentId(item.student.id);
+                                setCoachTab('members');
+                              }}
+                              className="py-3.5 flex items-center justify-between cursor-pointer hover:bg-gray-50/70 -mx-2 px-2 rounded-xl transition"
+                            >
+                              <div>
+                                <div className="font-bold text-sm flex items-center gap-2">
+                                  {item.student.name}
+                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 capitalize">
+                                    {item.student.class_type}
+                                  </span>
+                                </div>
+                                <div className="text-xs text-gray-400 mt-0.5 tabular-nums">
+                                  {formatTime(item.created_at)} • {item.account?.phone || '-'}
+                                </div>
+                              </div>
+
+                              <div className="text-right">
+                                <span
+                                  className={`px-2.5 py-1 rounded-full text-xs font-bold tabular-nums ${
+                                    st.remaining <= 0
+                                      ? 'bg-red-50 text-red-600'
+                                      : st.remaining <= 2
+                                      ? 'bg-amber-50 text-amber-700'
+                                      : 'bg-emerald-50 text-emerald-700'
+                                  }`}
+                                >
+                                  {st.remaining} left
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: 会員名簿＆個別操作 */}
+              {coachTab === 'members' && !selectedStudent && (
+                <div className="space-y-4">
+                  <div className="apple-card p-4 space-y-3">
+                    <input
+                      type="text"
+                      placeholder="Search by student name or phone..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full h-11 px-4 rounded-xl bg-gray-100/80 text-sm outline-none focus:bg-white focus:border-black border border-transparent"
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: 'active', label: 'Active' },
+                        { id: 'low', label: 'Low / Unpaid (≤2)' },
+                        { id: 'archived', label: 'Archived' }
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          onClick={() => setStatusFilter(f.id)}
+                          className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                            statusFilter === f.id ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                      <div className="w-px h-5 bg-gray-200 mx-1 self-center" />
+                      {['all', 'kids', 'adults'].map((c) => (
+                        <button
+                          key={c}
+                          onClick={() => setClassFilter(c)}
+                          className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${
+                            classFilter === c ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="apple-card divide-y divide-gray-100 overflow-hidden">
+                    {filteredStudents.length === 0 ? (
+                      <div className="p-8 text-center text-sm text-gray-400">No matching members.</div>
+                    ) : (
+                      filteredStudents.map((s) => {
+                        const acc = accounts.find((a) => a.id === s.account_id);
+                        const st = studentStats[s.id] || { remaining: 0 };
+
+                        return (
+                          <div
+                            key={s.id}
+                            onClick={() => setSelectedStudentId(s.id)}
+                            className="p-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer transition"
+                          >
+                            <div>
+                              <div className="font-bold text-sm flex items-center gap-2">
+                                {s.name}
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-600 capitalize">
+                                  {s.class_type}
+                                </span>
+                              </div>
+                              <div className="text-xs text-gray-400 mt-0.5 tabular-nums">
+                                {acc?.phone} • {acc?.source}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <div className="text-right">
+                                <div
+                                  className={`text-base font-extrabold tabular-nums ${
+                                    st.remaining <= 0
+                                      ? 'text-red-600'
+                                      : st.remaining <= 2
+                                      ? 'text-amber-600'
+                                      : 'text-gray-900'
+                                  }`}
+                                >
+                                  {st.remaining}
+                                </div>
+                                <div className="text-[10px] text-gray-400">sessions</div>
+                              </div>
+                              <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                              </svg>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 生徒詳細・1,500 SAR入金アクション */}
+              {coachTab === 'members' && selectedStudent && (
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setSelectedStudentId(null)}
+                    className="text-xs font-semibold text-gray-500 hover:text-black flex items-center gap-1"
+                  >
+                    ← Back to Members
+                  </button>
+
+                  {(() => {
+                    const acc = accounts.find((a) => a.id === selectedStudent.account_id);
+                    const st = studentStats[selectedStudent.id] || {
+                      remaining: 0,
+                      totalPurchased: 0,
+                      totalAttended: 0,
+                      entries: []
+                    };
+                    return (
+                      <>
+                        <div className="apple-card p-6">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <span className="px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700 text-xs font-semibold capitalize">
+                                {selectedStudent.class_type} Class
+                              </span>
+                              <h2 className="text-2xl font-bold mt-2">{selectedStudent.name}</h2>
+                              <p className="text-xs text-gray-500 mt-1 tabular-nums">
+                                Phone: {acc?.phone} • PIN: {acc?.pin} • Via: {acc?.source}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <div
+                                className={`text-3xl font-extrabold tabular-nums ${
+                                  st.remaining <= 0
+                                    ? 'text-red-600'
+                                    : st.remaining <= 2
+                                    ? 'text-amber-600'
+                                    : 'text-gray-900'
+                                }`}
+                              >
+                                {st.remaining}
+                              </div>
+                              <div className="text-xs text-gray-400">Sessions Left</div>
+                            </div>
+                          </div>
+
+                          {/* 10回券（1,500 SAR）入金記録 */}
+                          <div className="mt-6 pt-5 border-t border-gray-100">
+                            <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2.5">
+                              Record 10-Session Package (1,500 SAR)
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 mb-3">
+                              {['Bank Transfer', 'Cash'].map((m) => (
+                                <button
+                                  key={m}
+                                  type="button"
+                                  onClick={() => setPayMethod(m)}
+                                  className={`py-2.5 rounded-xl text-xs font-semibold border transition ${
+                                    payMethod === m
+                                      ? 'border-black bg-black text-white'
+                                      : 'border-gray-200 bg-white text-gray-700'
+                                  }`}
+                                >
+                                  {m}
+                                </button>
+                              ))}
+                            </div>
+                            <SlideToConfirm
+                              label={`Slide to Add +10 (${payMethod})`}
+                              onConfirm={() => handleRecordPurchase(selectedStudent.id)}
+                            />
+                          </div>
+
+                          {/* 手動微調整（+1 / -1） */}
+                          <div className="mt-6 pt-5 border-t border-gray-100">
+                            <div className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                              Manual Balance Adjustment
+                            </div>
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                placeholder="Reason (optional)"
+                                value={adjustNote}
+                                onChange={(e) => setAdjustNote(e.target.value)}
+                                className="flex-1 h-10 px-3 rounded-xl bg-gray-100 text-xs outline-none"
+                              />
+                              <button
+                                onClick={() => handleManualAdjust(selectedStudent.id, 1)}
+                                className="px-4 h-10 rounded-xl bg-gray-900 text-white text-xs font-bold"
+                              >
+                                +1
+                              </button>
+                              <button
+                                onClick={() => handleManualAdjust(selectedStudent.id, -1)}
+                                className="px-4 h-10 rounded-xl bg-gray-200 text-gray-800 text-xs font-bold"
+                              >
+                                -1
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="mt-5 pt-4 border-t border-gray-100 flex justify-end">
+                            <button
+                              onClick={() => handleToggleArchive(selectedStudent)}
+                              className="text-xs font-semibold text-gray-400 hover:text-red-600"
+                            >
+                              {selectedStudent.status === 'archived' ? 'Restore Member' : 'Archive / Pause Member'}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* 不変台帳履歴 */}
+                        <div className="apple-card p-5">
+                          <h3 className="font-bold text-sm mb-3">Ledger History</h3>
+                          <div className="divide-y divide-gray-100">
+                            {st.entries.length === 0 ? (
+                              <div className="py-4 text-xs text-gray-400 text-center">No history yet</div>
+                            ) : (
+                              st.entries.map((entry) => (
+                                <div key={entry.id} className="py-2.5 flex items-center justify-between text-xs">
+                                  <div>
+                                    <div className="font-semibold text-gray-800">{entry.note || entry.type}</div>
+                                    <div className="text-gray-400 tabular-nums">
+                                      {formatDate(entry.created_at)} • {formatTime(entry.created_at)}
+                                    </div>
+                                  </div>
+                                  <div className="text-right tabular-nums">
+                                    <div
+                                      className={`font-bold ${
+                                        entry.delta > 0
+                                          ? 'text-emerald-600'
+                                          : entry.delta < 0
+                                          ? 'text-gray-800'
+                                          : 'text-blue-600'
+                                      }`}
+                                    >
+                                      {entry.delta > 0 ? `+${entry.delta}` : entry.delta}
+                                    </div>
+                                    {entry.amount_sar > 0 && (
+                                      <div className="text-[11px] text-gray-400">{entry.amount_sar} SAR</div>
+                                    )}
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* TAB 3: 財務・売上ダッシュボード */}
+              {coachTab === 'finance' && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="apple-card p-5">
+                      <div className="text-xs font-medium text-gray-500">This Month Revenue</div>
+                      <div className="text-2xl font-extrabold tabular-nums mt-1">
+                        {financeStats.monthRevenue.toLocaleString()} <span className="text-xs font-semibold">SAR</span>
+                      </div>
+                    </div>
+                    <div className="apple-card p-5">
+                      <div className="text-xs font-medium text-gray-500">All-Time Revenue</div>
+                      <div className="text-2xl font-extrabold tabular-nums mt-1">
+                        {financeStats.totalRevenue.toLocaleString()} <span className="text-xs font-semibold">SAR</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="apple-card p-5 space-y-3">
+                    <h3 className="font-bold text-sm">Payment Method Breakdown</h3>
+                    <div className="flex justify-between text-sm py-2 border-b border-gray-100">
+                      <span className="text-gray-600">Bank Transfer</span>
+                      <span className="font-bold tabular-nums">{financeStats.bankRevenue.toLocaleString()} SAR</span>
+                    </div>
+                    <div className="flex justify-between text-sm py-2">
+                      <span className="text-gray-600">Cash</span>
+                      <span className="font-bold tabular-nums">{financeStats.cashRevenue.toLocaleString()} SAR</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleExportCSV}
+                    className="w-full h-12 rounded-2xl bg-white border border-gray-200 text-xs font-bold text-gray-800 hover:bg-gray-50 transition"
+                  >
+                    Download Member & Balance CSV
+                  </button>
+                </div>
+              )}
+
+              {/* TAB 4: 掲示用QRコード */}
+              {coachTab === 'qr' && (
+                <div className="apple-card p-7 text-center">
+                  <h3 className="text-xl font-bold">Dojo Check-In QR Code</h3>
+                  <p className="text-xs text-gray-500 mt-1 mb-6">
+                    Print and laminate this QR code for the dojo entrance. Students scan it to check in.
+                  </p>
+                  <QRCodeCanvas url={appUrl} />
+                  <div className="mt-5 p-3 rounded-xl bg-gray-50 text-xs text-gray-500 break-all select-all">
+                    {appUrl}
+                  </div>
+                </div>
+              )}
+            </main>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
