@@ -5,25 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Riyadh Judo" />
+  <meta name="apple-mobile-web-app-title" content="Flow Granada Judo" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Riyadh Judo Club | Attendance & Pass System</title>
+  <title>Flow Granada Judo Club</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Noto Sans JP', 'Noto Sans Arabic', sans-serif; -webkit-tap-highlight-color: transparent; }
     .ltr-lock { direction: ltr; unicode-bidi: isolate; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    @media (min-width: 1024px) { .safe-pb { padding-bottom: 2.5rem; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen pb-24">
+<body class="bg-slate-100 text-slate-900 min-h-screen safe-pb">
 
 <script>
   // =========================================================================
-  // 【本番切り替え設定】Supabaseの「Project URL」と「anon public キー」をここに貼り付け
-  // 空欄のままにすると、自動的に「お試しデモモード」で起動します
+  // 【本番切り替え設定】Supabaseの「Project URL」と「anon public キー」を貼り付け
+  // 空欄のままなら自動的に「お試しデモモード」で起動します
   // =========================================================================
   const SUPABASE_URL = ""; 
   const SUPABASE_ANON_KEY = "";
@@ -32,256 +32,500 @@
 
 <!-- Top Header -->
 <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
-  <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow">柔</div>
       <div>
-        <h1 class="font-bold text-base leading-tight tracking-tight notranslate" dir="ltr">RIYADH JUDO CLUB</h1>
-        <p id="modeBadge" class="text-[11px] text-amber-400 font-medium">Demo Mode</p>
+        <h1 class="font-bold text-sm sm:text-base leading-tight notranslate" dir="ltr">FLOW GRANADA JUDO</h1>
+        <p id="modeBadge" class="text-[11px] text-amber-400 font-medium">Demo Preview</p>
       </div>
     </div>
-    <div class="flex items-center gap-1.5">
-      <div class="bg-slate-800 rounded-lg p-0.5 flex text-xs font-semibold">
-        <button onclick="setLang('en')" id="lang-en" class="px-2 py-1 rounded-md bg-amber-500 text-slate-950">EN</button>
-        <button onclick="setLang('ja')" id="lang-ja" class="px-2 py-1 rounded-md text-slate-300">日本語</button>
-        <button onclick="setLang('ar')" id="lang-ar" class="px-2 py-1 rounded-md text-slate-300">عربي</button>
+
+    <div class="flex items-center gap-2">
+      <!-- Notification Bell (Visible when Member logged in) -->
+      <button id="headerBellBtn" onclick="openNotificationModal()" class="hidden relative w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-base">
+        <span>🔔</span>
+        <span id="bellUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+
+      <!-- 3-Language Switcher -->
+      <div class="bg-slate-800 rounded-xl p-1 flex text-xs font-bold">
+        <button onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950">EN</button>
+        <button onclick="setLang('ja')" id="lang-ja" class="px-2.5 py-1 rounded-lg text-slate-300">日本語</button>
+        <button onclick="setLang('ar')" id="lang-ar" class="px-2.5 py-1 rounded-lg text-slate-300">عربي</button>
       </div>
-      <button onclick="openModal('guideModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm font-bold text-amber-400" title="How to Use">?</button>
+
+      <!-- Guide Button -->
+      <button onclick="openModal('guideModal')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm font-bold text-amber-400">?</button>
     </div>
   </div>
 
-  <!-- Add to Home Screen Smart Banner -->
-  <div id="pwaBanner" class="bg-amber-500/15 border-t border-amber-500/30 px-4 py-2 text-xs text-amber-100 flex items-center justify-between max-w-2xl mx-auto">
-    <button onclick="openModal('pwaModal')" class="flex items-center gap-2 text-left font-medium underline decoration-amber-400">
-      <span>📲</span>
-      <span data-i18n="pwa_banner">Add this app to your Home Screen for 1-tap check-in</span>
-    </button>
-    <button onclick="dismissPwaBanner()" class="text-slate-400 hover:text-white px-2 text-base">&times;</button>
+  <!-- Add to Home Screen Banner -->
+  <div id="pwaBanner" class="bg-amber-500/20 border-t border-amber-500/30 px-4 py-1.5 text-xs text-amber-100">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <button onclick="openModal('pwaModal')" class="flex items-center gap-1.5 text-left font-medium underline decoration-amber-400">
+        <span>📲</span><span data-i18n="pwa_banner">Add to Home Screen for 1-tap check-in</span>
+      </button>
+      <button onclick="dismissPwaBanner()" class="text-slate-300 hover:text-white px-2 text-base">&times;</button>
+    </div>
   </div>
 </header>
 
-<!-- Main Container -->
-<main class="max-w-2xl mx-auto px-4 pt-4">
+<main class="max-w-7xl mx-auto px-4 pt-5">
 
-  <!-- ==================== VIEW 1: LOGIN / LANDING ==================== -->
-  <section id="view-login" class="space-y-5">
-    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-lg border border-slate-700">
-      <div class="flex items-start justify-between gap-3">
+  <!-- ==================== 1. LOGIN & PUBLIC VIEW ==================== -->
+  <section id="view-login" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-5 space-y-4">
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-lg border border-slate-700 flex items-start justify-between gap-3">
         <div>
           <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-2" data-i18n="dojo_checkin_tag">DOJO CHECK-IN</span>
           <h2 class="text-xl font-bold mb-1" data-i18n="welcome_title">Welcome to the Tatami</h2>
-          <p class="text-xs text-slate-300 leading-relaxed" data-i18n="welcome_sub">Log in with your phone number & 4-digit PIN to check in or view your remaining class pass.</p>
+          <p class="text-xs text-slate-300 leading-relaxed" data-i18n="welcome_sub">Log in with your phone number & self-set 4-digit PIN to check in, view schedule, or check remaining passes.</p>
         </div>
         <div class="text-3xl">🥋</div>
       </div>
-    </div>
 
-    <!-- Parent / Student Login Card -->
-    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="font-bold text-slate-800 flex items-center gap-2">
-          <span>👨‍👩‍👦</span>
-          <span data-i18n="member_login">Member / Family Login</span>
-        </h3>
-        <button onclick="openModal('registerFamilyModal')" class="text-xs font-bold text-amber-600 hover:text-amber-700 underline" data-i18n="new_member">+ New Member</button>
+      <!-- Member Login Form -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-bold text-slate-800 text-base" data-i18n="member_login">👨‍👩‍👦 Member / Family Login</h3>
+          <button onclick="openRegisterModal()" class="text-xs font-bold text-amber-600 underline" data-i18n="new_member">+ New Member</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number (e.g. 05XXXXXXXX)</label>
+            <input id="loginPhone" type="tel" dir="ltr" placeholder="0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base ltr-lock outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
+            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base tracking-widest ltr-lock outline-none focus:border-amber-500" />
+          </div>
+          <button onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow text-sm" data-i18n="login_btn">Log In / Check In</button>
+        </div>
+        <p id="demoHintParent" class="text-[11px] text-slate-400 text-center" data-i18n="demo_hint_parent">Demo: Phone 0501234567 / PIN 1234</p>
       </div>
 
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number (e.g. 05XXXXXXXX)</label>
-          <input id="loginPhone" type="tel" dir="ltr" placeholder="0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-base ltr-lock" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">4-Digit PIN (Initial PIN: 0000)</label>
-          <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-base tracking-widest ltr-lock" />
-        </div>
-        <button onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow transition" data-i18n="login_btn">
-          Log In / Check In
-        </button>
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-center">
+        <button onclick="openModal('staffLoginModal')" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline" data-i18n="staff_portal_link">Coach & Staff Login (Email & Password)</button>
       </div>
-      <p id="demoHintParent" class="text-[11px] text-slate-400 text-center">Demo Test Account: Phone <span class="font-mono font-bold text-slate-600">0501234567</span> / PIN <span class="font-mono font-bold text-slate-600">0000</span></p>
     </div>
 
-    <!-- Coaches Profiles Section (Left Photo, NO Role Badges) -->
-    <div class="space-y-3 pt-2">
-      <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider px-1" data-i18n="our_coaches">Instructors & Coaching Staff</h3>
-      <div id="publicCoachesList" class="space-y-3"></div>
+    <!-- Public Info Right Column -->
+    <div class="lg:col-span-7 space-y-5">
+      <div class="space-y-2.5">
+        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider px-1" data-i18n="class_schedule_title">📅 Upcoming Class Schedule</h3>
+        <div id="publicScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider px-1" data-i18n="our_coaches">🇯🇵 Instructors & Coaching Staff</h3>
+        <div id="publicCoachesList" class="space-y-3"></div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider px-1" data-i18n="dojo_notices">📢 Dojo Information</h3>
+        <div id="publicAnnouncementsList" class="space-y-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MEMBER / PARENT DASHBOARD (PC Left Sidebar + Mobile Bottom Bar) ==================== -->
+  <section id="view-member" class="hidden">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- PC Fixed Left Sidebar (Member) -->
+      <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-24 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <p class="text-[11px] text-slate-400 font-semibold" data-i18n="family_account">Family Account</p>
+          <h2 id="pcMemberParentName" class="font-bold text-base text-slate-900 truncate">Parent</h2>
+          <p id="pcMemberParentPhone" class="text-xs text-slate-500 font-mono ltr-lock">+966...</p>
+        </div>
+        <nav class="flex flex-col gap-1.5">
+          <button onclick="switchMemberTab('home')" id="m-side-home" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm text-left">
+            <span>🥋</span><span data-i18n="nav_home">Home & Check-in</span>
+          </button>
+          <button onclick="switchMemberTab('schedule')" id="m-side-schedule" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 font-semibold text-sm text-left justify-between">
+            <span class="flex items-center gap-3"><span>📅</span><span data-i18n="nav_schedule">Schedule</span></span>
+            <span id="m-side-sched-new" class="hidden px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">NEW</span>
+          </button>
+          <button onclick="switchMemberTab('history')" id="m-side-history" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 font-semibold text-sm text-left">
+            <span>📜</span><span data-i18n="nav_history">History</span>
+          </button>
+          <button onclick="switchMemberTab('settings')" id="m-side-settings" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 font-semibold text-sm text-left">
+            <span>⚙️</span><span data-i18n="nav_settings">Settings</span>
+          </button>
+        </nav>
+        <div class="pt-2 border-t border-slate-100">
+          <button onclick="logout()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" data-i18n="logout">Logout</button>
+        </div>
+      </aside>
+
+      <!-- Member Content Area -->
+      <div class="flex-1 w-full space-y-4">
+        <!-- Mobile Top Family Info Bar -->
+        <div class="lg:hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-slate-500" data-i18n="family_account">Family Account</p>
+            <h2 id="mobMemberParentName" class="font-bold text-lg text-slate-900">Parent</h2>
+            <p id="mobMemberParentPhone" class="text-xs text-slate-500 font-mono ltr-lock">+966...</p>
+          </div>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-xs font-bold text-rose-600" data-i18n="logout">Logout</button>
+        </div>
+
+        <!-- MEMBER TAB 1: HOME -->
+        <div id="member-tab-home" class="space-y-4">
+          <button onclick="openFamilyCheckinModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between transition">
+            <div class="flex items-center gap-3.5 text-left">
+              <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">✅</div>
+              <div>
+                <div class="font-extrabold text-base sm:text-lg" data-i18n="checkin_now_btn">Check In for Today's Class</div>
+                <div class="text-xs text-emerald-100" data-i18n="checkin_now_sub">Select family member(s) & confirm attendance</div>
+              </div>
+            </div>
+            <span class="text-2xl font-bold">&rarr;</span>
+          </button>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="font-bold text-slate-800 text-sm" data-i18n="registered_members">Registered Family Members</h3>
+              <button onclick="openModal('addSiblingModal')" class="text-xs font-bold text-amber-600" data-i18n="add_family_member">+ Add Family Member</button>
+            </div>
+            <div id="memberStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 text-sm" data-i18n="class_schedule_title">📅 Upcoming Class Schedule</h3>
+              <button onclick="switchMemberTab('schedule')" class="text-xs font-bold text-amber-600" data-i18n="view_all">View All</button>
+            </div>
+            <div id="memberHomeScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- MEMBER TAB 2: SCHEDULE (With Top-Right Fixed Calendar Toggle Button) -->
+        <div id="member-tab-schedule" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2 sticky top-16 bg-white/95 backdrop-blur py-2 z-20 border-b border-slate-100">
+              <h3 class="font-bold text-slate-800 text-base" data-i18n="class_schedule_title">📅 Class Schedule</h3>
+              <button onclick="toggleScheduleCalendar()" id="toggleCalBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <span>📅</span><span id="toggleCalBtnText" data-i18n="open_calendar">Open Calendar</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Monthly Calendar (Hidden by default) -->
+            <div id="collapsibleCalendarBox" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <button onclick="changeCalMonth(-1)" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">&larr;</button>
+                <div id="calMonthLabel" class="font-extrabold text-sm text-slate-900 ltr-lock">December 2026</div>
+                <button onclick="changeCalMonth(1)" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">&rarr;</button>
+              </div>
+              <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                <span>🟢 Normal Class &nbsp; 🔴 Special / Cancelled</span>
+                <button onclick="clearCalFilter()" class="text-amber-600 font-bold underline" data-i18n="show_all_dates">Show All Dates</button>
+              </div>
+            </div>
+
+            <div id="memberFullScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- MEMBER TAB 3: HISTORY -->
+        <div id="member-tab-history" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-base" data-i18n="recent_history">Recent Attendance & Pass History</h3>
+            <div id="memberHistoryList" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
+          </div>
+        </div>
+
+        <!-- MEMBER TAB 4: SETTINGS -->
+        <div id="member-tab-settings" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-base" data-i18n="family_settings_title">Family & Security Settings</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="openModal('addSiblingModal')" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
+                <div class="font-bold text-sm text-slate-900" data-i18n="add_family_member">+ Add Family Member</div>
+                <div class="text-xs text-slate-500" data-i18n="add_sibling_desc">Register another child or family member</div>
+              </button>
+              <button onclick="openModal('changePinModal')" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
+                <div class="font-bold text-sm text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</div>
+                <div class="text-xs text-slate-500" data-i18n="change_pin_desc">Update your login PIN code</div>
+              </button>
+              <button onclick="openEditProfileSelf()" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
+                <div class="font-bold text-sm text-slate-900" data-i18n="edit_family_info">Edit Parent Name / Phone</div>
+                <div class="text-xs text-slate-500" data-i18n="edit_family_desc">Update your contact details</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Announcements -->
-    <div class="space-y-2 pt-1">
-      <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider px-1" data-i18n="dojo_notices">Dojo Information</h3>
-      <div id="publicAnnouncementsList" class="space-y-2"></div>
-    </div>
-
-    <!-- Staff / Coach Login Link -->
-    <div class="pt-4 pb-6 text-center">
-      <button onclick="openModal('staffLoginModal')" class="text-xs text-slate-400 hover:text-slate-600 underline" data-i18n="staff_portal_link">
-        Coach & Staff Login (Email & Password)
+    <!-- Mobile Bottom Navigation Bar (Member) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 flex justify-around py-2 px-1 shadow-lg">
+      <button onclick="switchMemberTab('home')" id="m-bot-home" class="flex-1 flex flex-col items-center py-1 text-amber-600 font-bold">
+        <span class="text-lg">🥋</span><span class="text-[11px] mt-0.5" data-i18n="nav_home">Home</span>
       </button>
-    </div>
+      <button onclick="switchMemberTab('schedule')" id="m-bot-schedule" class="relative flex-1 flex flex-col items-center py-1 text-slate-500 font-medium">
+        <span id="m-bot-sched-new" class="hidden absolute top-0.5 right-4 px-1 rounded bg-rose-600 text-white text-[9px] font-extrabold">NEW</span>
+        <span class="text-lg">📅</span><span class="text-[11px] mt-0.5" data-i18n="nav_schedule">Schedule</span>
+      </button>
+      <button onclick="switchMemberTab('history')" id="m-bot-history" class="flex-1 flex flex-col items-center py-1 text-slate-500 font-medium">
+        <span class="text-lg">📜</span><span class="text-[11px] mt-0.5" data-i18n="nav_history">History</span>
+      </button>
+      <button onclick="switchMemberTab('settings')" id="m-bot-settings" class="flex-1 flex flex-col items-center py-1 text-slate-500 font-medium">
+        <span class="text-lg">⚙️</span><span class="text-[11px] mt-0.5" data-i18n="nav_settings">Settings</span>
+      </button>
+    </nav>
   </section>
 
-  <!-- ==================== VIEW 2: MEMBER / FAMILY DASHBOARD ==================== -->
-  <section id="view-member" class="hidden space-y-4">
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-      <div>
-        <p class="text-xs text-slate-500" data-i18n="family_account">Family Account</p>
-        <h2 id="memberParentName" class="font-bold text-lg text-slate-900">Parent Name</h2>
-        <p id="memberParentPhone" class="text-xs text-slate-500 font-mono ltr-lock">+966...</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openModal('changePinModal')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700" data-i18n="change_pin">Change PIN</button>
-        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600" data-i18n="logout">Logout</button>
+  <!-- ==================== 3. ADMIN / COACH DASHBOARD (PC Left Sidebar + Mobile Bottom Bar) ==================== -->
+  <section id="view-admin" class="hidden">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- PC Fixed Left Sidebar (Admin) -->
+      <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-24 bg-slate-900 text-white rounded-2xl p-4 shadow-lg space-y-4">
+        <div class="border-b border-slate-800 pb-3">
+          <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold" data-i18n="staff_console">Staff Console</span>
+          <h2 id="pcAdminUserName" class="font-bold text-base truncate mt-0.5">Coach</h2>
+          <p id="pcAdminUserEmail" class="text-xs text-slate-400 ltr-lock truncate">coach@example.com</p>
+        </div>
+        <nav class="flex flex-col gap-1.5">
+          <button onclick="switchAdminTab('students')" id="a-side-students" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm text-left">
+            <span>🥋</span><span data-i18n="tab_students">Students & Check-in</span>
+          </button>
+          <button onclick="switchAdminTab('schedules')" id="a-side-schedules" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left">
+            <span>📅</span><span data-i18n="tab_schedules">Class Schedule</span>
+          </button>
+          <button onclick="switchAdminTab('finance')" id="a-side-finance" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left">
+            <span>💴</span><span data-i18n="tab_finance">Payments & Audit</span>
+          </button>
+          <button onclick="switchAdminTab('settings')" id="a-side-settings" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left">
+            <span>⚙️</span><span data-i18n="tab_settings">Coaches & Dojo</span>
+          </button>
+        </nav>
+        <div class="pt-2 border-t border-slate-800">
+          <button onclick="logout()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs" data-i18n="logout">Logout</button>
+        </div>
+      </aside>
+
+      <!-- Admin Main Content Area -->
+      <div class="flex-1 w-full space-y-4">
+        <!-- Mobile Admin Header -->
+        <div class="lg:hidden bg-slate-900 text-white rounded-2xl p-4 shadow flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold" data-i18n="staff_console">Staff Console</span>
+            <h2 id="mobAdminUserName" class="font-bold text-base">Coach</h2>
+            <p id="mobAdminUserEmail" class="text-xs text-slate-400 ltr-lock">coach@example.com</p>
+          </div>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200" data-i18n="logout">Logout</button>
+        </div>
+
+        <!-- Cash Handover Alert -->
+        <div id="cashHandoverBanner" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
+              <span>💴</span><span data-i18n="pending_cash_title">Cash Handover Pending (Owner &rarr; Co-owner)</span>
+            </div>
+            <span id="pendingCashTotal" class="font-extrabold text-amber-900 text-base ltr-lock">0 SAR</span>
+          </div>
+          <div id="pendingCashList" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-amber-800"></div>
+        </div>
+
+        <!-- ADMIN TAB A: STUDENTS & ATTENDANCE -->
+        <div id="admin-tab-students" class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-4 flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600 whitespace-nowrap" data-i18n="active_venue">Active Dojo:</label>
+              <select id="adminVenueSelect" class="flex-1 bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"></select>
+            </div>
+            <div class="md:col-span-6">
+              <input id="adminSearchInput" oninput="renderAdminStudents()" type="text" data-i18n-placeholder="search_placeholder" placeholder="Search by name or last 4 digits of phone..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500" />
+            </div>
+            <div class="md:col-span-2">
+              <button onclick="openModal('adminAddStudentModal')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap" data-i18n="new_student_btn">+ New Student</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-medium" data-i18n="today_attendance">Today's Attendance</div>
+              <div id="statTodayCount" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-medium" data-i18n="low_balance_count">Low Pass (&le; 1 left)</div>
+              <div id="statLowBalance" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-medium" data-i18n="total_students">Active Students</div>
+              <div id="statTotalStudents" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-medium" data-i18n="total_families">Registered Families</div>
+              <div id="statTotalFamilies" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Student Cards Grid -->
+          <div id="adminStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+          <!-- Today's Check-in Timeline with Undo (Audited) -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+            <h3 class="font-bold text-slate-800 text-sm" data-i18n="today_log_title">📋 Today's Check-in Log (Undo Supported)</h3>
+            <div id="adminTodayLogsList" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB B: CLASS SCHEDULE MANAGEMENT (Single & Weekly Bulk) -->
+        <div id="admin-tab-schedules" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <div class="xl:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-base" data-i18n="add_schedule_title">📅 Register Class Schedule</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="start_date">Start Date</label>
+                <input id="schedDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="repeat_weeks">Repeat</label>
+                <select id="schedRepeat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                  <option value="1">1 Day Only (Single)</option>
+                  <option value="4">4 Weeks (Weekly)</option>
+                  <option value="8">8 Weeks (Weekly)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="time_range">Time (e.g. 16:00 - 17:30)</label>
+              <input id="schedTime" type="text" dir="ltr" placeholder="16:00 - 17:30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ltr-lock" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="class_name">Class Name</label>
+              <input id="schedClass" type="text" placeholder="e.g. All Levels Judo Class" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
+                <select id="schedVenue" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Status</label>
+                <select id="schedStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                  <option value="normal">Normal Class</option>
+                  <option value="special">Special / Event</option>
+                  <option value="cancelled">Cancelled (休講)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_in_charge">Coach(es)</label>
+              <input id="schedCoach" type="text" placeholder="Koji Kakamu & Daiki Matsuoka" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note (Optional)</label>
+              <input id="schedNote" type="text" placeholder="Optional note..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow" data-i18n="save_schedule_btn">+ Publish Schedule & Notify</button>
+          </div>
+
+          <div class="xl:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-base" data-i18n="current_schedule_list">Published Schedules</h3>
+            <div id="adminSchedulesList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB C: PAYMENTS & AUDIT LOG -->
+        <div id="admin-tab-finance" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 text-base" data-i18n="payment_ledger">Payment & Pass Ledger</h3>
+              <span id="totalRevenueBadge" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full ltr-lock">Total: 0 SAR</span>
+            </div>
+            <div id="adminPaymentLogsList" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 text-sm" data-i18n="audit_log_title">🛡️ Coach Adjustment & Undo Audit History</h3>
+            <div id="adminAuditLogsList" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN TAB D: COACHES, VENUES & NOTICES -->
+        <div id="admin-tab-settings" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 text-sm" data-i18n="manage_coaches">Coaches & Profiles</h3>
+              <button id="addCoachTopBtn" onclick="openCoachModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_coach_btn">+ Add Coach</button>
+            </div>
+            <div id="adminCoachesList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div id="venuesManageBox" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+              <h3 class="font-bold text-slate-800 text-sm" data-i18n="manage_venues">Dojo Locations</h3>
+              <div class="flex gap-2">
+                <input id="newVenueName" type="text" data-i18n-placeholder="new_venue_placeholder" placeholder="New venue name..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+                <button onclick="addVenue()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold" data-i18n="add_btn">Add</button>
+              </div>
+              <div id="adminVenuesList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm" data-i18n="manage_notices">Dojo Notices</h3>
+                <button onclick="openModal('addNoticeModal')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_notice_btn">+ Add Notice</button>
+              </div>
+              <div id="adminNoticesList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <button onclick="openFamilyCheckinModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-2xl p-4 shadow-lg flex items-center justify-between transition">
-      <div class="flex items-center gap-3 text-left">
-        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl">✅</div>
-        <div>
-          <div class="font-extrabold text-base" data-i18n="checkin_now_btn">Check In for Today's Class</div>
-          <div class="text-xs text-emerald-100" data-i18n="checkin_now_sub">Select family member(s) & confirm attendance</div>
-        </div>
-      </div>
-      <span class="text-xl font-bold">&rarr;</span>
-    </button>
-
-    <div class="space-y-3">
-      <div class="flex items-center justify-between px-1">
-        <h3 class="font-bold text-slate-800 text-sm" data-i18n="registered_members">Registered Family Members</h3>
-        <button onclick="openModal('addSiblingModal')" class="text-xs font-bold text-amber-600 hover:text-amber-700" data-i18n="add_family_member">+ Add Family Member</button>
-      </div>
-      <div id="memberStudentsList" class="space-y-3"></div>
-    </div>
-
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-      <h3 class="font-bold text-slate-800 text-sm" data-i18n="recent_history">Recent Attendance & Pass History</h3>
-      <div id="memberHistoryList" class="divide-y divide-slate-100 text-xs"></div>
-    </div>
-  </section>
-
-  <!-- ==================== VIEW 3: ADMIN / COACH DASHBOARD ==================== -->
-  <section id="view-admin" class="hidden space-y-4">
-    <div class="bg-slate-900 text-white rounded-2xl p-4 shadow flex items-center justify-between">
-      <div>
-        <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold" data-i18n="staff_console">Staff Console</span>
-        <h2 id="adminUserName" class="font-bold text-lg">Coach Name</h2>
-        <p id="adminUserEmail" class="text-xs text-slate-400 ltr-lock">coach@example.com</p>
-      </div>
-      <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200" data-i18n="logout">Logout</button>
-    </div>
-
-    <!-- Cash Handover Alert Banner (Owner -> Co-owner) -->
-    <div id="cashHandoverBanner" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
-          <span>💴</span>
-          <span>Cash Handover Pending (Owner &rarr; Co-owner)</span>
-        </div>
-        <span id="pendingCashTotal" class="font-extrabold text-amber-900 text-base ltr-lock">0 SAR</span>
-      </div>
-      <div id="pendingCashList" class="space-y-1.5 text-xs text-amber-800"></div>
-    </div>
-
-    <!-- Admin Tabs -->
-    <div class="flex gap-1.5 overflow-x-auto no-scrollbar bg-slate-200/70 p-1 rounded-xl">
-      <button onclick="switchAdminTab('students')" id="tab-students" class="flex-1 py-2 px-3 rounded-lg bg-white shadow-sm font-bold text-xs text-slate-900 whitespace-nowrap">Students & Check-in</button>
-      <button onclick="switchAdminTab('finance')" id="tab-finance" class="flex-1 py-2 px-3 rounded-lg font-semibold text-xs text-slate-600 whitespace-nowrap">Payments & Log</button>
-      <button onclick="switchAdminTab('settings')" id="tab-settings" class="flex-1 py-2 px-3 rounded-lg font-semibold text-xs text-slate-600 whitespace-nowrap">Coaches & Dojo</button>
-    </div>
-
-    <!-- TAB A: STUDENTS & ATTENDANCE -->
-    <div id="admin-tab-students" class="space-y-3">
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <label class="text-xs font-bold text-slate-600 whitespace-nowrap">Active Dojo:</label>
-          <select id="adminVenueSelect" class="flex-1 bg-slate-100 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800 outline-none"></select>
-          <button onclick="openModal('adminAddStudentModal')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold whitespace-nowrap">+ New</button>
-        </div>
-        <input id="adminSearchInput" oninput="renderAdminStudents()" type="text" placeholder="Search by name or last 4 digits of phone..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="bg-white rounded-xl p-3 border border-slate-200">
-          <div class="text-[11px] text-slate-500 font-medium">Today's Attendance</div>
-          <div id="statTodayCount" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
-        </div>
-        <div class="bg-white rounded-xl p-3 border border-slate-200">
-          <div class="text-[11px] text-slate-500 font-medium">Low Pass (&le; 1 left)</div>
-          <div id="statLowBalance" class="text-xl font-extrabold text-amber-600 mt-0.5">0</div>
-        </div>
-      </div>
-
-      <div id="adminStudentsList" class="space-y-2.5"></div>
-    </div>
-
-    <!-- TAB B: PAYMENTS & ACCOUNTING -->
-    <div id="admin-tab-finance" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-slate-800 text-sm">Payment & Pass Ledger</h3>
-          <span id="totalRevenueBadge" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full ltr-lock">Total: 0 SAR</span>
-        </div>
-        <div id="adminPaymentLogsList" class="divide-y divide-slate-100 text-xs"></div>
-      </div>
-    </div>
-
-    <!-- TAB C: COACH PROFILES, VENUES & NOTICES -->
-    <div id="admin-tab-settings" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-slate-800 text-sm">Coaches & Profiles</h3>
-          <button onclick="openCoachModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add Coach</button>
-        </div>
-        <div id="adminCoachesList" class="space-y-2.5"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="font-bold text-slate-800 text-sm">Dojo Locations</h3>
-        <div class="flex gap-2">
-          <input id="newVenueName" type="text" placeholder="New venue name..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <button onclick="addVenue()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Add</button>
-        </div>
-        <div id="adminVenuesList" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-slate-800 text-sm">Dojo Notices & Templates</h3>
-          <button onclick="openModal('addNoticeModal')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add Notice</button>
-        </div>
-        <div id="adminNoticesList" class="space-y-2"></div>
-      </div>
-    </div>
+    <!-- Mobile Fixed Bottom Navigation Bar (Admin) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900 text-white border-t border-slate-800 z-40 flex justify-around py-2 px-1 shadow-xl">
+      <button onclick="switchAdminTab('students')" id="a-bot-students" class="flex-1 flex flex-col items-center py-1 text-amber-400 font-bold">
+        <span class="text-lg">🥋</span><span class="text-[11px] mt-0.5" data-i18n="nav_students">Students</span>
+      </button>
+      <button onclick="switchAdminTab('schedules')" id="a-bot-schedules" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
+        <span class="text-lg">📅</span><span class="text-[11px] mt-0.5" data-i18n="nav_schedule">Schedule</span>
+      </button>
+      <button onclick="switchAdminTab('finance')" id="a-bot-finance" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
+        <span class="text-lg">💴</span><span class="text-[11px] mt-0.5" data-i18n="nav_finance">Payments</span>
+      </button>
+      <button onclick="switchAdminTab('settings')" id="a-bot-settings" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
+        <span class="text-lg">⚙️</span><span class="text-[11px] mt-0.5" data-i18n="nav_dojo">Dojo</span>
+      </button>
+    </nav>
   </section>
 </main>
-
 <!-- ==================== MODALS ==================== -->
 
 <!-- 1. Family Check-In Modal -->
 <div id="familyCheckinModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-end sm:items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <h3 class="font-bold text-base text-slate-900" data-i18n="select_checkin_title">Select Members to Check In</h3>
-      <button onclick="closeModal('familyCheckinModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <div>
+        <h3 class="font-bold text-base text-slate-900" data-i18n="select_checkin_title">Select Members to Check In</h3>
+        <p id="checkinTodayDateLabel" class="text-xs font-mono text-emerald-700 font-bold ltr-lock mt-0.5"></p>
+      </div>
+      <button onclick="closeModal('familyCheckinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-
     <div id="checkinStepSelect" class="space-y-3">
       <div class="flex items-center justify-between text-xs text-slate-500">
         <span data-i18n="venue_label">Dojo Location:</span>
-        <select id="memberCheckinVenue" class="bg-slate-100 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none"></select>
+        <select id="memberCheckinVenue" class="bg-slate-100 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none"></select>
       </div>
       <div id="checkinCheckboxesList" class="space-y-2"></div>
-      <button onclick="goToCheckinConfirm()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow" data-i18n="next_confirm_btn">
-        Next: Confirm Attendance
-      </button>
+      <button onclick="goToCheckinConfirm()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow" data-i18n="next_confirm_btn">Next: Confirm Attendance</button>
     </div>
-
     <div id="checkinStepConfirm" class="hidden space-y-4">
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-2">
-        <p class="text-xs font-bold text-amber-900" data-i18n="confirm_checkin_msg">Please confirm today's check-in (1 class will be deducted per selected member):</p>
-        <ul id="confirmSummaryList" class="text-sm font-bold text-slate-900 space-y-1"></ul>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+        <p class="text-xs font-bold text-amber-900" data-i18n="confirm_checkin_msg">Please confirm today's check-in:</p>
+        <div id="confirmVenueDateInfo" class="text-xs font-bold text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-amber-200"></div>
+        <ul id="confirmSummaryList" class="text-sm font-bold text-slate-900 space-y-1 pt-1"></ul>
       </div>
       <div class="flex gap-2">
         <button onclick="backToCheckinSelect()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700" data-i18n="back_btn">Back</button>
@@ -291,189 +535,268 @@
   </div>
 </div>
 
-<!-- 2. Payment Modal -->
+<!-- 2. GIANT Check-In Completion Overlay (Shows remaining classes & renewal alert until OK clicked) -->
+<div id="giantSuccessOverlay" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border-4 border-emerald-500">
+    <div class="bg-emerald-600 text-white p-6 text-center space-y-2">
+      <div class="w-16 h-16 rounded-full bg-white text-emerald-600 font-black text-4xl flex items-center justify-center mx-auto shadow-lg">✓</div>
+      <h2 class="text-2xl font-extrabold tracking-tight" data-i18n="giant_success_title">CHECK-IN COMPLETE!</h2>
+      <p id="giantSuccessMeta" class="text-xs text-emerald-100 font-semibold"></p>
+    </div>
+    <div class="p-5 space-y-4">
+      <div id="giantStudentResults" class="space-y-3"></div>
+      <button onclick="closeModal('giantSuccessOverlay')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-4 rounded-2xl text-base shadow-lg" data-i18n="ok_close_btn">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Payment Modal (Cash / Transfer / Free Only - NO Card) -->
 <div id="paymentModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-end sm:items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <h3 class="font-bold text-base text-slate-900">Add Class Pass / Payment</h3>
-      <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="modal_add_pass_title">Add Class Pass / Payment</h3>
+      <button onclick="closeModal('paymentModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <input type="hidden" id="payStudentId" />
     <div class="bg-slate-50 p-3 rounded-xl">
-      <div class="text-xs text-slate-500">Student</div>
-      <div id="payStudentName" class="font-bold text-base text-slate-900">Student Name</div>
+      <div class="text-xs text-slate-500" data-i18n="student_label">Student</div>
+      <div id="payStudentName" class="font-bold text-base text-slate-900">Student</div>
     </div>
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Classes to Add</label>
-        <input id="payClassesCount" type="number" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="classes_to_add">Classes to Add</label>
+        <input id="payClassesCount" type="number" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (SAR)</label>
-        <input id="payAmountSar" type="number" value="1500" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="amount_sar">Amount (SAR)</label>
+        <input id="payAmountSar" type="number" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
     </div>
     <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Method</label>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="payment_method">Payment Method</label>
       <select id="payMethod" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm">
-        <option value="Cash">Cash (現金)</option>
-        <option value="Card">Card / Mada</option>
+        <option value="Cash">Cash (現金 / نقداً)</option>
         <option value="Transfer">Bank Transfer / STC Pay</option>
         <option value="Free/Trial">Free / Trial</option>
       </select>
     </div>
-    <button onclick="submitPayment()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow">Record Payment & Add Classes</button>
+    <button onclick="submitPayment()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow" data-i18n="record_payment_btn">Record Payment & Add Classes</button>
   </div>
 </div>
 
-<!-- 3. Coach Profile Modal -->
+<!-- 4. Manual Class Adjustment Modal (With Mandatory Audit Log) -->
+<div id="adjustClassModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="adjust_modal_title">Manual Class Adjustment</h3>
+      <button onclick="closeModal('adjustClassModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <input type="hidden" id="adjStudentId" />
+    <div id="adjStudentName" class="font-bold text-sm text-slate-800"></div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="adjust_delta_label">Change (+/- Classes)</label>
+      <input id="adjDelta" type="number" value="-1" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="adjust_reason_label">Reason (Recorded in Audit Log)</label>
+      <input id="adjReason" type="text" placeholder="e.g. Correction / Mistake" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+    </div>
+    <button onclick="submitManualAdjustment()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="save_btn">Save Adjustment</button>
+  </div>
+</div>
+
+<!-- 5. Coach Profile Modal + Interactive Circular Cropper -->
 <div id="coachModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-end sm:items-center justify-center p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl my-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">Coach Profile</h3>
-      <button onclick="closeModal('coachModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="coach_profile_modal">Coach Profile</h3>
+      <button onclick="closeModal('coachModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <input type="hidden" id="editCoachId" />
     <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-      <img id="editCoachPreview" src="" class="w-14 h-14 rounded-full object-cover bg-slate-200 border border-slate-300 hidden" />
-      <div id="editCoachInitials" class="w-14 h-14 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-lg">JP</div>
+      <img id="editCoachPreview" src="" class="w-16 h-16 rounded-full object-cover bg-slate-200 border border-slate-300 hidden" />
+      <div id="editCoachInitials" class="w-16 h-16 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-lg">JP</div>
       <div class="flex-1">
-        <label class="block text-xs font-bold text-slate-700 mb-1">Profile Photo (Left of Name)</label>
-        <input type="file" accept="image/*" onchange="handleCoachPhotoUpload(event)" class="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+        <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="profile_photo_label">Profile Photo (Circular Crop)</label>
+        <input type="file" accept="image/*" onchange="openCircularCropper(event)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
         <input type="hidden" id="editCoachPhotoUrl" />
       </div>
     </div>
     <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-      <input id="editCoachName" type="text" placeholder="e.g. Koji Kakamu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="full_name">Full Name</label>
+      <input id="editCoachName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
     </div>
     <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Rank & Title</label>
-      <input id="editCoachTitle" type="text" placeholder="e.g. Kodokan Judo 7th Dan | Head Coach..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="rank_title">Rank & Title</label>
+      <input id="editCoachTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
     </div>
     <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Career & Achievements</label>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="career_achievements">Career & Achievements</label>
       <textarea id="editCoachCareer" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
     </div>
     <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Message to Students (Optional)</label>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="message_optional">Message (Optional)</label>
       <textarea id="editCoachMessage" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
     </div>
-    <button onclick="saveCoachProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Save Profile</button>
+    <button onclick="saveCoachProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="save_btn">Save</button>
   </div>
 </div>
 
-<!-- 4. Staff Login Modal -->
+<!-- 6. Interactive Circular Photo Cropper Modal -->
+<div id="cropperModal" class="hidden fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl text-center">
+    <h3 class="font-bold text-base text-slate-900" data-i18n="crop_title">Adjust Circular Photo</h3>
+    <p class="text-xs text-slate-500" data-i18n="crop_hint">Drag image to center face & use slider to zoom</p>
+    <div class="relative w-56 h-56 mx-auto rounded-full overflow-hidden border-4 border-amber-500 bg-slate-900 touch-none cursor-move">
+      <canvas id="cropCanvas" width="224" height="224"></canvas>
+    </div>
+    <div class="flex items-center gap-3 px-2">
+      <span class="text-xs font-bold text-slate-500">-</span>
+      <input id="cropZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" oninput="drawCropCanvas()" class="flex-1 accent-amber-500" />
+      <span class="text-xs font-bold text-slate-500">+</span>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="closeModal('cropperModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700" data-i18n="back_btn">Cancel</button>
+      <button onclick="applyCircularCrop()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-xs font-bold text-white" data-i18n="apply_crop_btn">Apply Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. New Family Registration Modal (Self-Set 4-Digit PIN + Multi-Child + Auto Check-in) -->
+<div id="registerFamilyModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl my-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="new_reg_title">New Member Registration</h3>
+      <button onclick="closeModal('registerFamilyModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <input id="regParentName" type="text" data-i18n-placeholder="parent_name_ph" placeholder="Parent / Guardian Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+    <input id="regPhone" type="tel" dir="ltr" data-i18n-placeholder="phone_ph" placeholder="Phone Number (05XXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
+      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock" />
+    </div>
+    <div class="space-y-2 pt-1">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold text-slate-700" data-i18n="students_list_label">Student(s)</label>
+        <button onclick="addRegStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
+      </div>
+      <div id="regStudentInputs" class="space-y-2">
+        <input type="text" data-i18n-placeholder="student_name_ph" placeholder="Student Full Name" class="reg-st-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+    </div>
+    <button onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="create_account_btn">Create Account</button>
+  </div>
+</div>
+
+<!-- 8. Notifications Bell Modal (With NEW Badges & Mark All Read) -->
+<div id="notificationModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-end sm:items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl max-h-[80vh] flex flex-col">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="notifications_title">🔔 Notifications</h3>
+      <div class="flex items-center gap-2">
+        <button onclick="markAllNotificationsRead()" class="text-xs font-bold text-amber-600 underline" data-i18n="mark_all_read">Mark all read</button>
+        <button onclick="closeModal('notificationModal')" class="text-slate-400 text-xl">&times;</button>
+      </div>
+    </div>
+    <div id="notificationListBox" class="overflow-y-auto space-y-2 divide-y divide-slate-100 text-xs"></div>
+  </div>
+</div>
+
+<!-- 9. Staff Login Modal -->
 <div id="staffLoginModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">Staff / Coach Login</h3>
-      <button onclick="closeModal('staffLoginModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="staff_login_title">Staff / Coach Login</h3>
+      <button onclick="closeModal('staffLoginModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div class="space-y-3">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-        <input id="staffEmail" type="email" dir="ltr" placeholder="coach@riyadhjudo.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="email_label">Email</label>
+        <input id="staffEmail" type="email" dir="ltr" placeholder="coach@riyadhjudo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-        <input id="staffPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="password_label">Password</label>
+        <input id="staffPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
       </div>
-      <button onclick="handleStaffLogin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Log In to Staff Console</button>
+      <button onclick="handleStaffLogin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="staff_login_btn">Log In to Staff Console</button>
     </div>
-    <p class="text-[11px] text-slate-400 text-center">Demo Mode: Enter any email & password to preview Owner Console.</p>
+    <p class="text-[11px] text-slate-400 text-center" data-i18n="demo_staff_hint">Demo: Enter any email & password</p>
   </div>
 </div>
 
-<!-- 5. New Family Registration Modal -->
-<div id="registerFamilyModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">New Member Registration</h3>
-      <button onclick="closeModal('registerFamilyModal')" class="text-slate-400 text-xl">&times;</button>
-    </div>
-    <input id="regParentName" type="text" placeholder="Parent / Guardian Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-    <input id="regPhone" type="tel" dir="ltr" placeholder="Phone Number (05XXXXXXXX)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ltr-lock" />
-    <input id="regStudentName" type="text" placeholder="Student Full Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-    <p class="text-[11px] text-slate-500">Default login PIN is <strong class="font-mono">0000</strong> (can be changed after login).</p>
-    <button onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Create Account</button>
-  </div>
-</div>
-
-<!-- 6. Add Sibling Modal -->
+<!-- 10. Other Small Utility Modals (Add Sibling, Change PIN, Edit Parent, Admin Add Student, Add Notice, PWA, Guide) -->
 <div id="addSiblingModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">Add Family Member</h3>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="add_family_member">Add Family Member</h3>
       <button onclick="closeModal('addSiblingModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="newSiblingName" type="text" placeholder="Child / Member Full Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
-    <button onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Add Member</button>
+    <input id="newSiblingName" type="text" data-i18n-placeholder="child_name_ph" placeholder="Child / Member Full Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+    <button onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="add_member_btn">Add Member</button>
   </div>
 </div>
 
-<!-- 7. Change PIN Modal -->
 <div id="changePinModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">Change 4-Digit PIN</h3>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</h3>
       <button onclick="closeModal('changePinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="New 4-digit PIN" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock" />
-    <button onclick="updateFamilyPin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Update PIN</button>
+    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock" />
+    <button onclick="updateFamilyPin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="update_pin_btn">Update PIN</button>
   </div>
 </div>
 
-<!-- 8. Admin Add Student Modal -->
+<div id="editSelfProfileModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="edit_family_info">Edit Parent Info</h3>
+      <button onclick="closeModal('editSelfProfileModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <input id="selfEditName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+    <input id="selfEditPhone" type="tel" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+    <button onclick="saveSelfProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="save_btn">Save</button>
+  </div>
+</div>
+
 <div id="adminAddStudentModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">Register Student (Admin)</h3>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="admin_reg_student">Register Student</h3>
       <button onclick="closeModal('adminAddStudentModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="admParentName" type="text" placeholder="Parent Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-    <input id="admPhone" type="tel" dir="ltr" placeholder="Phone Number (05XXXXXXXX)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ltr-lock" />
-    <input id="admStudentName" type="text" placeholder="Student Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-    <button onclick="adminCreateStudent()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Save Student</button>
+    <input id="admParentName" type="text" data-i18n-placeholder="parent_name_ph" placeholder="Parent Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+    <input id="admPhone" type="tel" dir="ltr" data-i18n-placeholder="phone_ph" placeholder="Phone Number (05XXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+    <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="Initial 4-Digit PIN (e.g. 1234)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+    <input id="admStudentName" type="text" data-i18n-placeholder="student_name_ph" placeholder="Student Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+    <button onclick="adminCreateStudent()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="save_btn">Save</button>
   </div>
 </div>
 
-<!-- 9. Add Notice Modal -->
 <div id="addNoticeModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900">Add Dojo Notice</h3>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="add_notice_btn">Add Dojo Notice</h3>
       <button onclick="closeModal('addNoticeModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="noticeTitle" type="text" placeholder="Title" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-    <textarea id="noticeBodyEn" rows="2" placeholder="English text..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
-    <textarea id="noticeBodyAr" rows="2" dir="rtl" placeholder="النص بالعربية (اختياري)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
-    <button onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Publish Notice</button>
+    <input id="noticeTitle" type="text" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+    <textarea id="noticeBodyEn" rows="2" placeholder="English text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+    <textarea id="noticeBodyAr" rows="2" dir="rtl" placeholder="النص بالعربية..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+    <button onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl" data-i18n="publish_btn">Publish & Notify</button>
   </div>
 </div>
 
-<!-- 10. Add to Home Screen Guide Modal -->
 <div id="pwaModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="pwa_guide_title">Add to Home Screen</h3>
       <button onclick="closeModal('pwaModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-        <div class="font-bold text-slate-900 mb-1">🍎 iPhone (Safari)</div>
-        <p>1. Tap the <strong>Share icon</strong> (square with upward arrow) at the bottom of Safari.<br>2. Scroll down and tap <strong>"Add to Home Screen"</strong>.<br>3. Tap <strong>"Add"</strong> in the top right.</p>
-      </div>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-        <div class="font-bold text-slate-900 mb-1">🤖 Android (Chrome)</div>
-        <p>1. Tap the <strong>3-dot menu (⋮)</strong> in the top right corner.<br>2. Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.<br>3. Confirm by tapping <strong>"Add"</strong>.</p>
-      </div>
-    </div>
-    <button onclick="closeModal('pwaModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Got it</button>
+    <div id="pwaGuideContent" class="space-y-3 text-xs text-slate-700 leading-relaxed"></div>
+    <button onclick="closeModal('pwaModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl" data-i18n="close_btn">Close</button>
   </div>
 </div>
 
-<!-- 11. How to Use Guide Modal -->
 <div id="guideModal" class="hidden fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -481,16 +804,16 @@
       <button onclick="closeModal('guideModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div id="guideContent" class="space-y-3 text-xs text-slate-700 leading-relaxed"></div>
-    <button onclick="closeModal('guideModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Close</button>
+    <button onclick="closeModal('guideModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl" data-i18n="close_btn">Close</button>
   </div>
 </div>
 
-<!-- Feedback Toast -->
+<!-- Toast -->
 <div id="toastOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-6">
-  <div id="toastCard" class="bg-emerald-600 text-white rounded-3xl px-6 py-5 shadow-2xl text-center max-w-xs w-full space-y-1 transform transition">
+  <div id="toastCard" class="bg-emerald-600 text-white rounded-3xl px-6 py-5 shadow-2xl text-center max-w-xs w-full space-y-1">
     <div id="toastIcon" class="text-4xl">✅</div>
-    <div id="toastTitle" class="font-extrabold text-lg">Checked In!</div>
-    <div id="toastSub" class="text-xs text-white/90">Remaining classes updated</div>
+    <div id="toastTitle" class="font-extrabold text-lg">Done</div>
+    <div id="toastSub" class="text-xs text-white/90">Updated</div>
   </div>
 </div>
 
@@ -501,126 +824,247 @@ const sb = IS_DEMO ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_
 let currentLang = 'en';
 let currentFamily = null;
 let currentAdmin = null;
+let selectedCheckinStudents = [];
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = null;
+
+// Circular Cropper State
+let cropImg = null;
+let cropOffsetX = 0;
+let cropOffsetY = 0;
+let isDraggingCrop = false;
+let dragStartX = 0;
+let dragStartY = 0;
 
 const i18n = {
   en: {
-    pwa_banner: "Add this app to your Home Screen for 1-tap check-in",
-    dojo_checkin_tag: "DOJO CHECK-IN",
-    welcome_title: "Welcome to the Tatami",
-    welcome_sub: "Log in with your phone number & 4-digit PIN to check in or view your remaining class pass.",
-    member_login: "Member / Family Login",
-    new_member: "+ New Member",
-    phone_label: "Phone Number (e.g. 05XXXXXXXX)",
-    pin_label: "4-Digit PIN (Initial PIN: 0000)",
-    login_btn: "Log In / Check In",
-    our_coaches: "Instructors & Coaching Staff",
-    dojo_notices: "Dojo Information",
+    mode_demo: "Demo Preview Mode", mode_live: "Live Dojo System",
+    pwa_banner: "Add to Home Screen for 1-tap check-in",
+    dojo_checkin_tag: "DOJO CHECK-IN", welcome_title: "Welcome to the Tatami",
+    welcome_sub: "Log in with your phone number & self-set 4-digit PIN to check in, view schedule, or check remaining passes.",
+    member_login: "👨‍👩‍👦 Member / Family Login", new_member: "+ New Member",
+    phone_label: "Phone Number (e.g. 05XXXXXXXX)", pin_label: "Your 4-Digit PIN",
+    login_btn: "Log In / Check In", demo_hint_parent: "Demo: Phone 0501234567 / PIN 1234",
+    our_coaches: "🇯🇵 Instructors & Coaching Staff", dojo_notices: "📢 Dojo Information",
+    class_schedule_title: "📅 Class Schedule", view_all: "View All",
     staff_portal_link: "Coach & Staff Login (Email & Password)",
-    family_account: "Family Account",
-    change_pin: "Change PIN",
-    logout: "Logout",
-    checkin_now_btn: "Check In for Today's Class",
-    checkin_now_sub: "Select family member(s) & confirm attendance",
-    registered_members: "Registered Family Members",
-    add_family_member: "+ Add Family Member",
-    recent_history: "Recent Attendance & Pass History",
-    select_checkin_title: "Select Members to Check In",
-    venue_label: "Dojo Location:",
-    next_confirm_btn: "Next: Confirm Attendance",
-    confirm_checkin_msg: "Please confirm today's check-in (1 class will be deducted per selected member):",
-    back_btn: "Back",
-    confirm_yes_btn: "Yes, Check In",
-    how_to_use_title: "How to Use This App",
-    pwa_guide_title: "Add to Home Screen"
+    family_account: "Family Account", change_pin: "Change 4-Digit PIN", logout: "Logout",
+    nav_home: "Home", nav_schedule: "Schedule", nav_history: "History", nav_settings: "Settings",
+    nav_students: "Students", nav_finance: "Payments", nav_dojo: "Dojo",
+    checkin_now_btn: "Check In for Today's Class", checkin_now_sub: "Select family member(s) & confirm attendance",
+    registered_members: "Registered Family Members", add_family_member: "+ Add Family Member",
+    recent_history: "Recent Attendance & Pass History", family_settings_title: "Family & Security Settings",
+    add_sibling_desc: "Register another child or family member", change_pin_desc: "Update your login PIN code",
+    edit_family_info: "Edit Parent Name / Phone", edit_family_desc: "Update your contact details",
+    select_checkin_title: "Select Members to Check In", venue_label: "Dojo Location:",
+    next_confirm_btn: "Next: Confirm Attendance", confirm_checkin_msg: "Please confirm today's check-in (1 class deducted per member):",
+    back_btn: "Back", confirm_yes_btn: "Yes, Check In",
+    giant_success_title: "CHECK-IN COMPLETE!", ok_close_btn: "OK",
+    open_calendar: "Open Calendar", close_calendar: "Close Calendar", show_all_dates: "Show All Dates",
+    how_to_use_title: "How to Use This App", pwa_guide_title: "Add to Home Screen", close_btn: "Close",
+    staff_console: "Staff Console", tab_students: "Students & Check-in", tab_schedules: "Class Schedule",
+    tab_finance: "Payments & Audit", tab_settings: "Coaches & Dojo",
+    pending_cash_title: "Cash Handover Pending (Owner -> Co-owner)", active_venue: "Active Dojo:",
+    search_placeholder: "Search name or last 4 digits...", new_student_btn: "+ New Student",
+    today_attendance: "Today's Attendance", low_balance_count: "Low Pass (≤ 1 left)",
+    total_students: "Active Students", total_families: "Families",
+    today_log_title: "📋 Today's Check-in Log (Undo Supported)",
+    add_schedule_title: "📅 Register Class Schedule", start_date: "Date", repeat_weeks: "Repeat",
+    time_range: "Time", class_name: "Class Name", status_type: "Status",
+    coach_in_charge: "Coach(es)", note_optional: "Note (Optional)",
+    save_schedule_btn: "+ Publish Schedule & Notify", current_schedule_list: "Published Schedules",
+    payment_ledger: "Payment & Pass Ledger", audit_log_title: "🛡️ Coach Adjustment & Undo Audit History",
+    manage_coaches: "Coaches & Profiles", add_coach_btn: "+ Add Coach",
+    manage_venues: "Dojo Locations", new_venue_placeholder: "New venue...", add_btn: "Add",
+    manage_notices: "Dojo Notices", add_notice_btn: "+ Add Notice",
+    modal_add_pass_title: "Add Class Pass / Payment", student_label: "Student",
+    classes_to_add: "Classes", amount_sar: "Amount (SAR)", payment_method: "Payment Method",
+    record_payment_btn: "Record Payment & Add Classes",
+    adjust_modal_title: "Manual Class Adjustment", adjust_delta_label: "Change (+/- Classes)",
+    adjust_reason_label: "Reason (Recorded in Audit Log)",
+    coach_profile_modal: "Coach Profile", profile_photo_label: "Profile Photo (Circular Crop)",
+    full_name: "Full Name", rank_title: "Rank & Title", career_achievements: "Career & Achievements",
+    message_optional: "Message (Optional)", save_btn: "Save",
+    crop_title: "Adjust Circular Photo", crop_hint: "Drag image to center face & zoom", apply_crop_btn: "Apply Photo",
+    new_reg_title: "New Member Registration", parent_name_ph: "Parent / Guardian Name",
+    phone_ph: "Phone Number (05XXXXXXXX)", set_own_pin_label: "Set Your Own 4-Digit PIN",
+    students_list_label: "Student(s)", add_another_child: "+ Add Another",
+    student_name_ph: "Student Full Name", create_account_btn: "Create Account",
+    notifications_title: "🔔 Notifications", mark_all_read: "Mark all read",
+    staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password",
+    staff_login_btn: "Log In", demo_staff_hint: "Demo: Enter any email & password",
+    child_name_ph: "Child Full Name", add_member_btn: "Add Member", update_pin_btn: "Update PIN",
+    admin_reg_student: "Register Student", publish_btn: "Publish & Notify",
+    checked_in_today_badge: "Checked In Today", total_attended_lbl: "Total Attended",
+    remaining_lbl: "Remaining", classes_left_txt: "classes left",
+    already_checked_txt: "Already checked in today (Max 1/day)",
+    zero_pass_txt: "0 classes left - Please renew pass",
+    btn_checkin: "Check In", btn_special_2nd: "⚡ 2nd Class", btn_max_2: "Max 2/day",
+    btn_add_pass: "+ Pass", btn_edit: "Edit", btn_confirm_handover: "Confirm Handover"
   },
   ja: {
+    mode_demo: "お試しデモモード", mode_live: "本番稼働システム",
     pwa_banner: "スマホのホーム画面に追加するとワンタップで出席できます",
-    dojo_checkin_tag: "道場チェックイン",
-    welcome_title: "ようこそ道場へ",
-    welcome_sub: "電話番号と4桁のPINコードでログインし、出席登録や回数券の残数を確認できます。",
-    member_login: "保護者・会員ログイン",
-    new_member: "+ 新規会員登録",
-    phone_label: "電話番号（例: 05XXXXXXXX）",
-    pin_label: "4桁のPINコード（初期設定: 0000）",
-    login_btn: "ログイン / 出席する",
-    our_coaches: "指導スタッフ紹介",
-    dojo_notices: "道場からのお知らせ",
+    dojo_checkin_tag: "道場チェックイン", welcome_title: "ようこそ道場へ",
+    welcome_sub: "電話番号とご自身で設定した4桁PINでログインし、出席登録・クラス予定・回数券残数を確認できます。",
+    member_login: "👨‍👩‍👦 保護者・会員ログイン", new_member: "+ 新規会員登録",
+    phone_label: "電話番号（例: 05XXXXXXXX）", pin_label: "自分で設定した4桁PIN",
+    login_btn: "ログイン / 出席する", demo_hint_parent: "デモ用: 電話 0501234567 / PIN 1234",
+    our_coaches: "🇯🇵 指導スタッフ紹介", dojo_notices: "📢 道場からのお知らせ",
+    class_schedule_title: "📅 クラススケジュール", view_all: "すべて見る",
     staff_portal_link: "コーチ・管理者ログイン（メール＆パスワード）",
-    family_account: "家族アカウント",
-    change_pin: "PIN変更",
-    logout: "ログアウト",
-    checkin_now_btn: "本日のクラスに出席する",
-    checkin_now_sub: "出席する家族を選んで確認します",
-    registered_members: "登録済みの家族・生徒",
-    add_family_member: "+ 兄弟・家族を追加",
-    recent_history: "最近の出席・回数券履歴",
-    select_checkin_title: "出席するメンバーを選択",
-    venue_label: "練習会場:",
-    next_confirm_btn: "次へ：出席内容の確認",
-    confirm_checkin_msg: "以下のメンバーの出席を確定します（1人につき回数券が1回分消費されます）：",
-    back_btn: "戻る",
-    confirm_yes_btn: "はい、出席します",
-    how_to_use_title: "アプリの使い方ガイド",
-    pwa_guide_title: "ホーム画面への追加方法"
+    family_account: "家族アカウント", change_pin: "4桁PINコード変更", logout: "ログアウト",
+    nav_home: "ホーム", nav_schedule: "予定", nav_history: "履歴", nav_settings: "設定",
+    nav_students: "生徒・出席", nav_finance: "会計・監査", nav_dojo: "道場設定",
+    checkin_now_btn: "本日のクラスに出席する", checkin_now_sub: "出席する家族を選んで確認します",
+    registered_members: "登録済みの家族・生徒", add_family_member: "+ 兄弟・家族を追加",
+    recent_history: "最近の出席・回数券履歴", family_settings_title: "家族メンバー・アカウント設定",
+    add_sibling_desc: "同じ電話番号で兄弟やご家族を追加登録します", change_pin_desc: "ログイン用の4桁暗証番号を変更します",
+    edit_family_info: "保護者名・電話番号の修正", edit_family_desc: "登録済みの連絡先を変更します",
+    select_checkin_title: "出席するメンバーを選択", venue_label: "練習会場:",
+    next_confirm_btn: "次へ：出席内容の確認", confirm_checkin_msg: "以下の内容で本日の出席を確定します（1人につき1回消費）：",
+    back_btn: "戻る", confirm_yes_btn: "はい、出席します",
+    giant_success_title: "出席完了しました！", ok_close_btn: "OK（閉じる）",
+    open_calendar: "カレンダーを開く", close_calendar: "カレンダーを閉じる", show_all_dates: "すべての日付を表示",
+    how_to_use_title: "アプリの使い方ガイド", pwa_guide_title: "ホーム画面への追加方法", close_btn: "閉じる",
+    staff_console: "スタッフ管理画面", tab_students: "生徒・出席管理", tab_schedules: "スケジュール管理",
+    tab_finance: "会計・操作履歴", tab_settings: "コーチ・道場設定",
+    pending_cash_title: "現金受け渡し待ち（Owner → Co-owner）", active_venue: "練習会場:",
+    search_placeholder: "名前または電話番号の下4桁で検索...", new_student_btn: "+ 新規生徒登録",
+    today_attendance: "本日の出席数", low_balance_count: "残数わずか（1回以下）",
+    total_students: "登録生徒数", total_families: "登録家族数",
+    today_log_title: "📋 本日の出席履歴（誤操作の取消・履歴記録対応）",
+    add_schedule_title: "📅 クラス予定の登録", start_date: "日付", repeat_weeks: "繰り返し登録",
+    time_range: "時間帯", class_name: "クラス名", status_type: "種別",
+    coach_in_charge: "担当コーチ", note_optional: "備考・連絡事項（任意）",
+    save_schedule_btn: "+ 予定を公開して通知を送る", current_schedule_list: "公開中のクラス予定一覧",
+    payment_ledger: "入金・回数券履歴", audit_log_title: "🛡️ コーチによる出席取消・回数手動調整の監査履歴",
+    manage_coaches: "コーチ紹介・プロフィール", add_coach_btn: "+ コーチ追加",
+    manage_venues: "練習会場マスタ", new_venue_placeholder: "新しい会場名...", add_btn: "追加",
+    manage_notices: "お知らせ管理", add_notice_btn: "+ お知らせ追加",
+    modal_add_pass_title: "回数券の追加・入金登録", student_label: "対象生徒",
+    classes_to_add: "追加回数", amount_sar: "金額 (SAR)", payment_method: "支払方法",
+    record_payment_btn: "入金を記録して回数を追加",
+    adjust_modal_title: "回数の手動調整（監査履歴記録）", adjust_delta_label: "増減回数（例: -1 または +1）",
+    adjust_reason_label: "理由（履歴に記録されます）",
+    coach_profile_modal: "コーチプロフィール編集", profile_photo_label: "顔写真（丸型トリミング対応）",
+    full_name: "氏名（英語表記）", rank_title: "段位・肩書き", career_achievements: "経歴・実績",
+    message_optional: "生徒・保護者への一言（任意）", save_btn: "保存する",
+    crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで顔の位置を合わせ、スライダーで拡大縮小してください", apply_crop_btn: "この写真で決定",
+    new_reg_title: "新規会員登録", parent_name_ph: "保護者氏名",
+    phone_ph: "電話番号 (05XXXXXXXX)", set_own_pin_label: "好きな4桁のPINコードを設定",
+    students_list_label: "生徒氏名（兄弟同時登録可）", add_another_child: "+ もう1人追加",
+    student_name_ph: "生徒氏名", create_account_btn: "登録して次へ進む",
+    notifications_title: "🔔 通知一覧", mark_all_read: "すべて既読にする",
+    staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード",
+    staff_login_btn: "管理画面へログイン", demo_staff_hint: "デモモード: 任意のメールとパスワードで試せます",
+    child_name_ph: "お子様・ご家族の氏名", add_member_btn: "家族を追加", update_pin_btn: "PINを更新",
+    admin_reg_student: "新規生徒登録", publish_btn: "公開して通知",
+    checked_in_today_badge: "本日出席済み", total_attended_lbl: "累計出席",
+    remaining_lbl: "残り回数", classes_left_txt: "回 残り",
+    already_checked_txt: "本日はすでに出席済みです（1日1回まで）",
+    zero_pass_txt: "残数0回 - コーチに回数券更新をお声がけください",
+    btn_checkin: "出席", btn_special_2nd: "⚡ 2クラス目(特例)", btn_max_2: "本日上限済",
+    btn_add_pass: "+ 回数券", btn_edit: "編集", btn_confirm_handover: "受け渡し完了"
   },
   ar: {
+    mode_demo: "وضع التجربة", mode_live: "النظام المباشر",
     pwa_banner: "أضف التطبيق إلى الشاشة الرئيسية لتسجيل الحضور بلمسة واحدة",
-    dojo_checkin_tag: "تسجيل الحضور",
-    welcome_title: "أهلاً بكم في الدوجو",
-    welcome_sub: "سجل الدخول برقم الهاتف والرمز السري لتسجيل الحضور ومتابعة رصيد الحصص.",
-    member_login: "دخول الأعضاء والعائلات",
-    new_member: "+ تسجيل عضو جديد",
-    phone_label: "رقم الهاتف (مثال: 05XXXXXXXX)",
-    pin_label: "الرمز السري من 4 أرقام (الافتراضي: 0000)",
-    login_btn: "دخول / تسجيل الحضور",
-    our_coaches: "المدربون والطاقم الفني",
-    dojo_notices: "معلومات وإعلانات الدوجو",
+    dojo_checkin_tag: "تسجيل الحضور", welcome_title: "أهلاً بكم في الدوجو",
+    welcome_sub: "سجل الدخول برقم الهاتف والرمز السري الخاص بك لتسجيل الحضور ومتابعة الجدول ورصيد الحصص.",
+    member_login: "👨‍👩‍👦 دخول الأعضاء والعائلات", new_member: "+ تسجيل عضو جديد",
+    phone_label: "رقم الهاتف (مثال: 05XXXXXXXX)", pin_label: "الرمز السري (4 أرقام)",
+    login_btn: "دخول / تسجيل الحضور", demo_hint_parent: "تجريبي: هاتف 0501234567 / الرمز 1234",
+    our_coaches: "🇯🇵 المدربون والطاقم الفني", dojo_notices: "📢 معلومات وإعلانات الدوجو",
+    class_schedule_title: "📅 جدول الحصص التدريبية", view_all: "عرض الكل",
     staff_portal_link: "دخول المدربين والإدارة",
-    family_account: "حساب العائلة",
-    change_pin: "تغيير الرمز",
-    logout: "خروج",
-    checkin_now_btn: "تسجيل حضور حصة اليوم",
-    checkin_now_sub: "اختر أفراد العائلة وتأكيد الحضور",
-    registered_members: "أفراد العائلة المسجلون",
-    add_family_member: "+ إضافة فرد للعائلة",
-    recent_history: "سجل الحضور والباقات الأخير",
-    select_checkin_title: "اختر الحاضرين اليوم",
-    venue_label: "موقع التدريب:",
-    next_confirm_btn: "التالي: تأكيد الحضور",
-    confirm_checkin_msg: "يرجى تأكيد تسجيل الحضور (سيتم خصم حصة واحدة لكل شخص محدد):",
-    back_btn: "رجوع",
-    confirm_yes_btn: "نعم، تأكيد الحضور",
-    how_to_use_title: "دليل استخدام التطبيق",
-    pwa_guide_title: "الإضافة إلى الشاشة الرئيسية"
+    family_account: "حساب العائلة", change_pin: "تغيير الرمز السري", logout: "خروج",
+    nav_home: "الرئيسية", nav_schedule: "الجدول", nav_history: "السجل", nav_settings: "الإعدادات",
+    nav_students: "الطلاب", nav_finance: "المدفوعات", nav_dojo: "الدوجو",
+    checkin_now_btn: "تسجيل حضور حصة اليوم", checkin_now_sub: "اختر أفراد العائلة وتأكيد الحضور",
+    registered_members: "أفراد العائلة المسجلون", add_family_member: "+ إضافة فرد للعائلة",
+    recent_history: "سجل الحضور والباقات الأخير", family_settings_title: "إعدادات العائلة والأمان",
+    add_sibling_desc: "تسجيل طفل أو فرد آخر", change_pin_desc: "تحديث الرمز السري",
+    edit_family_info: "تعديل اسم ولي الأمر / الهاتف", edit_family_desc: "تحديث بيانات الاتصال",
+    select_checkin_title: "اختر الحاضرين اليوم", venue_label: "موقع التدريب:",
+    next_confirm_btn: "التالي: تأكيد الحضور", confirm_checkin_msg: "يرجى تأكيد تسجيل الحضور (خصم حصة واحدة لكل شخص):",
+    back_btn: "رجوع", confirm_yes_btn: "نعم، تأكيد الحضور",
+    giant_success_title: "تم تسجيل الحضور بنجاح!", ok_close_btn: "موافق",
+    open_calendar: "فتح التقويم", close_calendar: "إغلاق التقويم", show_all_dates: "عرض كل التواريخ",
+    how_to_use_title: "دليل استخدام التطبيق", pwa_guide_title: "الإضافة إلى الشاشة الرئيسية", close_btn: "إغلاق",
+    staff_console: "لوحة تحكم المدربين", tab_students: "الطلاب والحضور", tab_schedules: "جدول الحصص",
+    tab_finance: "المدفوعات والسجل", tab_settings: "المدربون والدوجو",
+    pending_cash_title: "مبالغ نقدية بانتظار التسليم", active_venue: "موقع الدوجو:",
+    search_placeholder: "ابحث بالاسم أو آخر 4 أرقام...", new_student_btn: "+ طالب جديد",
+    today_attendance: "حضور اليوم", low_balance_count: "رصيد منخفض (≤ 1)",
+    total_students: "الطلاب النشطون", total_families: "العائلات",
+    today_log_title: "📋 سجل حضور اليوم (مع إمكانية التراجع)",
+    add_schedule_title: "📅 إضافة موعد حصة", start_date: "التاريخ", repeat_weeks: "التكرار",
+    time_range: "الوقت", class_name: "اسم الحصة", status_type: "الحالة",
+    coach_in_charge: "المدرب", note_optional: "ملاحظة (اختياري)",
+    save_schedule_btn: "+ نشر الجدول وإرسال إشعار", current_schedule_list: "الجدول المنشور حالياً",
+    payment_ledger: "سجل المدفوعات والباقات", audit_log_title: "🛡️ سجل تعديلات المدربين",
+    manage_coaches: "ملفات المدربين", add_coach_btn: "+ إضافة مدرب",
+    manage_venues: "مواقع التدريب", new_venue_placeholder: "اسم الموقع...", add_btn: "إضافة",
+    manage_notices: "الإعلانات", add_notice_btn: "+ إضافة إعلان",
+    modal_add_pass_title: "إضافة باقة حصص / دفعة", student_label: "الطالب",
+    classes_to_add: "عدد الحصص", amount_sar: "المبلغ (ريال)", payment_method: "طريقة الدفع",
+    record_payment_btn: "تسجيل الدفعة وإضافة الحصص",
+    adjust_modal_title: "تعديل يدوي لعدد الحصص", adjust_delta_label: "التغيير (+/- حصص)",
+    adjust_reason_label: "السبب (يُسجل في السجل)",
+    coach_profile_modal: "ملف المدرب", profile_photo_label: "الصورة الشخصية (قص دائري)",
+    full_name: "الاسم الكامل", rank_title: "الرتبة والمسمى الوظيفي", career_achievements: "السيرة والإنجازات",
+    message_optional: "رسالة (اختياري)", save_btn: "حفظ",
+    crop_title: "ضبط الصورة الدائرية", crop_hint: "اسحب الصورة لتوسيط الوجه واستخدم شريط التكبير", apply_crop_btn: "اعتماد الصورة",
+    new_reg_title: "تسجيل عضو جديد", parent_name_ph: "اسم ولي الأمر",
+    phone_ph: "رقم الهاتف (05XXXXXXXX)", set_own_pin_label: "اختر رمزاً سرياً من 4 أرقام",
+    students_list_label: "الطلاب", add_another_child: "+ إضافة طالب آخر",
+    student_name_ph: "اسم الطالب الكامل", create_account_btn: "إنشاء حساب",
+    notifications_title: "🔔 الإشعارات", mark_all_read: "تحديد الكل كمقروء",
+    staff_login_title: "دخول المدربين والإدارة", email_label: "البريد الإلكتروني", password_label: "كلمة المرور",
+    staff_login_btn: "دخول", demo_staff_hint: "وضع التجربة: أدخل أي بريد وكلمة مرور",
+    child_name_ph: "اسم الطفل", add_member_btn: "إضافة", update_pin_btn: "تحديث الرمز",
+    admin_reg_student: "تسجيل طالب", publish_btn: "نشر وإشعار",
+    checked_in_today_badge: "تم الحضور اليوم", total_attended_lbl: "إجمالي الحصص",
+    remaining_lbl: "المتبقي", classes_left_txt: "حصص متبقية",
+    already_checked_txt: "تم تسجيل الحضور اليوم (الحد الأقصى حصة يومياً)",
+    zero_pass_txt: "الرصيد 0 - يرجى تجديد الباقة",
+    btn_checkin: "حضور", btn_special_2nd: "⚡ حصة ثانية", btn_max_2: "الحد الأقصى 2",
+    btn_add_pass: "+ باقة", btn_edit: "تعديل", btn_confirm_handover: "تأكيد التسليم"
   }
 };
 
+function t(key) {
+  return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key;
+}
+
+function getTodayRiyadh() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+}
+
+// Demo Store
 const demoDB = {
   venues: [{ id: 'v1', name: 'Flow Granada' }],
   coaches: [
     {
-      id: 'c1',
-      name: 'Koji Kakamu',
-      role: 'co_owner',
-      phone: '+966 53 688 0643',
+      id: 'c1', email: 'koji@riyadhjudo.com', name: 'Koji Kakamu', role: 'co_owner',
       title_rank: 'Kodokan Judo 7th Dan | Head Coach, Saudi Judo National Team & Athlete Pathway Director',
       career: '• Former Head Coach, Japan U20 Men’s National Team\n• 8 years with the Japan National Judo Team, coaching at 2 Olympic Games\n• Developed world-class athletes, including Olympic Gold Medallists',
-      message: '',
-      photo_url: ''
+      message: '', photo_url: '', sort_order: 1
     },
     {
-      id: 'c2',
-      name: 'Daiki Matsuoka',
-      role: 'owner',
-      phone: '',
+      id: 'c2', email: 'daiki@riyadhjudo.com', name: 'Daiki Matsuoka', role: 'owner',
       title_rank: 'Kodokan Judo 4th Dan | Development Coach, Saudi Olympic & Paralympic Committee (SOPC)',
       career: '• Japanese National Medallist with 4 years as Performance Analyst for the Japan National Judo Team\n• 5 years of judo coaching experience, including 3 years at the university level in Japan\n• Master’s degree in Sports and Health Sciences',
-      message: '',
-      photo_url: ''
+      message: '', photo_url: '', sort_order: 2
     }
   ],
+  schedules: [
+    { id: 'sc1', event_date: getTodayRiyadh(), time_range: '16:00 - 17:30', class_name: 'All Levels Judo Class', venue_name: 'Flow Granada', coach_name: 'Koji Kakamu & Daiki Matsuoka', status_type: 'normal', note: 'Arrive 10 mins early' }
+  ],
   families: [
-    { id: 'f1', parent_name: 'Faisal Al-Saud', phone: '0501234567', pin_code: '0000' }
+    { id: 'f1', parent_name: 'Faisal Al-Saud', phone: '0501234567', pin_code: '1234' }
   ],
   students: [
     { id: 's1', family_id: 'f1', name: 'Ahmed Faisal', remaining_classes: 8, total_attended: 12 },
@@ -631,38 +1075,62 @@ const demoDB = {
     { id: 'p1', student_id: 's1', family_id: 'f1', student_name: 'Ahmed Faisal', classes_added: 10, amount_sar: 1500, payment_method: 'Cash', received_by_role: 'owner', received_by_name: 'Daiki Matsuoka', handover_status: 'pending', created_at: new Date().toISOString() }
   ],
   announcements: [
-    { id: 'a1', title: 'Welcome & Check-in Reminder', body_en: 'Please scan the dojo QR code upon arrival before stepping onto the tatami.', body_ar: 'يرجى مسح رمز الاستجابة السريعة (QR) عند الوصول قبل الدخول إلى البساط.' },
-    { id: 'a2', title: '10-Class Pass Renewal', body_en: 'When your remaining classes reach 1 or 0, please renew your 10-class pass (1,500 SAR) with a coach.', body_ar: 'عندما يصل رصيد حصصك المتبقية إلى 1 أو 0، يرجى تجديد باقة الـ 10 حصص (1,500 ريال) مع المدرب.' }
-  ]
+    { id: 'a1', title: 'Welcome & Check-in Reminder', body_en: 'Please scan the dojo QR code upon arrival before stepping onto the tatami.', body_ar: 'يرجى مسح رمز الاستجابة السريعة (QR) عند الوصول قبل الدخول إلى البساط.' }
+  ],
+  notifications: [
+    { id: 'n1', source_type: 'schedule', source_id: 'sc1', title: 'New Class Scheduled', body: 'All Levels Judo Class @ Flow Granada (16:00 - 17:30)', created_at: new Date().toISOString() }
+  ],
+  audit_logs: []
 };
 
-function getTodayRiyadh() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
-}
-
+// ============================================================================
+// INIT & LANGUAGE
+// ============================================================================
 window.addEventListener('DOMContentLoaded', async () => {
-  document.getElementById('modeBadge').textContent = IS_DEMO ? 'Demo Preview Mode' : 'Live Dojo System';
+  document.getElementById('modeBadge').textContent = IS_DEMO ? t('mode_demo') : t('mode_live');
   if (!IS_DEMO) document.getElementById('demoHintParent').classList.add('hidden');
-  if (localStorage.getItem('pwaBannerDismissed') === '1') {
-    document.getElementById('pwaBanner').classList.add('hidden');
+  if (localStorage.getItem('pwaBannerDismissed') === '1') document.getElementById('pwaBanner').classList.add('hidden');
+  document.getElementById('schedDate').value = getTodayRiyadh();
+
+  initCropperEvents();
+  setLang(localStorage.getItem('judoLang') || 'en');
+
+  // Auto-login saved family session
+  const savedFam = localStorage.getItem('judoSavedFamily');
+  if (savedFam) {
+    try {
+      currentFamily = JSON.parse(savedFam);
+      enterMemberDashboard();
+      if (new URLSearchParams(window.location.search).get('checkin') === '1') {
+        openFamilyCheckinModal();
+      }
+      return;
+    } catch (e) { localStorage.removeItem('judoSavedFamily'); }
   }
-  setLang('en');
   await renderPublicHome();
 });
 
 function setLang(lang) {
   currentLang = lang;
+  localStorage.setItem('judoLang', lang);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   ['en', 'ja', 'ar'].forEach(l => {
     const btn = document.getElementById(`lang-${l}`);
-    btn.className = l === lang ? 'px-2 py-1 rounded-md bg-amber-500 text-slate-950' : 'px-2 py-1 rounded-md text-slate-300';
+    btn.className = l === lang ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950' : 'px-2.5 py-1 rounded-lg text-slate-300';
   });
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
+    const k = el.getAttribute('data-i18n');
+    if (i18n[lang] && i18n[lang][k]) el.textContent = i18n[lang][k];
   });
-  renderGuideContent();
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.getAttribute('data-i18n-placeholder');
+    if (i18n[lang] && i18n[lang][k]) el.placeholder = i18n[lang][k];
+  });
+  document.getElementById('modeBadge').textContent = IS_DEMO ? t('mode_demo') : t('mode_live');
+  renderGuides();
+  if (currentFamily) renderMemberDashboard();
+  if (currentAdmin) renderAdminDashboard();
 }
 
 function dismissPwaBanner() {
@@ -670,73 +1138,121 @@ function dismissPwaBanner() {
   localStorage.setItem('pwaBannerDismissed', '1');
 }
 
-function renderGuideContent() {
-  const el = document.getElementById('guideContent');
+function renderGuides() {
+  const gEl = document.getElementById('guideContent');
+  const pEl = document.getElementById('pwaGuideContent');
   if (currentLang === 'ja') {
-    el.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>ご登録の電話番号と4桁のPINコード（初期値は <code>0000</code>）でログインできます。ログイン後は「PIN変更」から好きな4桁に変更可能です。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 道場でのチェックイン（出席登録）</strong><br>「本日のクラスに出席する」を押し、出席するお子様（兄弟同時も可）にチェックを入れて確認ボタンを押してください。1日1回まで自動で回数券が1回消費されます。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 回数券の更新</strong><br>残数が1回または0回になりましたら、道場でコーチにお声がけください（10回券：1,500 SAR）。</div>
-    `;
+    gEl.innerHTML = `
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>ご登録の電話番号と、新規登録時にご自身で決めた4桁のPINコードでログインできます。一度ログインすると次回からは自動ログインします。</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 道場でのチェックイン</strong><br>「本日のクラスに出席する」を押し、出席するご家族にチェックを入れて確認ボタンを押すと大きな完了画面と残り回数が表示されます（原則1日1回まで）。</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 予定表と通知ベルマーク</strong><br>右上のベルマーク（🔔）から新着のお知らせやスケジュール変更を確認できます。「予定」画面の右上ボタンから月間カレンダーも開けます。</div>`;
+    pEl.innerHTML = `
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>🍎 iPhone (Safari)</strong><br>1. 画面下の<strong>共有アイコン（□↑）</strong>をタップ<br>2. <strong>「ホーム画面に追加」</strong>をタップ<br>3. 右上の<strong>「追加」</strong>をタップ</div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>🤖 Android (Chrome)</strong><br>1. 右上の<strong>メニュー（⋮）</strong>をタップ<br>2. <strong>「ホーム画面に追加」</strong>をタップ</div>`;
   } else if (currentLang === 'ar') {
-    el.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. تسجيل الدخول</strong><br>سجل الدخول باستخدام رقم هاتفك والرمز السري المكون من 4 أرقام (الرمز الافتراضي هو <code>0000</code>). يمكنك تغييره في أي وقت.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. تسجيل الحضور في الدوجو</strong><br>اضغط على "تسجيل حضور حصة اليوم"، حدد أفراد العائلة الحاضرين (يمكن تحديد أكثر من أخ معاً)، ثم أكد الحضور. يتم خصم حصة واحدة يومياً.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. تجديد الباقة</strong><br>عند وصول رصيدك إلى 1 أو 0، يرجى التواصل مع المدرب لتجديد باقة الـ 10 حصص (1,500 ريال).</div>
-    `;
+    gEl.innerHTML = `
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. تسجيل الدخول</strong><br>استخدم رقم هاتفك والرمز السري المكون من 4 أرقام الذي اخترته عند التسجيل.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. تسجيل الحضور</strong><br>اضغط على "تسجيل حضور حصة اليوم"، حدد أفراد العائلة الحاضرين، ثم أكد الحضور.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. الإشعارات والجدول</strong><br>اضغط على أيقونة الجرس (🔔) لرؤية التحديثات الجديدة، وافتح التقويم من صفحة الجدول.</div>`;
+    pEl.innerHTML = `
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>🍎 iPhone (Safari)</strong><br>1. اضغط على زر <strong>المشاركة</strong> في الأسفل<br>2. اختر <strong>"إضافة إلى الصفحة الرئيسية"</strong></div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>🤖 Android (Chrome)</strong><br>1. اضغط على القائمة <strong>(⋮)</strong><br>2. اختر <strong>"الإضافة إلى الشاشة الرئيسية"</strong></div>`;
   } else {
-    el.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. How to Log In</strong><br>Enter your registered phone number and 4-digit PIN (initial PIN is <code>0000</code>). You can change your PIN anytime after logging in.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Checking In at the Dojo</strong><br>Tap <strong>"Check In for Today's Class"</strong>, select the family member(s) attending (siblings can be checked in together), and confirm. Max 1 class per day is deducted automatically.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Renewing Your 10-Class Pass</strong><br>When remaining classes reach 1 or 0, please speak with a coach at the dojo to renew your 10-class pass (1,500 SAR).</div>
-    `;
+    gEl.innerHTML = `
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login & Auto-Save</strong><br>Log in with your phone number and your self-set 4-digit PIN. Your device remembers your session for 1-tap check-in next time.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Checking In</strong><br>Tap <strong>"Check In for Today's Class"</strong>, select member(s) attending, and confirm. A full confirmation screen will show remaining classes (max 1/day).</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Notifications & Schedule</strong><br>Tap the bell icon (🔔) for new notices/updates, and use <strong>"Open Calendar"</strong> on the Schedule tab to browse dates.</div>`;
+    pEl.innerHTML = `
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>🍎 iPhone (Safari)</strong><br>1. Tap the <strong>Share icon</strong> at the bottom<br>2. Tap <strong>"Add to Home Screen"</strong> &rarr; <strong>"Add"</strong></div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>🤖 Android (Chrome)</strong><br>1. Tap the <strong>3-dot menu (⋮)</strong><br>2. Tap <strong>"Add to Home screen"</strong></div>`;
   }
 }
 
-async function fetchCoaches() {
+// ============================================================================
+// DATA FETCHERS
+// ============================================================================
+async function getCoaches() {
   if (IS_DEMO) return demoDB.coaches;
   const { data } = await sb.from('coaches').select('*').eq('is_active', true).order('sort_order', { ascending: true });
   return data || [];
 }
-
-async function fetchVenues() {
+async function getVenues() {
   if (IS_DEMO) return demoDB.venues;
   const { data } = await sb.from('venues').select('*').eq('is_active', true);
   return data || [];
 }
-
-async function fetchAnnouncements() {
+async function getSchedules() {
+  if (IS_DEMO) return [...demoDB.schedules].sort((a, b) => a.event_date.localeCompare(b.event_date));
+  const { data } = await sb.from('schedules').select('*').order('event_date', { ascending: true });
+  return data || [];
+}
+async function getNotices() {
   if (IS_DEMO) return demoDB.announcements;
   const { data } = await sb.from('announcements').select('*').order('is_pinned', { ascending: false });
   return data || [];
 }
+async function getNotifications() {
+  if (IS_DEMO) return demoDB.notifications;
+  const { data } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
+  return data || [];
+}
+
+// ============================================================================
+// RENDER PUBLIC HOME
+// ============================================================================
+function renderScheduleCardHTML(s, isNew = false) {
+  const isCancelled = s.status_type === 'cancelled';
+  const isSpecial = s.status_type === 'special';
+  const borderClass = isCancelled ? 'border-rose-400 bg-rose-50/60' : (isSpecial ? 'border-amber-400 bg-amber-50/50' : 'border-slate-200 bg-white');
+  const badgeHtml = isCancelled
+    ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">CANCELLED</span>'
+    : (isSpecial ? '<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">SPECIAL</span>' : '');
+  return `
+    <div class="rounded-2xl p-3.5 border ${borderClass} space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-extrabold text-xs text-slate-900 font-mono ltr-lock">📅 ${s.event_date} &bull; ${s.time_range}</span>
+        <div class="flex items-center gap-1">
+          ${isNew ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">NEW</span>' : ''}
+          ${badgeHtml}
+        </div>
+      </div>
+      <div class="font-bold text-sm text-slate-900">${s.class_name}</div>
+      <div class="text-xs text-slate-600">📍 <strong>${s.venue_name}</strong> ${s.coach_name ? `&bull; 🥋 ${s.coach_name}` : ''}</div>
+      ${s.note ? `<div class="text-[11px] text-slate-500 bg-white/80 px-2.5 py-1 rounded-lg border border-slate-100">${s.note}</div>` : ''}
+    </div>
+  `;
+}
 
 async function renderPublicHome() {
-  const coaches = await fetchCoaches();
-  const coachesEl = document.getElementById('publicCoachesList');
-  coachesEl.innerHTML = coaches.map(c => {
+  const today = getTodayRiyadh();
+  const schedules = (await getSchedules()).filter(s => s.event_date >= today).slice(0, 4);
+  document.getElementById('publicScheduleList').innerHTML = schedules.length
+    ? schedules.map(s => renderScheduleCardHTML(s, false)).join('')
+    : '<p class="text-xs text-slate-400 px-1">No upcoming classes posted.</p>';
+
+  const coaches = await getCoaches();
+  document.getElementById('publicCoachesList').innerHTML = coaches.map(c => {
     const initials = c.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    const avatarHtml = c.photo_url
-      ? `<img src="${c.photo_url}" alt="${c.name}" class="w-16 h-16 rounded-full object-cover border-2 border-slate-200 shrink-0" />`
+    const avatar = c.photo_url
+      ? `<img src="${c.photo_url}" class="w-16 h-16 rounded-full object-cover border-2 border-slate-200 shrink-0" />`
       : `<div class="w-16 h-16 rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
-    const careerLines = (c.career || '').split('\n').filter(Boolean).map(line => `<div class="text-xs text-slate-600 leading-relaxed">${line}</div>`).join('');
-    const msgHtml = c.message ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2 mt-2">"${c.message}"</p>` : '';
+    const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${l}</div>`).join('');
     return `
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5 ltr-lock" dir="ltr">
         <div class="flex items-center gap-3.5">
-          ${avatarHtml}
+          ${avatar}
           <div class="min-w-0">
             <h4 class="font-extrabold text-base text-slate-900 notranslate">🇯🇵 ${c.name}</h4>
             <p class="text-xs font-semibold text-amber-700 leading-snug mt-0.5">${c.title_rank || ''}</p>
           </div>
         </div>
-        <div class="space-y-1 pt-1">${careerLines}</div>
-        ${msgHtml}
+        <div class="space-y-1 pt-1">${career}</div>
+        ${c.message ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${c.message}"</p>` : ''}
       </div>
     `;
   }).join('');
 
-  const notices = await fetchAnnouncements();
+  const notices = await getNotices();
   document.getElementById('publicAnnouncementsList').innerHTML = notices.map(n => `
     <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
       <div class="font-bold text-xs text-slate-900">${n.title}</div>
@@ -746,138 +1262,306 @@ async function renderPublicHome() {
   `).join('');
 }
 
-async function handleMemberLogin() {
-  const phone = document.getElementById('loginPhone').value.trim();
-  const pin = document.getElementById('loginPin').value.trim();
-  if (!phone || !pin) return showToast('⚠️', 'Missing Info', 'Enter phone number and 4-digit PIN', 'bg-amber-600');
+// ============================================================================
+// MEMBER LOGIN, REGISTRATION (SELF-SET PIN) & NOTIFICATIONS
+// ============================================================================
+function openRegisterModal() {
+  document.getElementById('regParentName').value = '';
+  document.getElementById('regPhone').value = '';
+  document.getElementById('regPin').value = '';
+  document.getElementById('regStudentInputs').innerHTML = `<input type="text" placeholder="${t('student_name_ph')}" class="reg-st-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />`;
+  openModal('registerFamilyModal');
+}
 
-  let family = null;
-  if (IS_DEMO) {
-    family = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
-  } else {
-    const { data } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
-    family = data;
-  }
-
-  if (!family) return showToast('🚫', 'Login Failed', 'Invalid phone number or PIN', 'bg-rose-600');
-  currentFamily = family;
-  switchView('member');
-  await renderMemberDashboard();
+function addRegStudentRow() {
+  const box = document.getElementById('regStudentInputs');
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.placeholder = t('student_name_ph');
+  inp.className = 'reg-st-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm';
+  box.appendChild(inp);
 }
 
 async function registerNewFamily() {
   const parent_name = document.getElementById('regParentName').value.trim();
   const phone = document.getElementById('regPhone').value.trim();
-  const student_name = document.getElementById('regStudentName').value.trim();
-  if (!parent_name || !phone || !student_name) return showToast('⚠️', 'Required', 'Please fill all fields', 'bg-amber-600');
+  const pin_code = document.getElementById('regPin').value.trim();
+  const names = Array.from(document.querySelectorAll('.reg-st-input')).map(i => i.value.trim()).filter(Boolean);
+
+  if (!parent_name || !phone || !names.length) return showToast('⚠️', 'Missing Info', 'Fill parent name, phone & student', 'bg-amber-600');
+  if (!/^\d{4}$/.test(pin_code)) return showToast('⚠️', 'Invalid PIN', 'Set a 4-digit numeric PIN', 'bg-amber-600');
 
   if (IS_DEMO) {
-    const newFam = { id: 'f_' + Date.now(), parent_name, phone, pin_code: '0000' };
-    demoDB.families.push(newFam);
-    demoDB.students.push({ id: 's_' + Date.now(), family_id: newFam.id, name: student_name, remaining_classes: 0, total_attended: 0 });
-    currentFamily = newFam;
+    const fam = { id: 'f_' + Date.now(), parent_name, phone, pin_code };
+    demoDB.families.push(fam);
+    names.forEach((n, idx) => demoDB.students.push({ id: 's_' + Date.now() + idx, family_id: fam.id, name: n, remaining_classes: 0, total_attended: 0 }));
+    currentFamily = fam;
   } else {
-    const { data: fam, error } = await sb.from('families').insert({ parent_name, phone, pin_code: '0000' }).select().single();
+    const { data: fam, error } = await sb.from('families').insert({ parent_name, phone, pin_code }).select().single();
     if (error) return showToast('🚫', 'Error', error.message, 'bg-rose-600');
-    await sb.from('students').insert({ family_id: fam.id, name: student_name, remaining_classes: 0 });
+    await sb.from('students').insert(names.map(name => ({ family_id: fam.id, name, remaining_classes: 0 })));
     currentFamily = fam;
   }
+
+  localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
   closeModal('registerFamilyModal');
+  await enterMemberDashboard();
+  if (new URLSearchParams(window.location.search).get('checkin') === '1') openFamilyCheckinModal();
+}
+
+async function handleMemberLogin() {
+  const phone = document.getElementById('loginPhone').value.trim();
+  const pin = document.getElementById('loginPin').value.trim();
+  if (!phone || !pin) return showToast('⚠️', 'Missing Info', 'Enter phone and 4-digit PIN', 'bg-amber-600');
+
+  let fam = null;
+  if (IS_DEMO) fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
+  else {
+    const { data } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
+    fam = data;
+  }
+  if (!fam) return showToast('🚫', 'Login Failed', 'Invalid phone number or PIN', 'bg-rose-600');
+
+  currentFamily = fam;
+  localStorage.setItem('judoSavedFamily', JSON.stringify(fam));
+  await enterMemberDashboard();
+  if (new URLSearchParams(window.location.search).get('checkin') === '1') openFamilyCheckinModal();
+}
+
+async function enterMemberDashboard() {
   switchView('member');
+  document.getElementById('headerBellBtn').classList.remove('hidden');
   await renderMemberDashboard();
-  showToast('✅', 'Welcome!', 'Account created (PIN: 0000)', 'bg-emerald-600');
+}
+
+function switchMemberTab(tab) {
+  ['home', 'schedule', 'history', 'settings'].forEach(tb => {
+    document.getElementById(`member-tab-${tb}`).classList.toggle('hidden', tb !== tab);
+    const sideBtn = document.getElementById(`m-side-${tb}`);
+    const botBtn = document.getElementById(`m-bot-${tb}`);
+    if (sideBtn) sideBtn.className = tb === tab
+      ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm text-left justify-between'
+      : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 font-semibold text-sm text-left justify-between';
+    if (botBtn) botBtn.className = tb === tab
+      ? 'relative flex-1 flex flex-col items-center py-1 text-amber-600 font-bold'
+      : 'relative flex-1 flex flex-col items-center py-1 text-slate-500 font-medium';
+  });
+  if (tab === 'schedule') markScheduleNotificationsRead();
+}
+
+function getReadNotifIds() {
+  if (!currentFamily) return [];
+  try { return JSON.parse(localStorage.getItem(`readNotifs_${currentFamily.id}`) || '[]'); } catch { return []; }
+}
+
+function setReadNotifIds(ids) {
+  if (!currentFamily) return;
+  localStorage.setItem(`readNotifs_${currentFamily.id}`, JSON.stringify(ids));
 }
 
 async function renderMemberDashboard() {
   if (!currentFamily) return;
-  document.getElementById('memberParentName').textContent = currentFamily.parent_name;
-  document.getElementById('memberParentPhone').textContent = currentFamily.phone;
+  ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = currentFamily.parent_name);
+  ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = currentFamily.phone);
 
-  let students = [], logs = [];
+  // Notifications & NEW Badges
+  const notifs = await getNotifications();
+  const readIds = getReadNotifIds();
+  const unreadNotifs = notifs.filter(n => !readIds.includes(n.id));
+  const unreadSchedSourceIds = unreadNotifs.filter(n => n.source_type === 'schedule').map(n => n.source_id);
+
+  const badge = document.getElementById('bellUnreadBadge');
+  if (unreadNotifs.length > 0) {
+    badge.textContent = unreadNotifs.length;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+
+  const hasUnreadSched = unreadSchedSourceIds.length > 0;
+  document.getElementById('m-side-sched-new').classList.toggle('hidden', !hasUnreadSched);
+  document.getElementById('m-bot-sched-new').classList.toggle('hidden', !hasUnreadSched);
+
+  // Students
+  let students = [], attLogs = [], payLogs = [];
   const today = getTodayRiyadh();
-
   if (IS_DEMO) {
     students = demoDB.students.filter(s => s.family_id === currentFamily.id);
-    logs = demoDB.attendance_logs.filter(l => l.family_id === currentFamily.id);
+    attLogs = demoDB.attendance_logs.filter(l => l.family_id === currentFamily.id);
+    payLogs = demoDB.payment_logs.filter(p => p.family_id === currentFamily.id);
   } else {
-    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id).eq('is_active', true);
+    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id);
     students = sRes.data || [];
-    const lRes = await sb.from('attendance_logs').select('*, students(name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(15);
-    logs = lRes.data || [];
+    const aRes = await sb.from('attendance_logs').select('*, students(name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(20);
+    attLogs = aRes.data || [];
+    const pRes = await sb.from('payment_logs').select('*, students(name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(20);
+    payLogs = pRes.data || [];
   }
 
   document.getElementById('memberStudentsList').innerHTML = students.map(s => {
-    const checkedToday = logs.some(l => l.student_id === s.id && l.attended_date === today);
+    const checkedToday = attLogs.some(l => l.student_id === s.id && l.attended_date === today);
     const low = s.remaining_classes <= 1;
     return `
-      <div class="bg-white rounded-2xl p-4 shadow-sm border ${low ? 'border-amber-400' : 'border-slate-200'} flex items-center justify-between">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 ${s.remaining_classes === 0 ? 'border-rose-400' : (low ? 'border-amber-400' : 'border-slate-200')} flex items-center justify-between">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h4 class="font-bold text-base text-slate-900">${s.name}</h4>
-            ${checkedToday ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Checked In Today</span>' : ''}
+            ${checkedToday ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">${t('checked_in_today_badge')}</span>` : ''}
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Total Classes Attended: ${s.total_attended}</p>
+          <p class="text-xs text-slate-500 mt-0.5">${t('total_attended_lbl')}: ${s.total_attended}</p>
+          ${low ? `<p class="text-[11px] font-bold ${s.remaining_classes === 0 ? 'text-rose-600' : 'text-amber-700'} mt-1">⚠️ ${t('zero_pass_txt')}</p>` : ''}
         </div>
-        <div class="text-right">
-          <div class="text-[11px] text-slate-500">Remaining</div>
-          <div class="text-2xl font-extrabold ${low ? 'text-amber-600' : 'text-slate-900'}">${s.remaining_classes}</div>
+        <div class="text-right shrink-0">
+          <div class="text-[11px] text-slate-500">${t('remaining_lbl')}</div>
+          <div class="text-3xl font-extrabold ${s.remaining_classes === 0 ? 'text-rose-600' : (low ? 'text-amber-600' : 'text-slate-900')}">${s.remaining_classes}</div>
         </div>
       </div>
     `;
   }).join('');
 
-  document.getElementById('memberHistoryList').innerHTML = logs.length
-    ? logs.map(l => {
-        const stName = l.student_name || (l.students && l.students.name) || 'Member';
-        return `<div class="py-2 flex items-center justify-between">
-          <div><span class="font-bold text-slate-800">${stName}</span> &bull; <span class="text-slate-500">${l.venue_name}</span></div>
-          <div class="font-mono text-slate-500 ltr-lock">${l.attended_date}</div>
-        </div>`;
+  // Schedules (Home preview + Full tab with optional Calendar filter)
+  const allSchedules = await getSchedules();
+  const upcoming = allSchedules.filter(s => s.event_date >= today);
+  document.getElementById('memberHomeScheduleList').innerHTML = upcoming.slice(0, 2)
+    .map(s => renderScheduleCardHTML(s, unreadSchedSourceIds.includes(s.id))).join('') || '<p class="text-xs text-slate-400">No upcoming schedule.</p>';
+
+  const filteredSched = selectedCalDate ? allSchedules.filter(s => s.event_date === selectedCalDate) : upcoming;
+  document.getElementById('memberFullScheduleList').innerHTML = filteredSched
+    .map(s => renderScheduleCardHTML(s, unreadSchedSourceIds.includes(s.id))).join('') || '<p class="text-xs text-slate-400">No classes on selected date.</p>';
+
+  // Combined History (Attendance -1 & Pass +10)
+  const mergedHistory = [
+    ...attLogs.map(l => ({ date: l.attended_date, ts: l.created_at || l.attended_date, name: l.student_name || l.students?.name || '', detail: l.venue_name, delta: '-1', isPlus: false })),
+    ...payLogs.map(p => ({ date: (p.created_at || '').slice(0, 10), ts: p.created_at, name: p.student_name || p.students?.name || '', detail: `${p.payment_method} (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true }))
+  ].sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+
+  document.getElementById('memberHistoryList').innerHTML = mergedHistory.length
+    ? mergedHistory.map(h => `
+      <div class="py-2.5 flex items-center justify-between">
+        <div>
+          <span class="font-bold text-slate-900">${h.name}</span> &bull; <span class="text-slate-500">${h.detail}</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded font-extrabold text-xs ${h.isPlus ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'} ltr-lock">${h.delta}</span>
+          <span class="font-mono text-xs text-slate-400 ltr-lock">${h.date}</span>
+        </div>
+      </div>`).join('')
+    : '<p class="py-3 text-slate-400 text-center">No history yet.</p>';
+}
+
+// Collapsible Calendar Logic
+function toggleScheduleCalendar() {
+  const box = document.getElementById('collapsibleCalendarBox');
+  const isHidden = box.classList.contains('hidden');
+  box.classList.toggle('hidden', !isHidden);
+  document.getElementById('toggleCalBtnText').textContent = isHidden ? t('close_calendar') : t('open_calendar');
+  if (isHidden) renderCalendarGrid();
+}
+
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendarGrid();
+}
+
+function clearCalFilter() {
+  selectedCalDate = null;
+  renderCalendarGrid();
+  renderMemberDashboard();
+}
+
+async function renderCalendarGrid() {
+  const schedules = await getSchedules();
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dayEvents = schedules.filter(s => s.event_date === dateStr);
+    const hasSpecial = dayEvents.some(e => e.status_type !== 'normal');
+    const hasNormal = dayEvents.length > 0 && !hasSpecial;
+    const isSelected = selectedCalDate === dateStr;
+
+    html += `
+      <button onclick="selectCalDay('${dateStr}')" class="py-2 rounded-xl flex flex-col items-center justify-center font-bold ${isSelected ? 'bg-slate-900 text-white' : 'bg-white hover:bg-amber-50 text-slate-800 border border-slate-100'}">
+        <span>${d}</span>
+        <span class="h-1.5 w-1.5 rounded-full mt-0.5 ${hasSpecial ? 'bg-rose-500' : (hasNormal ? 'bg-emerald-500' : 'bg-transparent')}"></span>
+      </button>
+    `;
+  }
+  document.getElementById('calDaysGrid').innerHTML = html;
+}
+
+function selectCalDay(dateStr) {
+  selectedCalDate = (selectedCalDate === dateStr) ? null : dateStr;
+  renderCalendarGrid();
+  renderMemberDashboard();
+}
+
+// Notification Bell Modal
+async function openNotificationModal() {
+  const notifs = await getNotifications();
+  const readIds = getReadNotifIds();
+  document.getElementById('notificationListBox').innerHTML = notifs.length
+    ? notifs.map(n => {
+        const isUnread = !readIds.includes(n.id);
+        return `
+          <div onclick="markSingleNotifRead('${n.id}')" class="py-2.5 px-2 rounded-xl ${isUnread ? 'bg-amber-50/70' : ''} cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">${n.source_type === 'schedule' ? '📅' : '📢'} ${n.title}</span>
+              ${isUnread ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">NEW</span>' : ''}
+            </div>
+            <p class="text-slate-600 mt-0.5">${n.body || ''}</p>
+          </div>`;
       }).join('')
-    : '<p class="py-3 text-slate-400 text-center">No attendance history yet.</p>';
+    : '<p class="py-4 text-center text-slate-400">No notifications.</p>';
+  openModal('notificationModal');
 }
 
-async function addSibling() {
-  const name = document.getElementById('newSiblingName').value.trim();
-  if (!name || !currentFamily) return;
-  if (IS_DEMO) {
-    demoDB.students.push({ id: 's_' + Date.now(), family_id: currentFamily.id, name, remaining_classes: 0, total_attended: 0 });
-  } else {
-    await sb.from('students').insert({ family_id: currentFamily.id, name, remaining_classes: 0 });
+function markSingleNotifRead(id) {
+  const ids = getReadNotifIds();
+  if (!ids.includes(id)) {
+    ids.push(id);
+    setReadNotifIds(ids);
+    renderMemberDashboard();
+    openNotificationModal();
   }
-  document.getElementById('newSiblingName').value = '';
-  closeModal('addSiblingModal');
+}
+
+async function markAllNotificationsRead() {
+  const notifs = await getNotifications();
+  setReadNotifIds(notifs.map(n => n.id));
   await renderMemberDashboard();
-  showToast('✅', 'Added', `${name} added to family`, 'bg-emerald-600');
+  closeModal('notificationModal');
 }
 
-async function updateFamilyPin() {
-  const newPin = document.getElementById('newPinInput').value.trim();
-  if (!/^\d{4}$/.test(newPin)) return showToast('⚠️', 'Invalid PIN', 'PIN must be exactly 4 digits', 'bg-amber-600');
-  if (IS_DEMO) {
-    currentFamily.pin_code = newPin;
-  } else {
-    await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id);
-    currentFamily.pin_code = newPin;
-  }
-  document.getElementById('newPinInput').value = '';
-  closeModal('changePinModal');
-  showToast('✅', 'PIN Updated', 'Your new 4-digit PIN is active', 'bg-emerald-600');
+async function markScheduleNotificationsRead() {
+  const notifs = await getNotifications();
+  const ids = getReadNotifIds();
+  notifs.filter(n => n.source_type === 'schedule').forEach(n => { if (!ids.includes(n.id)) ids.push(n.id); });
+  setReadNotifIds(ids);
+  await renderMemberDashboard();
 }
 
-let selectedCheckinStudents = [];
-
+// Family Check-in Flow + GIANT Completion Screen
 async function openFamilyCheckinModal() {
-  const venues = await fetchVenues();
+  const venues = await getVenues();
   document.getElementById('memberCheckinVenue').innerHTML = venues.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
-
   const today = getTodayRiyadh();
+  document.getElementById('checkinTodayDateLabel').textContent = `Date: ${today}`;
+
   let students = [], logs = [];
   if (IS_DEMO) {
     students = demoDB.students.filter(s => s.family_id === currentFamily.id);
     logs = demoDB.attendance_logs.filter(l => l.family_id === currentFamily.id && l.attended_date === today);
   } else {
-    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id).eq('is_active', true);
+    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id);
     students = sRes.data || [];
     const lRes = await sb.from('attendance_logs').select('*').eq('family_id', currentFamily.id).eq('attended_date', today);
     logs = lRes.data || [];
@@ -887,16 +1571,14 @@ async function openFamilyCheckinModal() {
     const already = logs.some(l => l.student_id === s.id);
     const noPass = s.remaining_classes <= 0;
     const disabled = already || noPass;
-    let statusNote = `${s.remaining_classes} classes left`;
-    if (already) statusNote = 'Already checked in today (Max 1/day)';
-    else if (noPass) statusNote = '0 classes left - Please renew pass';
+    const note = already ? t('already_checked_txt') : (noPass ? t('zero_pass_txt') : `${s.remaining_classes} ${t('classes_left_txt')}`);
     return `
-      <label class="flex items-center justify-between p-3 rounded-xl border ${disabled ? 'bg-slate-100 border-slate-200 opacity-60' : 'bg-white border-slate-300 cursor-pointer'}">
+      <label class="flex items-center justify-between p-3.5 rounded-xl border ${disabled ? 'bg-slate-100 border-slate-200 opacity-60' : 'bg-white border-slate-300 cursor-pointer'}">
         <div class="flex items-center gap-3">
           <input type="checkbox" value="${s.id}" data-name="${s.name}" data-rem="${s.remaining_classes}" ${disabled ? 'disabled' : 'checked'} class="checkin-cb w-5 h-5 accent-emerald-600 rounded" />
           <div>
             <div class="font-bold text-sm text-slate-900">${s.name}</div>
-            <div class="text-[11px] text-slate-500">${statusNote}</div>
+            <div class="text-[11px] text-slate-500">${note}</div>
           </div>
         </div>
       </label>
@@ -910,16 +1592,13 @@ async function openFamilyCheckinModal() {
 
 function goToCheckinConfirm() {
   const checked = Array.from(document.querySelectorAll('.checkin-cb:checked'));
-  if (!checked.length) return showToast('⚠️', 'No Selection', 'Select at least one available member', 'bg-amber-600');
-  selectedCheckinStudents = checked.map(cb => ({
-    id: cb.value,
-    name: cb.getAttribute('data-name'),
-    rem: parseInt(cb.getAttribute('data-rem'), 10)
-  }));
+  if (!checked.length) return showToast('⚠️', 'No Selection', 'Select at least one member', 'bg-amber-600');
+  selectedCheckinStudents = checked.map(cb => ({ id: cb.value, name: cb.getAttribute('data-name'), rem: parseInt(cb.getAttribute('data-rem'), 10) }));
 
+  const venue = document.getElementById('memberCheckinVenue').value;
+  document.getElementById('confirmVenueDateInfo').textContent = `📅 ${getTodayRiyadh()}  |  📍 ${venue}`;
   document.getElementById('confirmSummaryList').innerHTML = selectedCheckinStudents
-    .map(s => `<li>• ${s.name} (${s.rem} &rarr; ${s.rem - 1} left)</li>`)
-    .join('');
+    .map(s => `<li>• ${s.name}: ${s.rem} &rarr; <strong>${s.rem - 1}</strong></li>`).join('');
 
   document.getElementById('checkinStepSelect').classList.add('hidden');
   document.getElementById('checkinStepConfirm').classList.remove('hidden');
@@ -933,51 +1612,118 @@ function backToCheckinSelect() {
 async function submitFamilyCheckin() {
   const venue_name = document.getElementById('memberCheckinVenue').value;
   const today = getTodayRiyadh();
+  const results = [];
 
   for (const st of selectedCheckinStudents) {
+    const afterRem = st.rem - 1;
     if (IS_DEMO) {
       const target = demoDB.students.find(x => x.id === st.id);
       if (target && target.remaining_classes > 0) {
-        target.remaining_classes -= 1;
+        target.remaining_classes = afterRem;
         target.total_attended += 1;
         demoDB.attendance_logs.unshift({
-          id: 'att_' + Date.now() + Math.random(),
-          student_id: target.id,
-          family_id: currentFamily.id,
-          student_name: target.name,
-          venue_name,
-          attended_date: today,
-          is_special_second_class: false
+          id: 'att_' + Date.now() + Math.random(), student_id: target.id, family_id: currentFamily.id,
+          student_name: target.name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
         });
       }
     } else {
-      await sb.from('attendance_logs').insert({
-        student_id: st.id,
-        family_id: currentFamily.id,
-        venue_name,
-        attended_date: today,
-        recorded_by: 'self_qr'
-      });
-      await sb.from('students').update({
-        remaining_classes: st.rem - 1
-      }).eq('id', st.id);
+      await sb.from('attendance_logs').insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' });
+      const { data: cur } = await sb.from('students').select('total_attended').eq('id', st.id).single();
+      await sb.from('students').update({ remaining_classes: afterRem, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', st.id);
     }
+    results.push({ name: st.name, before: st.rem, after: afterRem });
   }
 
   closeModal('familyCheckinModal');
+  if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
+
+  // Show GIANT Confirmation Overlay
+  document.getElementById('giantSuccessMeta').textContent = `${today} • ${venue_name}`;
+  document.getElementById('giantStudentResults').innerHTML = results.map(r => {
+    let alertBox = '';
+    if (r.after === 0) {
+      alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">🚨 0 classes left! Please renew your 10-class pass (1,500 SAR) with a coach.</div>`;
+    } else if (r.after === 1) {
+      alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">⚠️ Only 1 class remaining! Next class is your last on this pass.</div>`;
+    }
+    return `
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+        <div class="flex items-center justify-between">
+          <div class="font-extrabold text-lg text-slate-900">${r.name}</div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-500 font-bold">${t('remaining_lbl')}</div>
+            <div class="text-3xl font-black text-emerald-700 ltr-lock">${r.after}</div>
+          </div>
+        </div>
+        ${alertBox}
+      </div>
+    `;
+  }).join('');
+
+  openModal('giantSuccessOverlay');
   await renderMemberDashboard();
-  showToast('✅', 'Checked In!', `${selectedCheckinStudents.length} member(s) checked in`, 'bg-emerald-600');
 }
 
+// Sibling, PIN & Self Profile Updates
+async function addSibling() {
+  const name = document.getElementById('newSiblingName').value.trim();
+  if (!name || !currentFamily) return;
+  if (IS_DEMO) demoDB.students.push({ id: 's_' + Date.now(), family_id: currentFamily.id, name, remaining_classes: 0, total_attended: 0 });
+  else await sb.from('students').insert({ family_id: currentFamily.id, name, remaining_classes: 0 });
+  document.getElementById('newSiblingName').value = '';
+  closeModal('addSiblingModal');
+  await renderMemberDashboard();
+  showToast('✅', 'Added', name, 'bg-emerald-600');
+}
+
+async function updateFamilyPin() {
+  const newPin = document.getElementById('newPinInput').value.trim();
+  if (!/^\d{4}$/.test(newPin)) return showToast('⚠️', 'Invalid PIN', 'Must be 4 digits', 'bg-amber-600');
+  if (IS_DEMO) currentFamily.pin_code = newPin;
+  else {
+    await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id);
+    currentFamily.pin_code = newPin;
+  }
+  localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
+  document.getElementById('newPinInput').value = '';
+  closeModal('changePinModal');
+  showToast('✅', 'PIN Updated', 'Saved', 'bg-emerald-600');
+}
+
+function openEditProfileSelf() {
+  document.getElementById('selfEditName').value = currentFamily.parent_name;
+  document.getElementById('selfEditPhone').value = currentFamily.phone;
+  openModal('editSelfProfileModal');
+}
+
+async function saveSelfProfile() {
+  const parent_name = document.getElementById('selfEditName').value.trim();
+  const phone = document.getElementById('selfEditPhone').value.trim();
+  if (!parent_name || !phone) return;
+  if (IS_DEMO) { currentFamily.parent_name = parent_name; currentFamily.phone = phone; }
+  else {
+    await sb.from('families').update({ parent_name, phone }).eq('id', currentFamily.id);
+    currentFamily.parent_name = parent_name; currentFamily.phone = phone;
+  }
+  localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
+  closeModal('editSelfProfileModal');
+  await renderMemberDashboard();
+  showToast('✅', 'Updated', 'Contact info saved', 'bg-emerald-600');
+}
+
+// ============================================================================
+// ADMIN / COACH FLOW (Role-Scoped Permissions + Audit Logs + Circular Crop)
+// ============================================================================
 async function handleStaffLogin() {
   const email = document.getElementById('staffEmail').value.trim();
   const password = document.getElementById('staffPassword').value.trim();
-  if (!email || !password) return showToast('⚠️', 'Required', 'Enter email and password', 'bg-amber-600');
+  if (!email || !password) return showToast('⚠️', 'Required', 'Enter email & password', 'bg-amber-600');
 
   if (IS_DEMO) {
-    currentAdmin = { name: 'Daiki Matsuoka', email, role: 'owner' };
+    const found = demoDB.coaches.find(c => c.email === email);
+    currentAdmin = found || { id: 'c2', name: 'Daiki Matsuoka', email, role: 'owner' };
   } else {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return showToast('🚫', 'Auth Failed', error.message, 'bg-rose-600');
     const { data: coach } = await sb.from('coaches').select('*').eq('email', email).maybeSingle();
     currentAdmin = coach || { name: email.split('@')[0], email, role: 'coach' };
@@ -989,27 +1735,37 @@ async function handleStaffLogin() {
 }
 
 function switchAdminTab(tab) {
-  ['students', 'finance', 'settings'].forEach(t => {
-    document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
-    const btn = document.getElementById(`tab-${t}`);
-    btn.className = t === tab
-      ? 'flex-1 py-2 px-3 rounded-lg bg-white shadow-sm font-bold text-xs text-slate-900 whitespace-nowrap'
-      : 'flex-1 py-2 px-3 rounded-lg font-semibold text-xs text-slate-600 whitespace-nowrap';
+  ['students', 'schedules', 'finance', 'settings'].forEach(tb => {
+    document.getElementById(`admin-tab-${tb}`).classList.toggle('hidden', tb !== tab);
+    const sideBtn = document.getElementById(`a-side-${tb}`);
+    const botBtn = document.getElementById(`a-bot-${tb}`);
+    if (sideBtn) sideBtn.className = tb === tab
+      ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm text-left'
+      : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left';
+    if (botBtn) botBtn.className = tb === tab
+      ? 'flex-1 flex flex-col items-center py-1 text-amber-400 font-bold'
+      : 'flex-1 flex flex-col items-center py-1 text-slate-400 font-medium';
   });
 }
 
 async function renderAdminDashboard() {
-  document.getElementById('adminUserName').textContent = currentAdmin.name;
-  document.getElementById('adminUserEmail').textContent = currentAdmin.email;
-
-  const venues = await fetchVenues();
-  document.getElementById('adminVenueSelect').innerHTML = venues.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
-  document.getElementById('adminVenuesList').innerHTML = venues.map(v => `<span class="px-3 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-700">${v.name}</span>`).join('');
+  ['pcAdminUserName', 'mobAdminUserName'].forEach(id => document.getElementById(id).textContent = currentAdmin.name);
+  ['pcAdminUserEmail', 'mobAdminUserEmail'].forEach(id => document.getElementById(id).textContent = currentAdmin.email);
 
   const isOwnerOrCo = currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner';
-  document.getElementById('tab-finance').classList.toggle('hidden', !isOwnerOrCo);
+  document.getElementById('a-side-finance').classList.toggle('hidden', !isOwnerOrCo);
+  document.getElementById('a-bot-finance').classList.toggle('hidden', !isOwnerOrCo);
+  document.getElementById('addCoachTopBtn').classList.toggle('hidden', !isOwnerOrCo);
+  document.getElementById('venuesManageBox').classList.toggle('hidden', !isOwnerOrCo);
+
+  const venues = await getVenues();
+  const venueOpts = venues.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
+  document.getElementById('adminVenueSelect').innerHTML = venueOpts;
+  document.getElementById('schedVenue').innerHTML = venueOpts;
+  document.getElementById('adminVenuesList').innerHTML = venues.map(v => `<span class="px-3 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-700">${v.name}</span>`).join('');
 
   await renderAdminStudents();
+  await renderAdminSchedules();
   if (isOwnerOrCo) await renderAdminFinance();
   await renderAdminSettings();
 }
@@ -1017,6 +1773,7 @@ async function renderAdminDashboard() {
 async function renderAdminStudents() {
   const query = document.getElementById('adminSearchInput').value.trim().toLowerCase();
   const today = getTodayRiyadh();
+  const isOwnerOrCo = currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner';
   let students = [], families = [], todayLogs = [];
 
   if (IS_DEMO) {
@@ -1024,20 +1781,22 @@ async function renderAdminStudents() {
     families = demoDB.families;
     todayLogs = demoDB.attendance_logs.filter(l => l.attended_date === today);
   } else {
-    const sRes = await sb.from('students').select('*, families(parent_name, phone)').eq('is_active', true);
-    students = (sRes.data || []).map(s => ({ ...s, parent_name: s.families?.parent_name, phone: s.families?.phone }));
-    const lRes = await sb.from('attendance_logs').select('*').eq('attended_date', today);
+    const sRes = await sb.from('students').select('*, families(parent_name, phone, pin_code)');
+    students = (sRes.data || []).map(s => ({ ...s, parent_name: s.families?.parent_name, phone: s.families?.phone, pin_code: s.families?.pin_code }));
+    const fRes = await sb.from('families').select('id');
+    families = fRes.data || [];
+    const lRes = await sb.from('attendance_logs').select('*, students(name)').eq('attended_date', today).order('created_at', { ascending: false });
     todayLogs = lRes.data || [];
   }
 
   document.getElementById('statTodayCount').textContent = todayLogs.length;
   document.getElementById('statLowBalance').textContent = students.filter(s => s.remaining_classes <= 1).length;
+  document.getElementById('statTotalStudents').textContent = students.length;
+  document.getElementById('statTotalFamilies').textContent = families.length;
 
   const filtered = students.filter(s => {
     const fam = IS_DEMO ? families.find(f => f.id === s.family_id) : s;
-    const pPhone = (fam?.phone || '').toLowerCase();
-    const pName = (fam?.parent_name || '').toLowerCase();
-    return s.name.toLowerCase().includes(query) || pName.includes(query) || pPhone.includes(query);
+    return s.name.toLowerCase().includes(query) || (fam?.parent_name || '').toLowerCase().includes(query) || (fam?.phone || '').toLowerCase().includes(query);
   });
 
   document.getElementById('adminStudentsList').innerHTML = filtered.map(s => {
@@ -1046,36 +1805,57 @@ async function renderAdminStudents() {
     const low = s.remaining_classes <= 1;
 
     let actionBtn = '';
-    if (countToday === 0) {
-      actionBtn = `<button onclick="adminCheckIn('${s.id}', '${s.family_id}', ${s.remaining_classes}, false)" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Check In</button>`;
-    } else if (countToday === 1) {
-      actionBtn = `<button onclick="adminCheckIn('${s.id}', '${s.family_id}', ${s.remaining_classes}, true)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">⚡ 2nd Class (Special)</button>`;
-    } else {
-      actionBtn = `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold">Max 2/day</span>`;
-    }
+    if (countToday === 0) actionBtn = `<button onclick="adminCheckIn('${s.id}', '${s.family_id}', ${s.remaining_classes}, false)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${t('btn_checkin')}</button>`;
+    else if (countToday === 1) actionBtn = `<button onclick="adminCheckIn('${s.id}', '${s.family_id}', ${s.remaining_classes}, true)" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">${t('btn_special_2nd')}</button>`;
+    else actionBtn = `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold">${t('btn_max_2')}</span>`;
+
+    // PIN Reset button ONLY for Owner / Co-owner
+    const pinResetBtn = isOwnerOrCo
+      ? `<button onclick="resetFamilyPinByAdmin('${s.family_id}', '${(fam?.parent_name || '').replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">PIN Reset</button>`
+      : '';
 
     return `
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${low ? 'border-amber-400' : 'border-slate-200'} flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-sm text-slate-900 truncate">${s.name}</span>
-            <span class="px-2 py-0.5 rounded-md text-xs font-extrabold ${low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'}">${s.remaining_classes} left</span>
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${low ? 'border-amber-400' : 'border-slate-200'} space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-slate-900 truncate">${s.name}</span>
+              <span class="px-2 py-0.5 rounded-md text-xs font-extrabold ${low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'}">${s.remaining_classes} left</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5 ltr-lock">${fam?.parent_name || ''} &bull; ${fam?.phone || ''}</div>
           </div>
-          <div class="text-[11px] text-slate-500 mt-0.5 ltr-lock">${fam?.parent_name || ''} &bull; ${fam?.phone || ''}</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openPaymentModal('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${t('btn_add_pass')}</button>
+            ${actionBtn}
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openPaymentModal('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="px-2.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Pass</button>
-          ${actionBtn}
+        <div class="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
+          <button onclick="openAdjustModal('${s.id}', '${s.name.replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">± Adjust</button>
+          ${pinResetBtn}
         </div>
       </div>
     `;
   }).join('');
+
+  // Today's Check-in Log with Undo
+  document.getElementById('adminTodayLogsList').innerHTML = todayLogs.length
+    ? todayLogs.map(l => {
+        const stName = l.student_name || l.students?.name || 'Student';
+        return `
+          <div class="py-2 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-slate-900">${stName}</span> &bull; <span class="text-slate-500">${l.venue_name}</span>
+              ${l.is_special_second_class ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">2nd Class</span>' : ''}
+            </div>
+            <button onclick="undoAttendance('${l.id}', '${l.student_id}', '${stName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">Undo (+1)</button>
+          </div>`;
+      }).join('')
+    : '<p class="py-3 text-slate-400 text-center">No check-ins yet today.</p>';
 }
 
 async function adminCheckIn(studentId, familyId, currentRem, isSpecialSecond) {
-  if (currentRem <= 0) return showToast('🚫', '0 Classes Left', 'Please add a class pass first', 'bg-rose-600');
-  if (isSpecialSecond && !confirm('Record special 2nd class today and deduct 1 additional class?')) return;
-
+  if (currentRem <= 0) return showToast('🚫', '0 Left', 'Add class pass first', 'bg-rose-600');
+  if (isSpecialSecond && !confirm('Record special 2nd class today and deduct 1 class?')) return;
   const venue_name = document.getElementById('adminVenueSelect').value;
   const today = getTodayRiyadh();
 
@@ -1084,30 +1864,141 @@ async function adminCheckIn(studentId, familyId, currentRem, isSpecialSecond) {
     st.remaining_classes -= 1;
     st.total_attended += 1;
     demoDB.attendance_logs.unshift({
-      id: 'att_' + Date.now(),
-      student_id: studentId,
-      family_id: familyId,
-      student_name: st.name,
-      venue_name,
-      attended_date: today,
-      is_special_second_class: isSpecialSecond
+      id: 'att_' + Date.now(), student_id: studentId, family_id: familyId, student_name: st.name,
+      venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
     });
   } else {
-    await sb.from('attendance_logs').insert({
-      student_id: studentId,
-      family_id: familyId,
-      venue_name,
-      attended_date: today,
-      is_special_second_class: isSpecialSecond,
-      recorded_by: currentAdmin.email
-    });
+    await sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email });
     await sb.from('students').update({ remaining_classes: currentRem - 1 }).eq('id', studentId);
   }
-
   await renderAdminStudents();
-  showToast('✅', isSpecialSecond ? '2nd Class Recorded' : 'Checked In', '1 class deducted', 'bg-emerald-600');
+  showToast('✅', 'Checked In', '1 class deducted', 'bg-emerald-600');
 }
 
+// Undo Attendance + Write Audit Log
+async function undoAttendance(logId, studentId, studentName) {
+  if (!confirm(`Undo check-in for ${studentName} and restore +1 class? (Recorded in Audit Log)`)) return;
+  if (IS_DEMO) {
+    demoDB.attendance_logs = demoDB.attendance_logs.filter(x => x.id !== logId);
+    const st = demoDB.students.find(x => x.id === studentId);
+    if (st) { st.remaining_classes += 1; st.total_attended = Math.max(0, st.total_attended - 1); }
+    demoDB.audit_logs.unshift({ actor_name: currentAdmin.name, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Check-in cancelled by coach', created_at: new Date().toISOString() });
+  } else {
+    await sb.from('attendance_logs').delete().eq('id', logId);
+    const { data: st } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
+    await sb.from('students').update({ remaining_classes: (st?.remaining_classes || 0) + 1 }).eq('id', studentId);
+    await sb.from('audit_logs').insert({ actor_name: currentAdmin.name, actor_email: currentAdmin.email, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Check-in cancelled by coach' });
+  }
+  await renderAdminStudents();
+  if (currentAdmin.role !== 'coach') await renderAdminFinance();
+  showToast('↩️', 'Undone', '+1 class restored & logged', 'bg-slate-800');
+}
+
+// Manual Class Adjustment + Audit Log
+function openAdjustModal(studentId, studentName) {
+  document.getElementById('adjStudentId').value = studentId;
+  document.getElementById('adjStudentName').textContent = studentName;
+  document.getElementById('adjDelta').value = -1;
+  document.getElementById('adjReason').value = '';
+  openModal('adjustClassModal');
+}
+
+async function submitManualAdjustment() {
+  const studentId = document.getElementById('adjStudentId').value;
+  const studentName = document.getElementById('adjStudentName').textContent;
+  const delta = parseInt(document.getElementById('adjDelta').value, 10);
+  const reason = document.getElementById('adjReason').value.trim() || 'Manual adjustment';
+  if (!delta) return;
+
+  if (IS_DEMO) {
+    const st = demoDB.students.find(x => x.id === studentId);
+    if (st) st.remaining_classes = Math.max(0, st.remaining_classes + delta);
+    demoDB.audit_logs.unshift({ actor_name: currentAdmin.name, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason, created_at: new Date().toISOString() });
+  } else {
+    const { data: st } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
+    await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) + delta) }).eq('id', studentId);
+    await sb.from('audit_logs').insert({ actor_name: currentAdmin.name, actor_email: currentAdmin.email, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason });
+  }
+  closeModal('adjustClassModal');
+  await renderAdminStudents();
+  if (currentAdmin.role !== 'coach') await renderAdminFinance();
+  showToast('✅', 'Adjusted', 'Recorded in Audit History', 'bg-emerald-600');
+}
+
+// PIN Reset (Owner / Co-owner Only)
+async function resetFamilyPinByAdmin(familyId, parentName) {
+  const newPin = prompt(`Set new 4-digit PIN for ${parentName}:`);
+  if (!newPin || !/^\d{4}$/.test(newPin)) return showToast('⚠️', 'Cancelled', 'Enter 4 digits', 'bg-amber-600');
+  if (IS_DEMO) {
+    const fam = demoDB.families.find(f => f.id === familyId);
+    if (fam) fam.pin_code = newPin;
+  } else {
+    await sb.from('families').update({ pin_code: newPin }).eq('id', familyId);
+  }
+  showToast('✅', 'PIN Reset', `New PIN set for ${parentName}`, 'bg-emerald-600');
+}
+
+// Schedules Management (Single & Weekly Bulk + Linked Notification Deletion)
+async function addSchedule() {
+  const startDate = document.getElementById('schedDate').value;
+  const repeatWeeks = parseInt(document.getElementById('schedRepeat').value, 10) || 1;
+  const time_range = document.getElementById('schedTime').value.trim();
+  const class_name = document.getElementById('schedClass').value.trim();
+  const venue_name = document.getElementById('schedVenue').value;
+  const status_type = document.getElementById('schedStatus').value;
+  const coach_name = document.getElementById('schedCoach').value.trim();
+  const note = document.getElementById('schedNote').value.trim();
+
+  if (!startDate || !time_range || !class_name) return showToast('⚠️', 'Required', 'Fill date, time & class name', 'bg-amber-600');
+
+  for (let w = 0; w < repeatWeeks; w++) {
+    const d = new Date(startDate + 'T00:00:00');
+    d.setDate(d.getDate() + w * 7);
+    const event_date = d.toISOString().slice(0, 10);
+
+    if (IS_DEMO) {
+      const id = 'sc_' + Date.now() + w;
+      demoDB.schedules.push({ id, event_date, time_range, class_name, venue_name, coach_name, status_type, note });
+      demoDB.notifications.unshift({ id: 'n_' + Date.now() + w, source_type: 'schedule', source_id: id, title: `${status_type === 'cancelled' ? 'CANCELLED: ' : ''}${class_name}`, body: `${event_date} (${time_range}) @ ${venue_name}`, created_at: new Date().toISOString() });
+    } else {
+      const { data: sc } = await sb.from('schedules').insert({ event_date, time_range, class_name, venue_name, coach_name, status_type, note }).select().single();
+      if (sc) {
+        await sb.from('notifications').insert({ source_type: 'schedule', source_id: sc.id, title: `${status_type === 'cancelled' ? 'CANCELLED: ' : ''}${class_name}`, body: `${event_date} (${time_range}) @ ${venue_name}` });
+      }
+    }
+  }
+  await renderAdminSchedules();
+  showToast('✅', 'Published', `${repeatWeeks} class(es) added & notified`, 'bg-emerald-600');
+}
+
+async function deleteSchedule(id) {
+  if (!confirm('Delete this schedule? Linked notifications will also be removed automatically.')) return;
+  if (IS_DEMO) {
+    demoDB.schedules = demoDB.schedules.filter(s => s.id !== id);
+    demoDB.notifications = demoDB.notifications.filter(n => !(n.source_type === 'schedule' && n.source_id === id));
+  } else {
+    await sb.from('schedules').delete().eq('id', id);
+    await sb.from('notifications').delete().eq('source_type', 'schedule').eq('source_id', id);
+  }
+  await renderAdminSchedules();
+  showToast('🗑️', 'Deleted', 'Schedule & notification removed', 'bg-slate-800');
+}
+
+async function renderAdminSchedules() {
+  const list = await getSchedules();
+  document.getElementById('adminSchedulesList').innerHTML = list.length
+    ? list.map(s => `
+      <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-xs text-slate-900 font-mono ltr-lock">${s.event_date} &bull; ${s.time_range} ${s.status_type === 'cancelled' ? '<span class="text-rose-600">[CANCELLED]</span>' : ''}</div>
+          <div class="font-bold text-sm text-slate-800">${s.class_name} <span class="text-xs font-normal text-slate-500">@ ${s.venue_name}</span></div>
+        </div>
+        <button onclick="deleteSchedule('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>
+      </div>`).join('')
+    : '<p class="text-xs text-slate-400">No schedules yet.</p>';
+}
+
+// Payments & Cash Handover
 function openPaymentModal(studentId, studentName) {
   document.getElementById('payStudentId').value = studentId;
   document.getElementById('payStudentName').textContent = studentName;
@@ -1121,54 +2012,38 @@ async function submitPayment() {
   const classes_added = parseInt(document.getElementById('payClassesCount').value, 10) || 10;
   const amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
   const payment_method = document.getElementById('payMethod').value;
-
-  const needsHandover = (currentAdmin.role === 'owner' && payment_method === 'Cash' && amount_sar > 0);
-  const handover_status = needsHandover ? 'pending' : 'not_required';
+  const handover_status = (currentAdmin.role === 'owner' && payment_method === 'Cash' && amount_sar > 0) ? 'pending' : 'not_required';
 
   if (IS_DEMO) {
     const st = demoDB.students.find(x => x.id === studentId);
     st.remaining_classes += classes_added;
     demoDB.payment_logs.unshift({
-      id: 'p_' + Date.now(),
-      student_id: studentId,
-      family_id: st.family_id,
-      student_name: st.name,
-      classes_added,
-      amount_sar,
-      payment_method,
-      received_by_role: currentAdmin.role,
-      received_by_name: currentAdmin.name,
-      handover_status,
-      created_at: new Date().toISOString()
+      id: 'p_' + Date.now(), student_id: studentId, family_id: st.family_id, student_name: st.name,
+      classes_added, amount_sar, payment_method, received_by_role: currentAdmin.role, received_by_name: currentAdmin.name,
+      handover_status, created_at: new Date().toISOString()
     });
   } else {
     const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
     await sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId);
     await sb.from('payment_logs').insert({
-      student_id: studentId,
-      family_id: st.family_id,
-      classes_added,
-      amount_sar,
-      payment_method,
-      received_by_role: currentAdmin.role,
-      received_by_name: currentAdmin.name,
-      handover_status
+      student_id: studentId, family_id: st.family_id, classes_added, amount_sar, payment_method,
+      received_by_role: currentAdmin.role, received_by_name: currentAdmin.name, handover_status
     });
   }
-
   closeModal('paymentModal');
   await renderAdminStudents();
   await renderAdminFinance();
-  showToast('✅', 'Pass Added', `+${classes_added} classes (${amount_sar} SAR)`, 'bg-emerald-600');
+  showToast('✅', 'Pass Added', `+${classes_added} classes`, 'bg-emerald-600');
 }
 
 async function renderAdminFinance() {
-  let logs = [];
-  if (IS_DEMO) {
-    logs = demoDB.payment_logs;
-  } else {
-    const { data } = await sb.from('payment_logs').select('*, students(name)').order('created_at', { ascending: false }).limit(50);
-    logs = (data || []).map(p => ({ ...p, student_name: p.students?.name }));
+  let logs = [], audits = [];
+  if (IS_DEMO) { logs = demoDB.payment_logs; audits = demoDB.audit_logs; }
+  else {
+    const pRes = await sb.from('payment_logs').select('*, students(name)').order('created_at', { ascending: false }).limit(50);
+    logs = (pRes.data || []).map(p => ({ ...p, student_name: p.students?.name }));
+    const aRes = await sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(30);
+    audits = aRes.data || [];
   }
 
   const pendingCash = logs.filter(l => l.handover_status === 'pending');
@@ -1180,12 +2055,9 @@ async function renderAdminFinance() {
     document.getElementById('pendingCashList').innerHTML = pendingCash.map(p => `
       <div class="flex items-center justify-between bg-white/80 px-3 py-2 rounded-xl">
         <span><strong>${p.student_name}</strong> (${p.amount_sar} SAR Cash)</span>
-        <button onclick="markCashHandedOver('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-[11px]">Confirm Handover</button>
-      </div>
-    `).join('');
-  } else {
-    banner.classList.add('hidden');
-  }
+        <button onclick="markCashHandedOver('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-[11px]">${t('btn_confirm_handover')}</button>
+      </div>`).join('');
+  } else banner.classList.add('hidden');
 
   const totalRev = logs.reduce((acc, x) => acc + Number(x.amount_sar), 0);
   document.getElementById('totalRevenueBadge').textContent = `Total: ${totalRev.toLocaleString()} SAR`;
@@ -1194,14 +2066,21 @@ async function renderAdminFinance() {
     <div class="py-2.5 flex items-center justify-between">
       <div>
         <div class="font-bold text-slate-900">${p.student_name || 'Student'} <span class="text-emerald-700">(+${p.classes_added})</span></div>
-        <div class="text-[11px] text-slate-500">${p.payment_method} &bull; Received by ${p.received_by_name || 'Staff'}</div>
+        <div class="text-[11px] text-slate-500">${p.payment_method} &bull; ${p.received_by_name || ''}</div>
       </div>
       <div class="text-right">
         <div class="font-extrabold text-slate-900 ltr-lock">${Number(p.amount_sar).toLocaleString()} SAR</div>
         ${p.handover_status === 'pending' ? '<span class="text-[10px] font-bold text-amber-600">Cash Pending</span>' : ''}
       </div>
-    </div>
-  `).join('');
+    </div>`).join('');
+
+  document.getElementById('adminAuditLogsList').innerHTML = audits.length
+    ? audits.map(a => `
+      <div class="py-2 flex items-center justify-between">
+        <div><strong>${a.actor_name}</strong>: ${a.action_type} (${a.student_name}) - <span class="text-slate-500">${a.reason || ''}</span></div>
+        <span class="font-bold ${a.delta_classes > 0 ? 'text-emerald-600' : 'text-rose-600'} ltr-lock">${a.delta_classes > 0 ? '+' : ''}${a.delta_classes}</span>
+      </div>`).join('')
+    : '<p class="py-2 text-slate-400">No adjustments recorded.</p>';
 }
 
 async function markCashHandedOver(paymentId) {
@@ -1212,33 +2091,38 @@ async function markCashHandedOver(paymentId) {
     await sb.from('payment_logs').update({ handover_status: 'completed', handover_completed_at: new Date().toISOString() }).eq('id', paymentId);
   }
   await renderAdminFinance();
-  showToast('✅', 'Completed', 'Cash handover marked as completed', 'bg-emerald-600');
+  showToast('✅', 'Completed', 'Handover marked complete', 'bg-emerald-600');
 }
 
+// Coaches (Self-only edit for Coach role) & Notices
 async function renderAdminSettings() {
-  const coaches = await fetchCoaches();
-  document.getElementById('adminCoachesList').innerHTML = coaches.map(c => `
-    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-      <div class="flex items-center gap-2.5 min-w-0">
-        ${c.photo_url ? `<img src="${c.photo_url}" class="w-10 h-10 rounded-full object-cover" />` : `<div class="w-10 h-10 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center">${c.name.slice(0,2).toUpperCase()}</div>`}
-        <div class="min-w-0">
-          <div class="font-bold text-xs text-slate-900 truncate">${c.name}</div>
-          <div class="text-[11px] text-slate-500 truncate">${c.title_rank || ''}</div>
-        </div>
-      </div>
-      <button onclick='openCoachModal(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold shrink-0">Edit</button>
-    </div>
-  `).join('');
+  const coaches = await getCoaches();
+  const isOwnerOrCo = currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner';
 
-  const notices = await fetchAnnouncements();
+  document.getElementById('adminCoachesList').innerHTML = coaches.map(c => {
+    const canEdit = isOwnerOrCo || (c.email && c.email === currentAdmin.email) || (c.id === currentAdmin.id);
+    return `
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${c.photo_url ? `<img src="${c.photo_url}" class="w-10 h-10 rounded-full object-cover" />` : `<div class="w-10 h-10 rounded-full bg-slate-800 text-white font-bold text-xs flex items-center justify-center">${c.name.slice(0,2).toUpperCase()}</div>`}
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-slate-900 truncate">${c.name}</div>
+            <div class="text-[11px] text-slate-500 truncate">${c.title_rank || ''}</div>
+          </div>
+        </div>
+        ${canEdit ? `<button onclick='openCoachModal(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold shrink-0">${t('btn_edit')}</button>` : ''}
+      </div>`;
+  }).join('');
+
+  const notices = await getNotices();
   document.getElementById('adminNoticesList').innerHTML = notices.map(n => `
     <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="font-bold text-xs text-slate-800 truncate">${n.title}</div>
         <div class="text-[11px] text-slate-500 truncate">${n.body_en}</div>
       </div>
-    </div>
-  `).join('');
+      <button onclick="deleteNotice('${n.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px] font-bold shrink-0">Delete</button>
+    </div>`).join('');
 }
 
 function openCoachModal(coach = null) {
@@ -1251,44 +2135,67 @@ function openCoachModal(coach = null) {
 
   const preview = document.getElementById('editCoachPreview');
   const initials = document.getElementById('editCoachInitials');
-  if (coach && coach.photo_url) {
-    preview.src = coach.photo_url;
-    preview.classList.remove('hidden');
-    initials.classList.add('hidden');
-  } else {
-    preview.classList.add('hidden');
-    initials.classList.remove('hidden');
-    initials.textContent = coach ? coach.name.slice(0, 2).toUpperCase() : 'NEW';
-  }
+  if (coach && coach.photo_url) { preview.src = coach.photo_url; preview.classList.remove('hidden'); initials.classList.add('hidden'); }
+  else { preview.classList.add('hidden'); initials.classList.remove('hidden'); initials.textContent = coach ? coach.name.slice(0,2).toUpperCase() : 'NEW'; }
   openModal('coachModal');
 }
 
-function handleCoachPhotoUpload(e) {
+// Interactive Circular Photo Cropper
+function openCircularCropper(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(evt) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const size = 240;
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      document.getElementById('editCoachPhotoUrl').value = dataUrl;
-      const preview = document.getElementById('editCoachPreview');
-      preview.src = dataUrl;
-      preview.classList.remove('hidden');
-      document.getElementById('editCoachInitials').classList.add('hidden');
+    cropImg = new Image();
+    cropImg.onload = function() {
+      cropOffsetX = 0; cropOffsetY = 0;
+      document.getElementById('cropZoomSlider').value = 1;
+      openModal('cropperModal');
+      drawCropCanvas();
     };
-    img.src = evt.target.result;
+    cropImg.src = evt.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+function initCropperEvents() {
+  const canvas = document.getElementById('cropCanvas');
+  const startDrag = (x, y) => { isDraggingCrop = true; dragStartX = x - cropOffsetX; dragStartY = y - cropOffsetY; };
+  const moveDrag = (x, y) => { if (!isDraggingCrop) return; cropOffsetX = x - dragStartX; cropOffsetY = y - dragStartY; drawCropCanvas(); };
+  const endDrag = () => { isDraggingCrop = false; };
+
+  canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+  canvas.addEventListener('touchstart', e => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
+  canvas.addEventListener('touchmove', e => { const t = e.touches[0]; moveDrag(t.clientX, t.clientY); }, { passive: true });
+  canvas.addEventListener('touchend', endDrag);
+}
+
+function drawCropCanvas() {
+  if (!cropImg) return;
+  const canvas = document.getElementById('cropCanvas');
+  const ctx = canvas.getContext('2d');
+  const zoom = parseFloat(document.getElementById('cropZoomSlider').value) || 1;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const scale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height) * zoom;
+  const w = cropImg.width * scale;
+  const h = cropImg.height * scale;
+  const x = (canvas.width - w) / 2 + cropOffsetX;
+  const y = (canvas.height - h) / 2 + cropOffsetY;
+  ctx.drawImage(cropImg, x, y, w, h);
+}
+
+function applyCircularCrop() {
+  const canvas = document.getElementById('cropCanvas');
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  document.getElementById('editCoachPhotoUrl').value = dataUrl;
+  const preview = document.getElementById('editCoachPreview');
+  preview.src = dataUrl;
+  preview.classList.remove('hidden');
+  document.getElementById('editCoachInitials').classList.add('hidden');
+  closeModal('cropperModal');
 }
 
 async function saveCoachProfile() {
@@ -1303,12 +2210,8 @@ async function saveCoachProfile() {
   if (!payload.name) return;
 
   if (IS_DEMO) {
-    if (id) {
-      const idx = demoDB.coaches.findIndex(c => c.id === id);
-      if (idx > -1) demoDB.coaches[idx] = { ...demoDB.coaches[idx], ...payload };
-    } else {
-      demoDB.coaches.push({ id: 'c_' + Date.now(), role: 'coach', ...payload });
-    }
+    if (id) { const idx = demoDB.coaches.findIndex(c => c.id === id); if (idx > -1) demoDB.coaches[idx] = { ...demoDB.coaches[idx], ...payload }; }
+    else demoDB.coaches.push({ id: 'c_' + Date.now(), role: 'coach', ...payload });
   } else {
     if (id) await sb.from('coaches').update(payload).eq('id', id);
     else await sb.from('coaches').insert({ role: 'coach', ...payload });
@@ -1316,7 +2219,7 @@ async function saveCoachProfile() {
   closeModal('coachModal');
   await renderAdminSettings();
   await renderPublicHome();
-  showToast('✅', 'Saved', 'Coach profile updated', 'bg-emerald-600');
+  showToast('✅', 'Saved', 'Profile updated', 'bg-emerald-600');
 }
 
 async function addVenue() {
@@ -1333,9 +2236,30 @@ async function addNotice() {
   const body_en = document.getElementById('noticeBodyEn').value.trim();
   const body_ar = document.getElementById('noticeBodyAr').value.trim();
   if (!title || !body_en) return;
-  if (IS_DEMO) demoDB.announcements.unshift({ id: 'a_' + Date.now(), title, body_en, body_ar });
-  else await sb.from('announcements').insert({ title, body_en, body_ar });
+
+  if (IS_DEMO) {
+    const id = 'a_' + Date.now();
+    demoDB.announcements.unshift({ id, title, body_en, body_ar });
+    demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'notice', source_id: id, title, body: body_en, created_at: new Date().toISOString() });
+  } else {
+    const { data: n } = await sb.from('announcements').insert({ title, body_en, body_ar }).select().single();
+    if (n) await sb.from('notifications').insert({ source_type: 'notice', source_id: n.id, title, body: body_en });
+  }
   closeModal('addNoticeModal');
+  await renderAdminSettings();
+  await renderPublicHome();
+  showToast('✅', 'Published', 'Notice & notification sent', 'bg-emerald-600');
+}
+
+async function deleteNotice(id) {
+  if (!confirm('Delete this notice? Linked notification will also disappear.')) return;
+  if (IS_DEMO) {
+    demoDB.announcements = demoDB.announcements.filter(a => a.id !== id);
+    demoDB.notifications = demoDB.notifications.filter(n => !(n.source_type === 'notice' && n.source_id === id));
+  } else {
+    await sb.from('announcements').delete().eq('id', id);
+    await sb.from('notifications').delete().eq('source_type', 'notice').eq('source_id', id);
+  }
   await renderAdminSettings();
   await renderPublicHome();
 }
@@ -1343,39 +2267,37 @@ async function addNotice() {
 async function adminCreateStudent() {
   const parent_name = document.getElementById('admParentName').value.trim();
   const phone = document.getElementById('admPhone').value.trim();
+  const pin_code = document.getElementById('admPin').value.trim() || '1234';
   const student_name = document.getElementById('admStudentName').value.trim();
   if (!parent_name || !phone || !student_name) return;
 
   if (IS_DEMO) {
     let fam = demoDB.families.find(f => f.phone === phone);
-    if (!fam) {
-      fam = { id: 'f_' + Date.now(), parent_name, phone, pin_code: '0000' };
-      demoDB.families.push(fam);
-    }
+    if (!fam) { fam = { id: 'f_' + Date.now(), parent_name, phone, pin_code }; demoDB.families.push(fam); }
     demoDB.students.push({ id: 's_' + Date.now(), family_id: fam.id, name: student_name, remaining_classes: 0, total_attended: 0 });
   } else {
     let { data: fam } = await sb.from('families').select('*').eq('phone', phone).maybeSingle();
-    if (!fam) {
-      const res = await sb.from('families').insert({ parent_name, phone, pin_code: '0000' }).select().single();
-      fam = res.data;
-    }
+    if (!fam) { const res = await sb.from('families').insert({ parent_name, phone, pin_code }).select().single(); fam = res.data; }
     await sb.from('students').insert({ family_id: fam.id, name: student_name, remaining_classes: 0 });
   }
   closeModal('adminAddStudentModal');
   await renderAdminStudents();
-  showToast('✅', 'Registered', `${student_name} added`, 'bg-emerald-600');
+  showToast('✅', 'Registered', student_name, 'bg-emerald-600');
 }
 
+// ============================================================================
+// NAVIGATION & TOAST
+// ============================================================================
 function switchView(view) {
-  ['login', 'member', 'admin'].forEach(v => {
-    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
-  });
+  ['login', 'member', 'admin'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function logout() {
   currentFamily = null;
   currentAdmin = null;
+  localStorage.removeItem('judoSavedFamily');
+  document.getElementById('headerBellBtn').classList.add('hidden');
   switchView('login');
   renderPublicHome();
 }
