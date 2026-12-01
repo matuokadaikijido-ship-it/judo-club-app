@@ -92,8 +92,18 @@
         </div>
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number (e.g. 05XXXXXXXX)</label>
-            <input id="loginPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number</label>
+            <div class="flex gap-2 ltr-lock" dir="ltr">
+              <select id="loginCountryCode" class="bg-slate-100 border border-slate-300 rounded-xl px-2.5 py-3 text-xs font-bold text-slate-800 outline-none shrink-0">
+                <option value="+966" selected>+966 (SA)</option>
+                <option value="+81">+81 (JP)</option>
+                <option value="+971">+971 (AE)</option>
+                <option value="+1">+1 (US/CA)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+">Other (+)</option>
+              </select>
+              <input id="loginPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="501234567" class="flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900" />
+            </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
@@ -101,7 +111,7 @@
           </div>
           <button onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
         </div>
-        <p id="demoHintParent" class="text-[11px] text-slate-400 text-center" data-i18n="demo_hint_parent">Demo: Phone 0501234567 / PIN 1234</p>
+        <p id="demoHintParent" class="text-[11px] text-slate-400 text-center" data-i18n="demo_hint_parent">Demo: +966 501234567 / PIN 1234</p>
       </div>
 
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-center">
@@ -265,6 +275,10 @@
                 <div class="font-bold text-sm text-slate-900" data-i18n="add_family_member">+ Add Family Member</div>
                 <div class="text-xs text-slate-500" data-i18n="add_sibling_desc">Register another child or family member</div>
               </button>
+              <button onclick="openSeparateAccountModal()" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
+                <div class="font-bold text-sm text-slate-900" data-i18n="separate_account_btn">Transfer Child to Own Phone</div>
+                <div class="text-xs text-slate-500" data-i18n="separate_account_desc">Move a member's passes & history to their own phone number</div>
+              </button>
               <button onclick="openModal('changePinModal')" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
                 <div class="font-bold text-sm text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</div>
                 <div class="text-xs text-slate-500" data-i18n="change_pin_desc">Update your login PIN code</div>
@@ -400,13 +414,20 @@
 
           <div id="adminStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="today_log_title">Today's Check-in Log</h3>
-            <div id="adminTodayLogsList" class="divide-y divide-slate-100 text-xs"></div>
+          <!-- Attendance Logs (All Dates + Date Filter + Responsive Scroll Box: Mobile h-60 / PC lg:h-[420px]) -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="att_log_title">Attendance Logs</h3>
+              <div class="flex items-center gap-2">
+                <input id="attLogDateFilter" type="date" onchange="renderAdminStudents()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold ltr-lock" />
+                <button type="button" onclick="toggleAllAttDates()" id="attLogAllBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-i18n="all_dates_btn">All Dates</button>
+              </div>
+            </div>
+            <div id="adminAttendanceLogsList" class="h-60 lg:h-[420px] overflow-y-auto divide-y divide-slate-100 text-xs pr-1"></div>
           </div>
         </div>
 
-        <!-- ADMIN TAB B: CLASS SCHEDULE MANAGEMENT -->
+        <!-- ADMIN TAB B: CLASS SCHEDULE MANAGEMENT (5-min Drum Picker + Change / Cancel / Delete) -->
         <div id="admin-tab-schedules" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3.5">
             <h3 class="font-bold text-slate-900 text-base" data-i18n="add_schedule_title">Register Class Schedule</h3>
@@ -425,6 +446,7 @@
               </div>
             </div>
 
+            <!-- 5-Minute Granularity Drum-Roll Pickers -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="start_time">Start Time</label>
@@ -455,12 +477,12 @@
               </div>
             </div>
 
+            <!-- Status without Cancelled (Cancellation is handled via Cancel button on published schedule) -->
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Status</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Class Type</label>
               <select id="schedStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                 <option value="normal">Normal Class</option>
                 <option value="special">Special / Event</option>
-                <option value="cancelled">Cancelled</option>
               </select>
             </div>
 
@@ -484,7 +506,6 @@
 
         <!-- ADMIN TAB C: ENHANCED FINANCE & ANALYTICS DASHBOARD -->
         <div id="admin-tab-finance" class="hidden space-y-5">
-          <!-- Cross Filter Bar (Venue x Period x Method) -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_venue">Venue</label>
@@ -508,7 +529,6 @@
             </div>
           </div>
 
-          <!-- 4 Financial & Attendance KPI Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
               <div class="text-[11px] text-slate-400 font-medium" data-i18n="fin_total_rev">Total Revenue</div>
@@ -532,13 +552,11 @@
             </div>
           </div>
 
-          <!-- Venue Breakdown Summary -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider" data-i18n="fin_venue_breakdown">Venue Breakdown (Revenue & Check-ins)</h3>
             <div id="finVenueBreakdownList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- Payment Transactions Ledger -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-slate-900 text-base" data-i18n="payment_ledger">Payment & Pass Ledger</h3>
@@ -547,7 +565,6 @@
             <div id="adminPaymentLogsList" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
           </div>
 
-          <!-- Audit Logs -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="audit_log_title">Coach Adjustment & Undo Audit History</h3>
             <div id="adminAuditLogsList" class="divide-y divide-slate-100 text-xs"></div>
@@ -557,7 +574,6 @@
         <!-- ADMIN TAB D: SETTINGS -->
         <div id="admin-tab-settings" class="hidden space-y-5">
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            <!-- Coaches -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_coaches">Coaches & Profiles</h3>
@@ -566,7 +582,6 @@
               <div id="adminCoachesList" class="space-y-2.5"></div>
             </div>
 
-            <!-- Notices -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_notices">Dojo Notices</h3>
@@ -576,7 +591,6 @@
             </div>
           </div>
 
-          <!-- Owner / Co-owner ONLY Sections (Venues with QR + Categories) -->
           <div id="ownerOnlySettingsGrid" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
@@ -635,7 +649,169 @@
 </main>
 <!-- ==================== MODALS ==================== -->
 
-<!-- 1. Child / Member Detail Modal -->
+<!-- 1. New Registration Modal (Adult Self vs Parent & Child Toggle + Country Code) -->
+<div id="registerFamilyModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3.5 shadow-2xl my-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="new_reg_title">New Registration</h3>
+      <button onclick="closeModal('registerFamilyModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+
+    <!-- Account Type Switch: Adult Self vs Parent & Child -->
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+      <button type="button" id="regTypeAdultBtn" onclick="setRegAccountType('adult')" class="py-2 rounded-lg bg-slate-900 text-white transition" data-i18n="reg_type_adult">Adult Member (Self)</button>
+      <button type="button" id="regTypeFamilyBtn" onclick="setRegAccountType('family')" class="py-2 rounded-lg text-slate-600 transition" data-i18n="reg_type_family">Parent & Child(ren)</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <input id="regParentFirst" type="text" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <input id="regParentFamily" type="text" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+    </div>
+
+    <div>
+      <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="phone_label">Phone Number</label>
+      <div class="flex gap-2 ltr-lock" dir="ltr">
+        <select id="regCountryCode" class="bg-slate-100 border border-slate-300 rounded-xl px-2 py-2.5 text-xs font-bold text-slate-800 outline-none shrink-0">
+          <option value="+966" selected>+966 (SA)</option>
+          <option value="+81">+81 (JP)</option>
+          <option value="+971">+971 (AE)</option>
+          <option value="+1">+1 (US/CA)</option>
+          <option value="+44">+44 (UK)</option>
+          <option value="+">Other (+)</option>
+        </select>
+        <input id="regPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock" />
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
+      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock" />
+    </div>
+
+    <!-- Children Section (Hidden when Adult Self is selected) -->
+    <div id="regChildrenSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold text-slate-700" data-i18n="students_list_label">Child / Student(s)</label>
+        <button onclick="addRegStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
+      </div>
+      <div id="regStudentInputs" class="space-y-2"></div>
+    </div>
+
+    <button onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="create_account_btn">Create Account</button>
+  </div>
+</div>
+
+<!-- 2. Transfer Child to Own Phone Modal (Independent Account Migration) -->
+<div id="separateAccountModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3.5 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="separate_account_btn">Transfer Child to Own Phone</h3>
+      <button onclick="closeModal('separateAccountModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <p class="text-xs text-slate-500 leading-relaxed" data-i18n="separate_hint">Remaining passes and full attendance history will be transferred intact to their own login.</p>
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="select_member_label">Select Member</label>
+      <select id="sepStudentSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+    </div>
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_phone_label">Member's New Phone Number</label>
+      <div class="flex gap-2 ltr-lock" dir="ltr">
+        <select id="sepCountryCode" class="bg-slate-100 border border-slate-300 rounded-xl px-2 py-2.5 text-xs font-bold text-slate-800 outline-none shrink-0">
+          <option value="+966" selected>+966</option>
+          <option value="+81">+81</option>
+          <option value="+971">+971</option>
+          <option value="+1">+1</option>
+          <option value="+44">+44</option>
+        </select>
+        <input id="sepPhoneInput" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="509876543" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock" />
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_pin_label">New 4-Digit PIN</label>
+      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock" />
+    </div>
+    <button onclick="submitSeparateAccount()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="confirm_transfer_btn">Transfer Account</button>
+  </div>
+</div>
+
+<!-- 3. Edit Published Schedule Modal ("Change" button) -->
+<div id="editScheduleModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3.5 shadow-2xl my-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="edit_sched_title">Change Schedule (Notifies Members)</h3>
+      <button onclick="closeModal('editScheduleModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <input type="hidden" id="editSchedId" />
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="start_date">Date</label>
+      <input id="editSchedDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+    </div>
+    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="start_time">Start Time</label>
+        <div class="grid grid-cols-3 gap-1.5 ltr-lock" dir="ltr">
+          <select id="editStartHour" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
+          <select id="editStartMin" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
+          <select id="editStartAmPm" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"><option value="AM">AM</option><option value="PM">PM</option></select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="end_time">End Time</label>
+        <div class="grid grid-cols-3 gap-1.5 ltr-lock" dir="ltr">
+          <select id="editEndHour" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
+          <select id="editEndMin" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"></select>
+          <select id="editEndAmPm" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold"><option value="AM">AM</option><option value="PM">PM</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
+        <select id="editSchedVenue" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="category_label">Category</label>
+        <select id="editSchedCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_in_charge">Coach(es)</label>
+      <div id="editSchedCoachesBox" class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-32 overflow-y-auto"></div>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note</label>
+      <input id="editSchedNote" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+    </div>
+    <button onclick="saveEditedSchedule()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save Changes & Notify</button>
+  </div>
+</div>
+
+<!-- 4. Edit Attendance Log Modal (Owner & Co-owner ONLY) -->
+<div id="editAttendanceModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3.5 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="edit_att_title">Edit Attendance Record</h3>
+      <button onclick="closeModal('editAttendanceModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <input type="hidden" id="editAttLogId" />
+    <div id="editAttStudentLabel" class="font-extrabold text-sm text-slate-900"></div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="start_date">Attended Date</label>
+      <input id="editAttDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
+      <select id="editAttVenue" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+    </div>
+    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+      <input id="editAttSpecial" type="checkbox" class="accent-slate-900 rounded" />
+      <span data-i18n="special_2nd_flag">Special 2nd Class of the Day</span>
+    </label>
+    <button onclick="saveEditedAttendance()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save Changes</button>
+  </div>
+</div>
+
+<!-- 5. Child / Member Detail Modal -->
 <div id="memberChildDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -667,7 +843,7 @@
   </div>
 </div>
 
-<!-- 2. Venue Check-in QR Code Modal -->
+<!-- 6. Venue Check-in QR Code Modal -->
 <div id="venueQrModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl text-center">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -683,7 +859,7 @@
   </div>
 </div>
 
-<!-- 3. Schedule Detail Modal -->
+<!-- 7. Schedule Detail Modal -->
 <div id="scheduleDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -703,7 +879,7 @@
   </div>
 </div>
 
-<!-- 4. Coach Full Profile View Modal -->
+<!-- 8. Coach Full Profile View Modal -->
 <div id="coachDetailViewModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl ltr-lock" dir="ltr">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -715,7 +891,7 @@
   </div>
 </div>
 
-<!-- 5. Admin Student Detail & Edit Modal -->
+<!-- 9. Admin Student Detail & Edit Modal -->
 <div id="studentDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3.5 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -735,7 +911,7 @@
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="contact_phone_label">Parent or Student Phone</label>
-      <input id="editStPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+      <input id="editStPhone" type="tel" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
     </div>
     <div class="grid grid-cols-2 gap-2.5">
       <div>
@@ -758,7 +934,7 @@
   </div>
 </div>
 
-<!-- 6. Admin Add New Student Modal -->
+<!-- 10. Admin Add New Student Modal -->
 <div id="adminAddStudentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -766,12 +942,19 @@
       <button onclick="closeModal('adminAddStudentModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <input id="admParentFirst" type="text" placeholder="Parent First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-      <input id="admParentFamily" type="text" placeholder="Parent Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <input id="admParentFirst" type="text" placeholder="Account First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <input id="admParentFamily" type="text" placeholder="Account Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
     </div>
-    <div class="grid grid-cols-2 gap-2">
-      <input id="admPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="Phone (05XXXXXXXX)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock" />
-      <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="4-Digit PIN (1234)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock" />
+    <div class="flex gap-2 ltr-lock" dir="ltr">
+      <select id="admCountryCode" class="bg-slate-100 border border-slate-300 rounded-xl px-2 py-2.5 text-xs font-bold text-slate-800 outline-none shrink-0">
+        <option value="+966" selected>+966</option>
+        <option value="+81">+81</option>
+        <option value="+971">+971</option>
+        <option value="+1">+1</option>
+        <option value="+44">+44</option>
+      </select>
+      <input id="admPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock" />
+      <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="PIN" class="w-20 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock" />
     </div>
     <div class="grid grid-cols-2 gap-2">
       <input id="admStFirst" type="text" placeholder="Student First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
@@ -791,34 +974,7 @@
   </div>
 </div>
 
-<!-- 7. New Member Registration Modal -->
-<div id="registerFamilyModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
-  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl my-auto">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900" data-i18n="new_reg_title">New Registration</h3>
-      <button onclick="closeModal('registerFamilyModal')" class="text-slate-400 text-xl">&times;</button>
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <input id="regParentFirst" type="text" placeholder="Parent First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-      <input id="regParentFamily" type="text" placeholder="Parent Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-    </div>
-    <input id="regPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" data-i18n-placeholder="phone_ph" placeholder="Phone Number (05XXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
-    <div>
-      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
-      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock" />
-    </div>
-    <div class="space-y-2 pt-1">
-      <div class="flex items-center justify-between">
-        <label class="text-xs font-bold text-slate-700" data-i18n="students_list_label">Student(s)</label>
-        <button onclick="addRegStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
-      </div>
-      <div id="regStudentInputs" class="space-y-2"></div>
-    </div>
-    <button onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="create_account_btn">Create Account</button>
-  </div>
-</div>
-
-<!-- 8. Coach Profile Edit & Circular Cropper -->
+<!-- 11. Coach Profile Edit & Circular Cropper -->
 <div id="coachModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl my-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -827,9 +983,9 @@
     </div>
     <input type="hidden" id="editCoachId" />
     <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
-      <img id="editCoachPreview" src="" class="w-16 h-16 rounded-full object-cover bg-slate-200 border border-slate-300 hidden" />
-      <div id="editCoachInitials" class="w-16 h-16 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-lg">JP</div>
-      <div class="flex-1">
+      <img id="editCoachPreview" src="" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover bg-slate-200 border border-slate-300 hidden shrink-0" />
+      <div id="editCoachInitials" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-lg shrink-0">JP</div>
+      <div class="flex-1 min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="profile_photo_label">Profile Photo (Circular Crop)</label>
         <input type="file" accept="image/*" onchange="openCircularCropper(event)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
         <input type="hidden" id="editCoachPhotoUrl" />
@@ -880,7 +1036,7 @@
   </div>
 </div>
 
-<!-- 9. Payment Modal & Detail Modal -->
+<!-- 12. Payment Modal & Detail Modal -->
 <div id="paymentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -930,7 +1086,7 @@
   </div>
 </div>
 
-<!-- 10. Check-In Modal & GIANT Completion Screen -->
+<!-- 13. Check-In Modal (Venue Locked on QR Scan) & GIANT Completion Screen -->
 <div id="familyCheckinModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -941,9 +1097,9 @@
       <button onclick="closeModal('familyCheckinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div id="checkinStepSelect" class="space-y-3">
-      <div class="flex items-center justify-between text-xs text-slate-500">
+      <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
         <span data-i18n="venue_label">Venue:</span>
-        <select id="memberCheckinVenue" class="bg-slate-100 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 outline-none"></select>
+        <select id="memberCheckinVenue" class="bg-transparent font-extrabold text-slate-900 outline-none"></select>
       </div>
       <div id="checkinCheckboxesList" class="space-y-2"></div>
       <button onclick="goToCheckinConfirm()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow text-xs" data-i18n="next_confirm_btn">Next: Confirm Attendance</button>
@@ -976,7 +1132,7 @@
   </div>
 </div>
 
-<!-- 11. Other Utility Modals -->
+<!-- 14. Utility Modals -->
 <div id="notificationModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl max-h-[80vh] flex flex-col">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -1065,7 +1221,7 @@
       <input id="selfEditFirst" type="text" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
       <input id="selfEditFamily" type="text" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
     </div>
-    <input id="selfEditPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+    <input id="selfEditPhone" type="tel" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
     <button onclick="saveSelfProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save</button>
   </div>
 </div>
@@ -1124,15 +1280,20 @@ let selectedCheckinStudents = [];
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let selectedCalDate = null;
+let regAccountType = 'adult';
+let attFilterShowAll = false;
 
-// QR Check-in Detection (?checkin=1&venue=...)
 const urlParams = new URLSearchParams(window.location.search);
 const IS_QR_MODE = urlParams.get('checkin') === '1';
 const QR_VENUE_PARAM = urlParams.get('venue') || '';
 
-// Input Normalizers (Half-width numbers + Title Case names e.g. "Daiki Matsuoka")
+// Phone & Name Formatters
 function normalizeNumericInput(el) {
   el.value = el.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
+}
+function formatInternationalPhone(countryCode, rawNumber) {
+  const digits = rawNumber.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '').replace(/^0+/, '');
+  return `${countryCode}${digits}`;
 }
 function formatProperName(str) {
   if (!str) return '';
@@ -1140,10 +1301,10 @@ function formatProperName(str) {
   return half.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
 }
 
-// Circular Cropper State
+// Cropper State
 let cropImg = null, cropOffsetX = 0, cropOffsetY = 0, isDraggingCrop = false, dragStartX = 0, dragStartY = 0;
 
-// Category Color Badges
+// Category Colors
 const COLOR_MAP = {
   blue:    { bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-600' },
   emerald: { bg: 'bg-emerald-100', text: 'text-emerald-800', dot: 'bg-emerald-600' },
@@ -1164,8 +1325,8 @@ const i18n = {
     dojo_checkin_tag: "MEMBER PORTAL", welcome_title: "Welcome to the Judo",
     welcome_sub: "Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in at the dojo.",
     member_login: "Member / Family Login", new_member: "+ New Registration",
-    phone_label: "Phone Number (e.g. 05XXXXXXXX)", pin_label: "Your 4-Digit PIN",
-    login_btn: "Log In", demo_hint_parent: "Demo: Phone 0501234567 / PIN 1234",
+    phone_label: "Phone Number", pin_label: "Your 4-Digit PIN",
+    login_btn: "Log In", demo_hint_parent: "Demo: +966 501234567 / PIN 1234",
     our_coaches: "Instructors & Coaching Staff", dojo_notices: "Dojo Information",
     class_schedule_title: "Upcoming Class Schedule", view_all: "View All", staff_portal_link: "Coach & Staff Login",
     family_account: "Member Account", change_pin: "Change 4-Digit PIN", logout: "Logout",
@@ -1173,6 +1334,7 @@ const i18n = {
     nav_students: "Students", nav_finance: "Payments",
     checkin_now_btn: "Check In for Today's Class", checkin_now_sub: "Dojo QR Verified - Tap to check in",
     registered_members: "Registered Members (Tap for details)", add_family_member: "+ Add Family Member",
+    separate_account_btn: "Transfer Child to Own Phone", separate_account_desc: "Move a member's passes & history to their own phone number",
     recent_history: "History", period_all: "All Time", period_this_month: "This Month", period_last_month: "Last Month",
     family_settings_title: "Account Settings", add_sibling_desc: "Register another child or family member",
     change_pin_desc: "Update your login PIN code", edit_family_info: "Edit Name / Phone", edit_family_desc: "Update your contact details",
@@ -1186,11 +1348,12 @@ const i18n = {
     filter_venue: "Venue", filter_category: "Category", filter_period: "Period", search_label: "Search",
     search_placeholder: "Search name or phone...", new_student_btn: "Register New Student",
     today_attendance: "Today's Attendance", low_balance_count: "Low Pass (≤ 1 left)",
-    total_students: "Active Students", total_families: "Families", today_log_title: "Today's Check-in Log",
+    total_students: "Active Students", total_families: "Families", att_log_title: "Attendance Logs", all_dates_btn: "All Dates",
     add_schedule_title: "Register Class Schedule", start_date: "Date", repeat_weeks: "Repeat",
-    start_time: "Start Time", end_time: "End Time", category_label: "Category", status_type: "Status",
+    start_time: "Start Time", end_time: "End Time", category_label: "Category", status_type: "Class Type",
     coach_in_charge: "Coach(es) (First Name)", note_optional: "Note (Optional)",
     save_schedule_btn: "Publish Schedule & Notify", current_schedule_list: "Published Schedules",
+    edit_sched_title: "Change Schedule (Notifies Members)", edit_att_title: "Edit Attendance Record", special_2nd_flag: "Special 2nd Class of the Day",
     fin_total_rev: "Total Revenue", fin_attendance_count: "Check-ins (Period)", fin_passes_sold: "Passes Issued", fin_pending_cash: "Pending Handover",
     fin_venue_breakdown: "Venue Breakdown (Revenue & Check-ins)",
     payment_ledger: "Payment & Pass Ledger", audit_log_title: "Coach Adjustment & Undo Audit History",
@@ -1209,8 +1372,10 @@ const i18n = {
     coach_profile_modal: "Coach Profile", profile_photo_label: "Profile Photo (Circular Crop)",
     rank_title: "Rank & Title", career_achievements: "Career & Achievements", message_optional: "Message (Optional)", save_btn: "Save",
     crop_title: "Adjust Circular Photo", crop_hint: "Drag image to center face & zoom", apply_crop_btn: "Apply Photo",
-    new_reg_title: "New Registration", phone_ph: "Phone Number (05XXXXXXXX)", set_own_pin_label: "Set Your Own 4-Digit PIN",
-    students_list_label: "Student(s)", add_another_child: "+ Add Another", create_account_btn: "Create Account",
+    new_reg_title: "New Registration", reg_type_adult: "Adult Member (Self)", reg_type_family: "Parent & Child(ren)",
+    set_own_pin_label: "Set Your Own 4-Digit PIN", students_list_label: "Child / Student(s)", add_another_child: "+ Add Another", create_account_btn: "Create Account",
+    separate_hint: "Remaining passes and full attendance history will be transferred intact to their own login.",
+    select_member_label: "Select Member", new_phone_label: "Member's New Phone Number", new_pin_label: "New 4-Digit PIN", confirm_transfer_btn: "Transfer Account",
     notifications_title: "Notifications", mark_all_read: "Mark all read",
     staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password", staff_login_btn: "Log In",
     add_member_btn: "Add", update_pin_btn: "Update PIN", publish_btn: "Publish",
@@ -1227,8 +1392,8 @@ const i18n = {
     dojo_checkin_tag: "会員ポータル", welcome_title: "Welcome to the Judo",
     welcome_sub: "電話番号と4桁PINでログインし、スケジュールや残数確認、道場でのチェックインができます。",
     member_login: "会員・保護者ログイン", new_member: "+ 新規会員登録",
-    phone_label: "電話番号（例: 05XXXXXXXX）", pin_label: "4桁のPINコード",
-    login_btn: "ログイン", demo_hint_parent: "デモ用: 電話 0501234567 / PIN 1234",
+    phone_label: "電話番号（国番号＋番号）", pin_label: "4桁のPINコード",
+    login_btn: "ログイン", demo_hint_parent: "デモ用: +966 501234567 / PIN 1234",
     our_coaches: "指導スタッフ紹介", dojo_notices: "道場からのお知らせ",
     class_schedule_title: "クラススケジュール", view_all: "すべて見る", staff_portal_link: "コーチ・管理者ログイン",
     family_account: "会員アカウント", change_pin: "4桁PIN変更", logout: "ログアウト",
@@ -1236,6 +1401,7 @@ const i18n = {
     nav_students: "生徒管理", nav_finance: "会計管理",
     checkin_now_btn: "本日のクラスに出席する", checkin_now_sub: "道場QR確認済み - タップして出席登録",
     registered_members: "登録メンバー（名前をタップで詳細・出席日確認）", add_family_member: "+ 家族を追加",
+    separate_account_btn: "お子様を自分のスマホへ独立させる", separate_account_desc: "残回数や出席履歴を引き継いで別アカウントへ移行します",
     recent_history: "履歴", period_all: "全期間", period_this_month: "今月", period_last_month: "先月",
     family_settings_title: "アカウント設定", add_sibling_desc: "同じ電話番号でご家族を追加登録します",
     change_pin_desc: "ログイン用4桁PINを変更します", edit_family_info: "名前・電話番号の修正", edit_family_desc: "連絡先情報を更新します",
@@ -1249,11 +1415,12 @@ const i18n = {
     filter_venue: "練習場所", filter_category: "カテゴリー", filter_period: "対象期間", search_label: "検索",
     search_placeholder: "名前または電話番号で検索...", new_student_btn: "新規生徒登録",
     today_attendance: "本日の出席数", low_balance_count: "残数わずか（1回以下）",
-    total_students: "登録生徒数", total_families: "登録家族数", today_log_title: "本日の出席ログ",
+    total_students: "登録生徒数", total_families: "登録家族数", att_log_title: "出席ログ（日付絞り込み・全期間対応）", all_dates_btn: "すべての日付",
     add_schedule_title: "クラス予定の登録", start_date: "日付", repeat_weeks: "繰り返し",
-    start_time: "開始時間", end_time: "終了時間", category_label: "カテゴリー", status_type: "ステータス",
+    start_time: "開始時間", end_time: "終了時間", category_label: "カテゴリー", status_type: "クラス種別",
     coach_in_charge: "担当コーチ（First Name）", note_optional: "備考（任意）",
     save_schedule_btn: "予定を公開して通知を送る", current_schedule_list: "公開中のスケジュール一覧",
+    edit_sched_title: "スケジュールの変更（生徒に通知されます）", edit_att_title: "出席記録の修正（Owner / Co-owner限定）", special_2nd_flag: "本日の2クラス目（特例）",
     fin_total_rev: "期間内 合計入金額", fin_attendance_count: "期間内 延べ出席数", fin_passes_sold: "発行回数券数", fin_pending_cash: "現金受け渡し待ち",
     fin_venue_breakdown: "練習場所別の売上・出席人数内訳",
     payment_ledger: "入金・回数券履歴（行をタップで詳細・スクショ確認）", audit_log_title: "コーチによる出席取消・回数調整の監査履歴",
@@ -1272,13 +1439,15 @@ const i18n = {
     coach_profile_modal: "コーチプロフィール編集", profile_photo_label: "顔写真（丸型トリミング）",
     rank_title: "段位・肩書き", career_achievements: "経歴・実績", message_optional: "メッセージ（任意）", save_btn: "保存する",
     crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで位置を合わせ、スライダーで拡大縮小", apply_crop_btn: "この写真で決定",
-    new_reg_title: "新規会員登録", phone_ph: "電話番号 (05XXXXXXXX)", set_own_pin_label: "好きな4桁のPINコードを設定",
-    students_list_label: "生徒氏名（複数登録可）", add_another_child: "+ もう1人追加", create_account_btn: "アカウント作成",
+    new_reg_title: "新規会員登録", reg_type_adult: "大人本人（1人で登録）", reg_type_family: "保護者＋お子様（家族登録）",
+    set_own_pin_label: "好きな4桁のPINコードを設定", students_list_label: "お子様・生徒氏名（複数可）", add_another_child: "+ もう1人追加", create_account_btn: "アカウント作成",
+    separate_hint: "残り回数券と過去の出席履歴をすべて引き継いだまま、お子様専用のログインへ移行します。",
+    select_member_label: "独立させるメンバー", new_phone_label: "お子様の新しい電話番号", new_pin_label: "新しい4桁PIN", confirm_transfer_btn: "独立アカウントへ移行する",
     notifications_title: "通知一覧", mark_all_read: "すべて既読にする",
     staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード", staff_login_btn: "ログイン",
     add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する",
     child_upcoming_sched: "このカテゴリーの直近スケジュール", child_att_dates: "過去の出席日一覧",
-    qr_print_hint: "道場の受付に掲示してください。読み取ると保護者画面に出席ボタンが表示されます。",
+    qr_print_hint: "道場の受付に掲示してください。読み取るとこの会場固定の出席画面が開きます。",
     checked_in_today_badge: "本日出席済み", total_attended_lbl: "累計出席",
     remaining_lbl: "残り回数", classes_left_txt: "回 残り",
     already_checked_txt: "本日はすでに出席済みです（1日1回まで）", zero_pass_txt: "残数0回 - 回数券の更新をお願いします",
@@ -1290,8 +1459,8 @@ const i18n = {
     dojo_checkin_tag: "بوابة الأعضاء", welcome_title: "Welcome to the Judo",
     welcome_sub: "سجل الدخول برقم الهاتف والرمز السري لمتابعة الجدول ورصيد الحصص.",
     member_login: "دخول الأعضاء والعائلات", new_member: "+ تسجيل جديد",
-    phone_label: "رقم الهاتف (05XXXXXXXX)", pin_label: "الرمز السري (4 أرقام)",
-    login_btn: "دخول", demo_hint_parent: "تجريبي: هاتف 0501234567 / الرمز 1234",
+    phone_label: "رقم الهاتف", pin_label: "الرمز السري (4 أرقام)",
+    login_btn: "دخول", demo_hint_parent: "تجريبي: +966 501234567 / الرمز 1234",
     our_coaches: "المدربون والطاقم الفني", dojo_notices: "معلومات وإعلانات النادي",
     class_schedule_title: "جدول الحصص التدريبية", view_all: "عرض الكل", staff_portal_link: "دخول المدربين والإدارة",
     family_account: "حساب العضو", change_pin: "تغيير الرمز السري", logout: "خروج",
@@ -1299,6 +1468,7 @@ const i18n = {
     nav_students: "الطلاب", nav_finance: "المدفوعات",
     checkin_now_btn: "تسجيل حضور حصة اليوم", checkin_now_sub: "تم التحقق من رمز QR - اضغط للتسجيل",
     registered_members: "الأعضاء المسجلون (اضغط للتفاصيل)", add_family_member: "+ إضافة فرد للعائلة",
+    separate_account_btn: "نقل حساب الطفل إلى هاتفه الخاص", separate_account_desc: "نقل الرصيد وسجل الحضور إلى رقم هاتف مستقل",
     recent_history: "السجل", period_all: "كل الأوقات", period_this_month: "هذا الشهر", period_last_month: "الشهر الماضي",
     family_settings_title: "إعدادات الحساب", add_sibling_desc: "تسجيل طفل أو فرد آخر",
     change_pin_desc: "تحديث الرمز السري", edit_family_info: "تعديل الاسم / الهاتف", edit_family_desc: "تحديث بيانات الاتصال",
@@ -1312,11 +1482,12 @@ const i18n = {
     filter_venue: "الموقع", filter_category: "الفئة", filter_period: "الفترة", search_label: "بحث",
     search_placeholder: "ابحث بالاسم أو الهاتف...", new_student_btn: "تسجيل طالب جديد",
     today_attendance: "حضور اليوم", low_balance_count: "رصيد منخفض (≤ 1)",
-    total_students: "الطلاب النشطون", total_families: "العائلات", today_log_title: "سجل حضور اليوم",
+    total_students: "الطلاب النشطون", total_families: "العائلات", att_log_title: "سجل الحضور", all_dates_btn: "كل التواريخ",
     add_schedule_title: "إضافة موعد حصة", start_date: "التاريخ", repeat_weeks: "التكرار",
-    start_time: "وقت البدء", end_time: "وقت الانتهاء", category_label: "الفئة", status_type: "الحالة",
+    start_time: "وقت البدء", end_time: "وقت الانتهاء", category_label: "الفئة", status_type: "النوع",
     coach_in_charge: "المدربون", note_optional: "ملاحظة (اختياري)",
     save_schedule_btn: "نشر الجدول وإشعار الأعضاء", current_schedule_list: "الجدول المنشور",
+    edit_sched_title: "تعديل الجدول", edit_att_title: "تعديل سجل الحضور", special_2nd_flag: "حصة ثانية استثنائية",
     fin_total_rev: "إجمالي الإيرادات", fin_attendance_count: "عدد الحضور", fin_passes_sold: "الحصص المضافة", fin_pending_cash: "نقد بانتظار التسليم",
     fin_venue_breakdown: "تفاصيل الإيرادات والحضور حسب الموقع",
     payment_ledger: "سجل المدفوعات", audit_log_title: "سجل تعديلات المدربين",
@@ -1335,8 +1506,10 @@ const i18n = {
     coach_profile_modal: "ملف المدرب", profile_photo_label: "الصورة الشخصية",
     rank_title: "الرتبة والمسمى", career_achievements: "السيرة والإنجازات", message_optional: "رسالة (اختياري)", save_btn: "حفظ",
     crop_title: "ضبط الصورة الدائرية", crop_hint: "اسحب الصورة لتوسيط الوجه", apply_crop_btn: "اعتماد الصورة",
-    new_reg_title: "تسجيل جديد", phone_ph: "رقم الهاتف (05XXXXXXXX)", set_own_pin_label: "اختر رمزاً سرياً من 4 أرقام",
-    students_list_label: "الطلاب", add_another_child: "+ إضافة طالب آخر", create_account_btn: "إنشاء حساب",
+    new_reg_title: "تسجيل جديد", reg_type_adult: "عضو بالغ (شخصي)", reg_type_family: "ولي أمر وأبناء",
+    set_own_pin_label: "اختر رمزاً سرياً من 4 أرقام", students_list_label: "الأبناء / الطلاب", add_another_child: "+ إضافة طالب آخر", create_account_btn: "إنشاء حساب",
+    separate_hint: "سيتم نقل الرصيد وسجل الحضور بالكامل إلى الحساب الجديد.",
+    select_member_label: "اختر العضو", new_phone_label: "رقم الهاتف الجديد", new_pin_label: "الرمز السري الجديد", confirm_transfer_btn: "نقل الحساب",
     notifications_title: "الإشعارات", mark_all_read: "تحديد الكل كمقروء",
     staff_login_title: "دخول المدربين", email_label: "البريد الإلكتروني", password_label: "كلمة المرور", staff_login_btn: "دخول",
     add_member_btn: "إضافة", update_pin_btn: "تحديث الرمز", publish_btn: "نشر",
@@ -1381,14 +1554,14 @@ const demoDB = {
     { id: 'sc2', event_date: getTodayRiyadh(), time_range: '5:15 PM - 6:45 PM', category_id: 'cat2', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'normal', note: 'Bring clean white judogi and water.' }
   ],
   families: [
-    { id: 'f1', parent_first_name: 'Faisal', parent_family_name: 'Al-Saud', phone: '0501234567', pin_code: '1234' }
+    { id: 'f1', parent_first_name: 'Faisal', parent_family_name: 'Al-Saud', phone: '+966501234567', pin_code: '1234' }
   ],
   students: [
-    { id: 's1', family_id: 'f1', first_name: 'Ahmed', family_name: 'Al-Saud', contact_phone: '0501234567', category_id: 'cat1', venue_id: 'v1', remaining_classes: 8, total_attended: 12, is_active: true },
-    { id: 's2', family_id: 'f1', first_name: 'Omar', family_name: 'Al-Saud', contact_phone: '0501234567', category_id: 'cat2', venue_id: 'v1', remaining_classes: 1, total_attended: 9, is_active: true }
+    { id: 's1', family_id: 'f1', first_name: 'Ahmed', family_name: 'Al-Saud', contact_phone: '+966501234567', category_id: 'cat1', venue_id: 'v1', remaining_classes: 8, total_attended: 12, is_active: true },
+    { id: 's2', family_id: 'f1', first_name: 'Omar', family_name: 'Al-Saud', contact_phone: '+966501234567', category_id: 'cat2', venue_id: 'v1', remaining_classes: 1, total_attended: 9, is_active: true }
   ],
   attendance_logs: [
-    { id: 'att0', student_id: 's1', family_id: 'f1', student_name: 'Ahmed', venue_name: 'Flow Granada', attended_date: '2026-11-28', created_at: '2026-11-28T16:00:00Z' }
+    { id: 'att0', student_id: 's1', family_id: 'f1', student_name: 'Ahmed', venue_name: 'Flow Granada', attended_date: '2026-11-28', is_special_second_class: false, created_at: '2026-11-28T16:00:00Z' }
   ],
   payment_logs: [
     { id: 'p1', student_id: 's1', family_id: 'f1', venue_name: 'Flow Granada', student_name: 'Ahmed', classes_added: 10, amount_sar: 1500, payment_method: 'Cash', screenshot_url: '', received_by_role: 'owner', received_by_name: 'Daiki', handover_status: 'pending', created_at: new Date().toISOString() }
@@ -1403,13 +1576,15 @@ const demoDB = {
 };
 
 // ============================================================================
-// INIT & TIME PICKERS
+// INIT & 5-MIN TIME PICKERS
 // ============================================================================
 window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('modeBadge').textContent = IS_DEMO ? t('mode_demo') : t('mode_live');
   if (!IS_DEMO) document.getElementById('demoHintParent').classList.add('hidden');
   if (localStorage.getItem('pwaBannerDismissed') === '1') document.getElementById('pwaBanner').classList.add('hidden');
-  document.getElementById('schedDate').value = getTodayRiyadh();
+  const today = getTodayRiyadh();
+  document.getElementById('schedDate').value = today;
+  document.getElementById('attLogDateFilter').value = today;
 
   initDrumTimePickers();
   initCropperEvents();
@@ -1429,12 +1604,14 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 function initDrumTimePickers() {
   const hours = Array.from({ length: 12 }, (_, i) => i + 1);
-  const mins = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-  ['startHour', 'endHour'].forEach((id, idx) => {
-    document.getElementById(id).innerHTML = hours.map(h => `<option value="${h}" ${(idx === 0 && h === 4) || (idx === 1 && h === 5) ? 'selected' : ''}>${h}</option>`).join('');
+  const mins = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+  ['startHour', 'endHour', 'editStartHour', 'editEndHour'].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = hours.map(h => `<option value="${h}" ${(idx % 2 === 0 && h === 4) || (idx % 2 === 1 && h === 5) ? 'selected' : ''}>${h}</option>`).join('');
   });
-  ['startMin', 'endMin'].forEach((id, idx) => {
-    document.getElementById(id).innerHTML = mins.map(m => `<option value="${m}" ${(idx === 0 && m === '00') || (idx === 1 && m === '30') ? 'selected' : ''}>${m}</option>`).join('');
+  ['startMin', 'endMin', 'editStartMin', 'editEndMin'].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = mins.map(m => `<option value="${m}" ${(idx % 2 === 0 && m === '00') || (idx % 2 === 1 && m === '30') ? 'selected' : ''}>${m}</option>`).join('');
   });
 }
 
@@ -1470,27 +1647,19 @@ function renderGuides() {
   const pEl = document.getElementById('pwaGuideContent');
   if (currentLang === 'ja') {
     gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>ご登録の電話番号と4桁PINでログインします。次回からは自動ログインします。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 道場でのチェックイン</strong><br>道場の受付にあるQRコードをスマホで読み取ると「本日のクラスに出席する」ボタンが表示されます。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 子供ごとの詳細＆履歴絞り込み</strong><br>ホーム画面の名前をタップすると、その子の出席日や該当カテゴリーの予定が見られます。</div>`;
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>国番号（サウジは+966）と電話番号・4桁PINでログインします。先頭の0は自動調整されます。</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 道場でのチェックイン</strong><br>道場の受付にあるQRコードをスマホで読み取ると、会場固定の出席ボタンが表示されます。</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 子供専用スマホへの移行</strong><br>お子様が成長して自分のスマホを持つ場合、設定の「お子様を自分のスマホへ独立させる」から残数・履歴そのまま移行できます。</div>`;
     pEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>共有アイコン &rarr;「ホーム画面に追加」&rarr;「追加」</div>
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>メニュー（⋮）&rarr;「ホーム画面に追加」</div>`;
-  } else if (currentLang === 'ar') {
-    gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. تسجيل الدخول</strong><br>استخدم رقم هاتفك والرمز السري المكون من 4 أرقام.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. تسجيل الحضور</strong><br>امسح رمز QR عند مدخل الدوجو لتفعيل زر تسجيل الحضور.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. تفاصيل الأعضاء</strong><br>اضغط على اسم العضو لعرض تواريخ الحضور والجدول.</div>`;
-    pEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>مشاركة &rarr; "إضافة إلى الصفحة الرئيسية"</div>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>القائمة (⋮) &rarr; "الإضافة إلى الشاشة الرئيسية"</div>`;
   } else {
     gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Log in with your phone number and 4-digit PIN. Your device stays logged in automatically.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Dojo QR Check-in</strong><br>Scan the QR code placed at the dojo entrance to unlock the Check-In button (max 1/day).</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Member Details & History</strong><br>Tap any member card on Home to view their full details, attendance dates, and category schedule.</div>`;
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Select your country code (+966 default), enter your phone number and 4-digit PIN.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Dojo QR Check-in</strong><br>Scan the QR code at the dojo entrance to unlock check-in locked to that venue.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Transfer Child to Own Phone</strong><br>Use Settings &rarr; Transfer Child to Own Phone to move passes & history intact to a new phone number.</div>`;
     pEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>Share icon &rarr; <strong>"Add to Home Screen"</strong> &rarr; <strong>"Add"</strong></div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>Share icon &rarr; <strong>"Add to Home Screen"</strong></div>
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>3-dot menu (⋮) &rarr; <strong>"Add to Home screen"</strong></div>`;
   }
 }
@@ -1530,7 +1699,7 @@ async function getNotifications() {
 }
 
 // ============================================================================
-// SCHEDULE CARD (Shows Coach FIRST NAME ONLY; Full Profile on Tap)
+// SCHEDULE CARD & COACH PROFILE (True Circle Aspect Square Fix)
 // ============================================================================
 function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
   const cat = cats.find(c => c.id === s.category_id);
@@ -1539,7 +1708,7 @@ function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
   const isCancelled = s.status_type === 'cancelled';
 
   return `
-    <div onclick="openScheduleDetailModal('${s.id}')" class="cursor-pointer rounded-2xl p-4 border ${isCancelled ? 'border-rose-400 bg-rose-50/50' : 'border-slate-200 bg-white hover:border-slate-400'} shadow-sm transition space-y-2">
+    <div onclick="openScheduleDetailModal('${s.id}')" class="cursor-pointer rounded-2xl p-4 border ${isCancelled ? 'border-rose-400 bg-rose-50/60' : 'border-slate-200 bg-white hover:border-slate-400'} shadow-sm transition space-y-2">
       <div class="flex items-center justify-between gap-2">
         ${getCatBadgeHTML(cat)}
         <div class="flex items-center gap-1.5">
@@ -1572,7 +1741,7 @@ async function openScheduleDetailModal(schedId) {
   document.getElementById('sdCoachesList').innerHTML = assignedCoaches.length
     ? assignedCoaches.map(c => `
       <button onclick="openCoachProfileDetail('${c.id}')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 border border-slate-200 text-xs font-bold text-slate-900 transition">
-        ${c.photo_url ? `<img src="${c.photo_url}" class="w-6 h-6 rounded-full object-cover" />` : `<span class="w-6 h-6 rounded-full bg-slate-800 text-white text-[10px] flex items-center justify-center">${c.first_name.slice(0,2).toUpperCase()}</span>`}
+        ${c.photo_url ? `<img src="${c.photo_url}" class="w-6 h-6 min-w-[24px] min-h-[24px] aspect-square rounded-full object-cover shrink-0" />` : `<span class="w-6 h-6 min-w-[24px] min-h-[24px] aspect-square rounded-full bg-slate-800 text-white text-[10px] flex items-center justify-center shrink-0">${c.first_name.slice(0,2).toUpperCase()}</span>`}
         <span class="notranslate">${c.first_name}</span>
       </button>`).join('')
     : '<span class="text-xs text-slate-400">-</span>';
@@ -1591,14 +1760,14 @@ async function openCoachProfileDetail(coachId) {
   const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
   const initials = c.first_name.slice(0, 2).toUpperCase();
   const avatar = c.photo_url
-    ? `<img src="${c.photo_url}" class="w-16 h-16 rounded-full object-cover border-2 border-slate-200 shrink-0" />`
-    : `<div class="w-16 h-16 rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
+    ? `<img src="${c.photo_url}" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
+    : `<div class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
   const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${l}</div>`).join('');
 
   document.getElementById('coachDetailViewBody').innerHTML = `
     <div class="flex items-center gap-3.5">
       ${avatar}
-      <div>
+      <div class="min-w-0">
         <h4 class="font-extrabold text-base text-slate-900 notranslate">${fullName}</h4>
         <p class="text-xs font-semibold text-amber-700 mt-0.5">${c.title_rank || ''}</p>
       </div>
@@ -1624,14 +1793,14 @@ async function renderPublicHome() {
   document.getElementById('publicCoachesList').innerHTML = coaches.map(c => {
     const initials = c.first_name.slice(0, 2).toUpperCase();
     const avatar = c.photo_url
-      ? `<img src="${c.photo_url}" class="w-16 h-16 rounded-full object-cover border-2 border-slate-200 shrink-0" />`
-      : `<div class="w-16 h-16 rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
+      ? `<img src="${c.photo_url}" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
+      : `<div class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
     const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${l}</div>`).join('');
     return `
       <div onclick="openCoachProfileDetail('${c.id}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-slate-400 space-y-2.5 ltr-lock transition" dir="ltr">
         <div class="flex items-center gap-3.5">
           ${avatar}
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <h4 class="font-extrabold text-base text-slate-900 notranslate">${c.first_name}</h4>
             <p class="text-xs font-semibold text-amber-700 leading-snug mt-0.5">${c.title_rank || ''}</p>
           </div>
@@ -1651,8 +1820,15 @@ async function renderPublicHome() {
 }
 
 // ============================================================================
-// MEMBER REGISTRATION & LOGIN
+// MEMBER REGISTRATION (Adult Self vs Parent & Child) & INTERNATIONAL PHONE LOGIN
 // ============================================================================
+function setRegAccountType(type) {
+  regAccountType = type;
+  document.getElementById('regTypeAdultBtn').className = type === 'adult' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
+  document.getElementById('regTypeFamilyBtn').className = type === 'family' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
+  document.getElementById('regChildrenSection').classList.toggle('hidden', type === 'adult');
+}
+
 function openRegisterModal() {
   document.getElementById('regParentFirst').value = '';
   document.getElementById('regParentFamily').value = '';
@@ -1660,6 +1836,7 @@ function openRegisterModal() {
   document.getElementById('regPin').value = '';
   document.getElementById('regStudentInputs').innerHTML = '';
   addRegStudentRow(true);
+  setRegAccountType('adult');
   openModal('registerFamilyModal');
 }
 
@@ -1668,7 +1845,7 @@ function addRegStudentRow(isFirst = false) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-1.5';
   row.innerHTML = `
-    <input type="text" placeholder="First Name" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+    <input type="text" placeholder="Child First Name" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
     <input type="text" placeholder="Family Name" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
     ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
   `;
@@ -1678,38 +1855,46 @@ function addRegStudentRow(isFirst = false) {
 async function registerNewFamily() {
   const parent_first_name = formatProperName(document.getElementById('regParentFirst').value);
   const parent_family_name = formatProperName(document.getElementById('regParentFamily').value);
-  const phone = document.getElementById('regPhone').value.trim();
+  const cc = document.getElementById('regCountryCode').value;
+  const rawPh = document.getElementById('regPhone').value.trim();
+  const phone = formatInternationalPhone(cc, rawPh);
   const pin_code = document.getElementById('regPin').value.trim();
 
-  const firstEls = document.querySelectorAll('.reg-st-first');
-  const famEls = document.querySelectorAll('.reg-st-family');
-  const studentRows = [];
-  firstEls.forEach((el, idx) => {
-    const fn = formatProperName(el.value);
-    const ln = formatProperName(famEls[idx].value) || parent_family_name;
-    if (fn) studentRows.push({ first_name: fn, family_name: ln });
-  });
-
-  if (!parent_first_name || !phone || !studentRows.length) return showToast('Missing Info', 'Fill parent name, phone & student');
+  if (!parent_first_name || !rawPh) return showToast('Missing Info', 'Fill name & phone number');
   if (!/^\d{4}$/.test(pin_code)) return showToast('Invalid PIN', 'Set a 4-digit numeric PIN');
 
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
-  const defCat = cats[0]?.id || null;
+  const adultCat = cats.find(c => c.name.includes('13'))?.id || cats[0]?.id || null;
+  const childCat = cats[0]?.id || null;
   const defVenue = venues[0]?.id || null;
+
+  let studentRows = [];
+  if (regAccountType === 'adult') {
+    studentRows = [{ first_name: parent_first_name, family_name: parent_family_name, category_id: adultCat }];
+  } else {
+    const firstEls = document.querySelectorAll('.reg-st-first');
+    const famEls = document.querySelectorAll('.reg-st-family');
+    firstEls.forEach((el, idx) => {
+      const fn = formatProperName(el.value);
+      const ln = formatProperName(famEls[idx].value) || parent_family_name;
+      if (fn) studentRows.push({ first_name: fn, family_name: ln, category_id: childCat });
+    });
+    if (!studentRows.length) return showToast('Missing Info', 'Enter at least 1 child name');
+  }
 
   if (IS_DEMO) {
     const fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
     demoDB.families.push(fam);
     studentRows.forEach((s, idx) => demoDB.students.push({
       id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
-      contact_phone: phone, category_id: defCat, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
+      contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
     }));
     currentFamily = fam;
   } else {
     const { data: fam, error } = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
     if (error) return showToast('Error', error.message);
     await sb.from('students').insert(studentRows.map(s => ({
-      family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: defCat, venue_id: defVenue, remaining_classes: 0
+      family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0
     })));
     currentFamily = fam;
   }
@@ -1721,12 +1906,14 @@ async function registerNewFamily() {
 }
 
 async function handleMemberLogin() {
-  const phone = document.getElementById('loginPhone').value.trim();
+  const cc = document.getElementById('loginCountryCode').value;
+  const rawPh = document.getElementById('loginPhone').value.trim();
+  const phone = formatInternationalPhone(cc, rawPh);
   const pin = document.getElementById('loginPin').value.trim();
-  if (!phone || !pin) return showToast('Required', 'Enter phone and 4-digit PIN');
+  if (!rawPh || !pin) return showToast('Required', 'Enter phone and 4-digit PIN');
 
   let fam = null;
-  if (IS_DEMO) fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
+  if (IS_DEMO) fam = demoDB.families.find(f => (f.phone === phone || f.phone === rawPh) && f.pin_code === pin);
   else {
     const { data } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
     fam = data;
@@ -1771,7 +1958,7 @@ function setReadNotifIds(ids) {
 
 async function renderMemberDashboard() {
   if (!currentFamily) return;
-  const displayParent = currentFamily.parent_first_name || currentFamily.parent_name || 'Member';
+  const displayParent = currentFamily.parent_first_name || 'Member';
   ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = displayParent);
   ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = currentFamily.phone);
 
@@ -1803,7 +1990,6 @@ async function renderMemberDashboard() {
     payLogs = pRes.data || [];
   }
 
-  // Render Member Cards (First Name only + Tap to open Child Detail Modal)
   document.getElementById('memberStudentsList').innerHTML = students.map(s => {
     const checkedToday = attLogs.some(l => l.student_id === s.id && l.attended_date === today);
     const low = s.remaining_classes <= 1;
@@ -1823,8 +2009,7 @@ async function renderMemberDashboard() {
           <div class="text-[11px] text-slate-500">${t('remaining_lbl')}</div>
           <div class="text-3xl font-extrabold ${s.remaining_classes === 0 ? 'text-rose-600' : (low ? 'text-amber-600' : 'text-slate-900')}">${s.remaining_classes}</div>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 
   const upcoming = allSchedules.filter(s => s.event_date >= today);
@@ -1835,7 +2020,6 @@ async function renderMemberDashboard() {
   document.getElementById('memberFullScheduleList').innerHTML = filteredSched
     .map(s => renderScheduleCardHTML(s, cats, venues, coaches, unreadSchedSourceIds.includes(s.id))).join('') || '<p class="text-xs text-slate-400">No classes on selected date.</p>';
 
-  // History Tab Filters (Show Child Filter ONLY if >= 2 members)
   const childSel = document.getElementById('histChildFilter');
   if (students.length >= 2) {
     const prevVal = childSel.value || 'all';
@@ -1875,7 +2059,54 @@ async function renderMemberDashboard() {
     : '<p class="py-4 text-slate-400 text-center">No records found for this filter.</p>';
 }
 
-// Child Detail Modal (Full Name, Attendance Dates, Category Upcoming Schedules)
+// Separate Child Account Migration (Preserves Passes & Logs)
+async function openSeparateAccountModal() {
+  let students = [];
+  if (IS_DEMO) students = demoDB.students.filter(s => s.family_id === currentFamily.id && s.is_active !== false);
+  else {
+    const { data } = await sb.from('students').select('*').eq('family_id', currentFamily.id).eq('is_active', true);
+    students = data || [];
+  }
+  if (!students.length) return;
+  document.getElementById('sepStudentSelect').innerHTML = students.map(s => `<option value="${s.id}">${s.first_name} (${s.remaining_classes} passes)</option>`).join('');
+  document.getElementById('sepPhoneInput').value = '';
+  document.getElementById('sepPinInput').value = '';
+  openModal('separateAccountModal');
+}
+
+async function submitSeparateAccount() {
+  const studentId = document.getElementById('sepStudentSelect').value;
+  const cc = document.getElementById('sepCountryCode').value;
+  const rawPh = document.getElementById('sepPhoneInput').value.trim();
+  const phone = formatInternationalPhone(cc, rawPh);
+  const pin_code = document.getElementById('sepPinInput').value.trim();
+
+  if (!studentId || !rawPh || !/^\d{4}$/.test(pin_code)) return showToast('Invalid Input', 'Enter new phone & 4-digit PIN');
+
+  if (IS_DEMO) {
+    const st = demoDB.students.find(x => x.id === studentId);
+    if (!st) return;
+    const newFam = { id: 'f_' + Date.now(), parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code };
+    demoDB.families.push(newFam);
+    st.family_id = newFam.id;
+    st.contact_phone = phone;
+    demoDB.attendance_logs.filter(l => l.student_id === studentId).forEach(l => l.family_id = newFam.id);
+    demoDB.payment_logs.filter(p => p.student_id === studentId).forEach(p => p.family_id = newFam.id);
+  } else {
+    const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
+    const { data: newFam, error } = await sb.from('families').insert({ parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code }).select().single();
+    if (error) return showToast('Error', error.message);
+    await sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId);
+    await sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
+    await sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
+  }
+
+  closeModal('separateAccountModal');
+  await renderMemberDashboard();
+  showToast('Transferred', 'Account & passes moved successfully');
+}
+
+// Child Detail Modal
 async function openMemberChildDetail(studentId) {
   const [cats, venues, coaches, allSchedules] = await Promise.all([getCategories(), getVenues(), getCoaches(), getSchedules()]);
   const today = getTodayRiyadh();
@@ -1995,10 +2226,13 @@ async function markScheduleNotificationsRead() {
   await renderMemberDashboard();
 }
 
-// QR Check-in Flow
+// QR Check-in Flow (Venue Locked when scanned via QR)
 async function openFamilyCheckinModal() {
   const venues = await getVenues();
-  document.getElementById('memberCheckinVenue').innerHTML = venues.map(v => `<option value="${v.name}" ${v.id === QR_VENUE_PARAM ? 'selected' : ''}>${v.name}</option>`).join('');
+  const vSel = document.getElementById('memberCheckinVenue');
+  vSel.innerHTML = venues.map(v => `<option value="${v.name}" ${v.id === QR_VENUE_PARAM ? 'selected' : ''}>${v.name}</option>`).join('');
+  vSel.disabled = IS_QR_MODE && !!QR_VENUE_PARAM;
+
   const today = getTodayRiyadh();
   document.getElementById('checkinTodayDateLabel').textContent = `Date: ${today}`;
 
@@ -2183,15 +2417,18 @@ function switchAdminTab(tab) {
   });
 }
 
+function isOwnerOrCoOwner() {
+  return currentAdmin && (currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner');
+}
 function canEditStudents() {
-  return currentAdmin && (currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner' || currentAdmin.can_edit_students === true);
+  return isOwnerOrCoOwner() || (currentAdmin && currentAdmin.can_edit_students === true);
 }
 
 async function renderAdminDashboard() {
   ['pcAdminUserName', 'mobAdminUserName'].forEach(id => document.getElementById(id).textContent = currentAdmin.first_name);
   ['pcAdminUserEmail', 'mobAdminUserEmail'].forEach(id => document.getElementById(id).textContent = currentAdmin.email);
 
-  const isOwnerOrCo = currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner';
+  const isOwnerOrCo = isOwnerOrCoOwner();
   document.getElementById('a-side-finance').classList.toggle('hidden', !isOwnerOrCo);
   document.getElementById('a-bot-finance').classList.toggle('hidden', !isOwnerOrCo);
   document.getElementById('addCoachTopBtn').classList.toggle('hidden', !isOwnerOrCo);
@@ -2219,27 +2456,41 @@ async function syncSchedCategories() {
   document.getElementById('schedCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 }
 
+function toggleAllAttDates() {
+  attFilterShowAll = !attFilterShowAll;
+  const btn = document.getElementById('attLogAllBtn');
+  const dateInput = document.getElementById('attLogDateFilter');
+  btn.className = attFilterShowAll
+    ? 'px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-400 text-xs font-bold'
+    : 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold';
+  dateInput.disabled = attFilterShowAll;
+  renderAdminStudents();
+}
+
+let cachedAllAttLogs = [];
 async function renderAdminStudents() {
   const vFilter = document.getElementById('adminVenueFilter').value;
   const cFilter = document.getElementById('adminCategoryFilter').value;
   const query = document.getElementById('adminSearchInput').value.trim().toLowerCase();
   const today = getTodayRiyadh();
+  const selectedAttDate = document.getElementById('attLogDateFilter').value || today;
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
 
-  let students = [], families = [], todayLogs = [];
+  let students = [], families = [];
   if (IS_DEMO) {
     students = demoDB.students.filter(s => s.is_active !== false);
     families = demoDB.families;
-    todayLogs = demoDB.attendance_logs.filter(l => l.attended_date === today);
+    cachedAllAttLogs = demoDB.attendance_logs;
   } else {
     const sRes = await sb.from('students').select('*, families(parent_first_name, parent_family_name, phone, pin_code)').eq('is_active', true);
     students = (sRes.data || []).map(s => ({ ...s, phone: s.families?.phone, pin_code: s.families?.pin_code }));
     const fRes = await sb.from('families').select('id');
     families = fRes.data || [];
-    const lRes = await sb.from('attendance_logs').select('*, students(first_name)').eq('attended_date', today).order('created_at', { ascending: false });
-    todayLogs = lRes.data || [];
+    const lRes = await sb.from('attendance_logs').select('*, students(first_name)').order('attended_date', { ascending: false }).order('created_at', { ascending: false }).limit(300);
+    cachedAllAttLogs = lRes.data || [];
   }
 
+  const todayLogs = cachedAllAttLogs.filter(l => l.attended_date === today);
   document.getElementById('statTodayCount').textContent = todayLogs.length;
   document.getElementById('statLowBalance').textContent = students.filter(s => s.remaining_classes <= 1).length;
   document.getElementById('statTotalStudents').textContent = students.length;
@@ -2262,8 +2513,8 @@ async function renderAdminStudents() {
     const low = s.remaining_classes <= 1;
 
     let actionBtn = '';
-    if (countToday === 0) actionBtn = `<button onclick="event.stopPropagation(); adminCheckIn('${s.id}', '${s.family_id}', ${s.remaining_classes}, false)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${t('btn_checkin')}</button>`;
-    else if (countToday === 1) actionBtn = `<button onclick="event.stopPropagation(); adminCheckIn('${s.id}', '${s.family_id}', ${s.remaining_classes}, true)" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">${t('btn_special_2nd')}</button>`;
+    if (countToday === 0) actionBtn = `<button onclick="event.stopPropagation(); adminCheckIn('${s.id}', '${s.family_id}', '${s.first_name.replace(/'/g, "\\'")}', ${s.remaining_classes}, false)" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${t('btn_checkin')}</button>`;
+    else if (countToday === 1) actionBtn = `<button onclick="event.stopPropagation(); adminCheckIn('${s.id}', '${s.family_id}', '${s.first_name.replace(/'/g, "\\'")}', ${s.remaining_classes}, true)" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">${t('btn_special_2nd')}</button>`;
     else actionBtn = `<span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold">${t('btn_max_2')}</span>`;
 
     return `
@@ -2283,20 +2534,93 @@ async function renderAdminStudents() {
           <button onclick="event.stopPropagation(); openPaymentModal('${s.id}', '${s.first_name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">${t('btn_add_pass')}</button>
           ${actionBtn}
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 
-  document.getElementById('adminTodayLogsList').innerHTML = todayLogs.length
-    ? todayLogs.map(l => {
+  // Attendance Logs Filtered List (Scrollable Box)
+  const displayedAttLogs = attFilterShowAll ? cachedAllAttLogs : cachedAllAttLogs.filter(l => l.attended_date === selectedAttDate);
+  const canEditAtt = isOwnerOrCoOwner();
+
+  document.getElementById('adminAttendanceLogsList').innerHTML = displayedAttLogs.length
+    ? displayedAttLogs.map(l => {
         const stName = l.student_name || l.students?.first_name || 'Student';
         return `
-          <div class="py-2 flex items-center justify-between">
-            <div><span class="font-bold text-slate-900 notranslate">${stName}</span> &bull; <span class="text-slate-500">${l.venue_name}</span></div>
-            <button onclick="undoAttendance('${l.id}', '${l.student_id}', '${stName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[11px]">Undo (+1)</button>
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-slate-900 notranslate">${stName}</span>
+              ${l.is_special_second_class ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">2nd</span>' : ''}
+              <div class="text-[11px] text-slate-500 ltr-lock">${l.attended_date} &bull; ${l.venue_name}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${canEditAtt ? `<button onclick="openEditAttendanceModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px]">${t('btn_edit')}</button>` : ''}
+              <button onclick="undoAttendance('${l.id}', '${l.student_id}', '${stName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[11px]">Undo (+1)</button>
+            </div>
           </div>`;
       }).join('')
-    : '<p class="py-3 text-slate-400 text-center">No check-ins yet today.</p>';
+    : '<p class="py-6 text-slate-400 text-center">No attendance logs found for this date.</p>';
+}
+
+// Owner & Co-owner ONLY: Edit Attendance Log
+async function openEditAttendanceModal(logId) {
+  if (!isOwnerOrCoOwner()) return;
+  const log = cachedAllAttLogs.find(x => x.id === logId);
+  if (!log) return;
+  const venues = await getVenues();
+  document.getElementById('editAttLogId').value = log.id;
+  document.getElementById('editAttStudentLabel').textContent = log.student_name || log.students?.first_name || 'Student';
+  document.getElementById('editAttDate').value = log.attended_date;
+  document.getElementById('editAttVenue').innerHTML = venues.map(v => `<option value="${v.name}" ${v.name === log.venue_name ? 'selected' : ''}>${v.name}</option>`).join('');
+  document.getElementById('editAttSpecial').checked = !!log.is_special_second_class;
+  openModal('editAttendanceModal');
+}
+
+async function saveEditedAttendance() {
+  const id = document.getElementById('editAttLogId').value;
+  const payload = {
+    attended_date: document.getElementById('editAttDate').value,
+    venue_name: document.getElementById('editAttVenue').value,
+    is_special_second_class: document.getElementById('editAttSpecial').checked
+  };
+  if (!payload.attended_date) return;
+
+  if (IS_DEMO) {
+    const idx = demoDB.attendance_logs.findIndex(x => x.id === id);
+    if (idx > -1) demoDB.attendance_logs[idx] = { ...demoDB.attendance_logs[idx], ...payload };
+  } else {
+    await sb.from('attendance_logs').update(payload).eq('id', id);
+  }
+  closeModal('editAttendanceModal');
+  await renderAdminStudents();
+  showToast('Updated', 'Attendance record updated');
+}
+
+// Admin Check-in WITH Confirmation Prompt
+async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpecialSecond) {
+  if (currentRem <= 0) return showToast('0 Left', 'Add class pass first');
+  const confirmMsg = isSpecialSecond
+    ? `Record SPECIAL 2nd class today for ${studentName}? (Remaining: ${currentRem} -> ${currentRem - 1})`
+    : `Confirm today's check-in for ${studentName}? (Remaining: ${currentRem} -> ${currentRem - 1})`;
+  if (!confirm(confirmMsg)) return;
+
+  const venues = await getVenues();
+  const vFilter = document.getElementById('adminVenueFilter').value;
+  const venue_name = (vFilter !== 'all' ? venues.find(v => v.id === vFilter)?.name : venues[0]?.name) || 'Flow Granada';
+  const today = getTodayRiyadh();
+
+  if (IS_DEMO) {
+    const st = demoDB.students.find(x => x.id === studentId);
+    st.remaining_classes -= 1;
+    st.total_attended += 1;
+    demoDB.attendance_logs.unshift({
+      id: 'att_' + Date.now(), student_id: studentId, family_id: familyId, student_name: st.first_name,
+      venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
+    });
+  } else {
+    await sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email });
+    await sb.from('students').update({ remaining_classes: currentRem - 1 }).eq('id', studentId);
+  }
+  await renderAdminStudents();
+  showToast('Checked In', `${studentName} (-1 class)`);
 }
 
 // Student Detail & Edit Modal
@@ -2321,7 +2645,7 @@ async function openStudentDetailModal(studentId) {
   await syncEditStudentCats(st.category_id);
 
   document.getElementById('editStStats').textContent = `Remaining: ${st.remaining_classes} | Attended: ${st.total_attended}`;
-  document.getElementById('editStPinDisplay').textContent = fam ? `Family PIN: ${fam.pin_code}` : '';
+  document.getElementById('editStPinDisplay').textContent = fam ? `PIN: ${fam.pin_code}` : '';
   openModal('studentDetailModal');
 }
 
@@ -2362,7 +2686,7 @@ async function softDeleteStudent() {
   else await sb.from('students').update({ is_active: false }).eq('id', id);
   closeModal('studentDetailModal');
   await renderAdminStudents();
-  showToast('Archived', 'Student removed from active list');
+  showToast('Archived', 'Student removed');
 }
 
 async function openAdminAddStudentModal() {
@@ -2383,13 +2707,15 @@ async function syncAdmAddCats() {
 async function adminCreateStudent() {
   const parent_first_name = formatProperName(document.getElementById('admParentFirst').value);
   const parent_family_name = formatProperName(document.getElementById('admParentFamily').value);
-  const phone = document.getElementById('admPhone').value.trim();
+  const cc = document.getElementById('admCountryCode').value;
+  const rawPh = document.getElementById('admPhone').value.trim();
+  const phone = formatInternationalPhone(cc, rawPh);
   const pin_code = document.getElementById('admPin').value.trim() || '1234';
   const first_name = formatProperName(document.getElementById('admStFirst').value);
   const family_name = formatProperName(document.getElementById('admStFamily').value) || parent_family_name;
   const venue_id = document.getElementById('admStVenue').value;
   const category_id = document.getElementById('admStCategory').value;
-  if (!parent_first_name || !phone || !first_name) return;
+  if (!parent_first_name || !rawPh || !first_name) return;
 
   if (IS_DEMO) {
     let fam = demoDB.families.find(f => f.phone === phone);
@@ -2403,30 +2729,6 @@ async function adminCreateStudent() {
   closeModal('adminAddStudentModal');
   await renderAdminStudents();
   showToast('Registered', first_name);
-}
-
-async function adminCheckIn(studentId, familyId, currentRem, isSpecialSecond) {
-  if (currentRem <= 0) return showToast('0 Left', 'Add class pass first');
-  if (isSpecialSecond && !confirm('Record special 2nd class today and deduct 1 class?')) return;
-  const venues = await getVenues();
-  const vFilter = document.getElementById('adminVenueFilter').value;
-  const venue_name = (vFilter !== 'all' ? venues.find(v => v.id === vFilter)?.name : venues[0]?.name) || 'Flow Granada';
-  const today = getTodayRiyadh();
-
-  if (IS_DEMO) {
-    const st = demoDB.students.find(x => x.id === studentId);
-    st.remaining_classes -= 1;
-    st.total_attended += 1;
-    demoDB.attendance_logs.unshift({
-      id: 'att_' + Date.now(), student_id: studentId, family_id: familyId, student_name: st.first_name,
-      venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
-    });
-  } else {
-    await sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email });
-    await sb.from('students').update({ remaining_classes: currentRem - 1 }).eq('id', studentId);
-  }
-  await renderAdminStudents();
-  showToast('Checked In', '1 class deducted');
 }
 
 async function undoAttendance(logId, studentId, studentName) {
@@ -2443,7 +2745,7 @@ async function undoAttendance(logId, studentId, studentName) {
     await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach' });
   }
   await renderAdminStudents();
-  if (currentAdmin.role !== 'coach') await renderAdminFinance();
+  if (isOwnerOrCoOwner()) await renderAdminFinance();
   showToast('Undone', '+1 class restored');
 }
 
@@ -2473,11 +2775,11 @@ async function submitManualAdjustment() {
   }
   closeModal('adjustClassModal');
   await renderAdminStudents();
-  if (currentAdmin.role !== 'coach') await renderAdminFinance();
+  if (isOwnerOrCoOwner()) await renderAdminFinance();
   showToast('Adjusted', 'Logged in Audit History');
 }
 
-// Schedules Management
+// Schedules Management: Change (Edit + Notify) / Cancel (Notify) / Delete (Silent Mistake Removal)
 async function addSchedule() {
   const startDate = document.getElementById('schedDate').value;
   const repeatWeeks = parseInt(document.getElementById('schedRepeat').value, 10) || 1;
@@ -2505,18 +2807,95 @@ async function addSchedule() {
     if (IS_DEMO) {
       const id = 'sc_' + Date.now() + w;
       demoDB.schedules.push({ id, event_date, time_range, category_id, venue_id, coach_ids, status_type, note });
-      demoDB.notifications.unshift({ id: 'n_' + Date.now() + w, source_type: 'schedule', source_id: id, title: `${status_type === 'cancelled' ? 'CANCELLED: ' : ''}${catName}`, body: `${event_date} (${time_range}) @ ${venueName}`, created_at: new Date().toISOString() });
+      demoDB.notifications.unshift({ id: 'n_' + Date.now() + w, source_type: 'schedule', source_id: id, title: `New Schedule: ${catName}`, body: `${event_date} (${time_range}) @ ${venueName}`, created_at: new Date().toISOString() });
     } else {
       const { data: sc } = await sb.from('schedules').insert({ event_date, time_range, category_id, venue_id, coach_ids, status_type, note }).select().single();
-      if (sc) await sb.from('notifications').insert({ source_type: 'schedule', source_id: sc.id, title: `${status_type === 'cancelled' ? 'CANCELLED: ' : ''}${catName}`, body: `${event_date} (${time_range}) @ ${venueName}` });
+      if (sc) await sb.from('notifications').insert({ source_type: 'schedule', source_id: sc.id, title: `New Schedule: ${catName}`, body: `${event_date} (${time_range}) @ ${venueName}` });
     }
   }
   await renderAdminSchedules();
   showToast('Published', `${repeatWeeks} class(es) published`);
 }
 
-async function deleteSchedule(id) {
-  if (!confirm('Delete this schedule? Linked notifications will also be removed.')) return;
+async function openEditScheduleModal(schedId) {
+  const [list, cats, venues, coaches] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches()]);
+  const s = list.find(x => x.id === schedId);
+  if (!s) return;
+
+  document.getElementById('editSchedId').value = s.id;
+  document.getElementById('editSchedDate').value = s.event_date;
+  document.getElementById('editSchedNote').value = s.note || '';
+  document.getElementById('editSchedVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${v.id === s.venue_id ? 'selected' : ''}>${v.name}</option>`).join('');
+  document.getElementById('editSchedCategory').innerHTML = cats.map(c => `<option value="${c.id}" ${c.id === s.category_id ? 'selected' : ''}>${c.name}</option>`).join('');
+  document.getElementById('editSchedCoachesBox').innerHTML = coaches.map(c => `
+    <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+      <input type="checkbox" value="${c.id}" ${(s.coach_ids || []).includes(c.id) ? 'checked' : ''} class="edit-sched-coach-cb accent-slate-900 rounded" />
+      <span class="notranslate">${c.first_name}</span>
+    </label>`).join('');
+
+  // Parse existing time_range if possible
+  const match = s.time_range.match(/(\d+):(\d+)\s*(AM|PM)\s*-\s*(\d+):(\d+)\s*(AM|PM)/i);
+  if (match) {
+    document.getElementById('editStartHour').value = match[1];
+    document.getElementById('editStartMin').value = match[2];
+    document.getElementById('editStartAmPm').value = match[3].toUpperCase();
+    document.getElementById('editEndHour').value = match[4];
+    document.getElementById('editEndMin').value = match[5];
+    document.getElementById('editEndAmPm').value = match[6].toUpperCase();
+  }
+  openModal('editScheduleModal');
+}
+
+async function saveEditedSchedule() {
+  const id = document.getElementById('editSchedId').value;
+  const event_date = document.getElementById('editSchedDate').value;
+  const sH = document.getElementById('editStartHour').value, sM = document.getElementById('editStartMin').value, sAP = document.getElementById('editStartAmPm').value;
+  const eH = document.getElementById('editEndHour').value, eM = document.getElementById('editEndMin').value, eAP = document.getElementById('editEndAmPm').value;
+  const time_range = `${sH}:${sM} ${sAP} - ${eH}:${eM} ${eAP}`;
+  const venue_id = document.getElementById('editSchedVenue').value;
+  const category_id = document.getElementById('editSchedCategory').value;
+  const coach_ids = Array.from(document.querySelectorAll('.edit-sched-coach-cb:checked')).map(cb => cb.value);
+  const note = document.getElementById('editSchedNote').value.trim();
+
+  if (!event_date || !coach_ids.length) return;
+  const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
+  const catName = cats.find(c => c.id === category_id)?.name || 'Class';
+  const venueName = venues.find(v => v.id === venue_id)?.name || '';
+
+  if (IS_DEMO) {
+    const idx = demoDB.schedules.findIndex(x => x.id === id);
+    if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id, category_id, coach_ids, note, status_type: 'normal' };
+    demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'schedule', source_id: id, title: `Schedule Changed: ${catName}`, body: `Updated to ${event_date} (${time_range}) @ ${venueName}`, created_at: new Date().toISOString() });
+  } else {
+    await sb.from('schedules').update({ event_date, time_range, venue_id, category_id, coach_ids, note, status_type: 'normal' }).eq('id', id);
+    await sb.from('notifications').insert({ source_type: 'schedule', source_id: id, title: `Schedule Changed: ${catName}`, body: `Updated to ${event_date} (${time_range}) @ ${venueName}` });
+  }
+  closeModal('editScheduleModal');
+  await renderAdminSchedules();
+  showToast('Changed', 'Schedule updated & members notified');
+}
+
+async function cancelScheduleWithNotify(schedId) {
+  if (!confirm('Mark this class as CANCELLED and send a notification to members?')) return;
+  const [list, cats, venues] = await Promise.all([getSchedules(), getCategories(), getVenues()]);
+  const s = list.find(x => x.id === schedId);
+  if (!s) return;
+  const catName = cats.find(c => c.id === s.category_id)?.name || 'Class';
+  const venueName = venues.find(v => v.id === s.venue_id)?.name || '';
+
+  if (IS_DEMO) {
+    s.status_type = 'cancelled';
+    demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'schedule', source_id: schedId, title: `CANCELLED: ${catName}`, body: `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`, created_at: new Date().toISOString() });
+  } else {
+    await sb.from('schedules').update({ status_type: 'cancelled' }).eq('id', schedId);
+    await sb.from('notifications').insert({ source_type: 'schedule', source_id: schedId, title: `CANCELLED: ${catName}`, body: `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.` });
+  }
+  await renderAdminSchedules();
+  showToast('Cancelled', 'Members notified of cancellation');
+}
+
+async function deleteScheduleSilent(id) {
+  if (!confirm('Delete this schedule entry silently? (Use for entry mistakes; no notification will be sent)')) return;
   if (IS_DEMO) {
     demoDB.schedules = demoDB.schedules.filter(s => s.id !== id);
     demoDB.notifications = demoDB.notifications.filter(n => !(n.source_type === 'schedule' && n.source_id === id));
@@ -2525,7 +2904,7 @@ async function deleteSchedule(id) {
     await sb.from('notifications').delete().eq('source_type', 'schedule').eq('source_id', id);
   }
   await renderAdminSchedules();
-  showToast('Deleted', 'Schedule & notification removed');
+  showToast('Deleted', 'Entry removed without notification');
 }
 
 async function renderAdminSchedules() {
@@ -2540,13 +2919,22 @@ async function renderAdminSchedules() {
     ? list.map(s => {
         const cat = cats.find(c => c.id === s.category_id);
         const venue = venues.find(v => v.id === s.venue_id);
+        const isCancelled = s.status_type === 'cancelled';
         return `
-          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+          <div class="p-3.5 rounded-xl border ${isCancelled ? 'border-rose-300 bg-rose-50/50' : 'border-slate-200'} flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-1">
-              <div class="flex items-center gap-2">${getCatBadgeHTML(cat)} <span class="font-bold text-xs text-slate-900 ltr-lock">${s.event_date} &bull; ${s.time_range}</span></div>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${getCatBadgeHTML(cat)}
+                <span class="font-bold text-xs text-slate-900 ltr-lock">${s.event_date} &bull; ${s.time_range}</span>
+                ${isCancelled ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">CANCELLED</span>' : ''}
+              </div>
               <div class="text-xs text-slate-500">${venue ? venue.name : ''}</div>
             </div>
-            <button onclick="deleteSchedule('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openEditScheduleModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Change</button>
+              ${!isCancelled ? `<button onclick="cancelScheduleWithNotify('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">Cancel</button>` : ''}
+              <button onclick="deleteScheduleSilent('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Delete</button>
+            </div>
           </div>`;
       }).join('')
     : '<p class="text-xs text-slate-400">No schedules yet.</p>';
@@ -2644,7 +3032,6 @@ async function renderAdminFinance() {
     audits = auRes.data || [];
   }
 
-  // Pending Cash Handover Banner
   const pendingCash = cachedPaymentLogs.filter(l => l.handover_status === 'pending');
   const banner = document.getElementById('cashHandoverBanner');
   const pendingSum = pendingCash.reduce((acc, x) => acc + Number(x.amount_sar), 0);
@@ -2659,7 +3046,6 @@ async function renderAdminFinance() {
       </div>`).join('');
   } else banner.classList.add('hidden');
 
-  // Filter Criteria (Venue x Period x Method)
   const vFilter = document.getElementById('finVenueFilter').value || 'all';
   const pFilter = document.getElementById('finPeriodFilter').value || 'this_month';
   const mFilter = document.getElementById('finMethodFilter').value || 'all';
@@ -2686,7 +3072,6 @@ async function renderAdminFinance() {
     return matchPeriod(a.attended_date);
   });
 
-  // Update 4 KPI Cards
   const totalRev = filteredPayments.reduce((acc, x) => acc + Number(x.amount_sar), 0);
   const cashRev = filteredPayments.filter(x => x.payment_method === 'Cash').reduce((acc, x) => acc + Number(x.amount_sar), 0);
   const transRev = filteredPayments.filter(x => x.payment_method === 'Transfer').reduce((acc, x) => acc + Number(x.amount_sar), 0);
@@ -2701,7 +3086,6 @@ async function renderAdminFinance() {
   document.getElementById('finKpiTxCount').textContent = `${filteredPayments.length} transactions`;
   document.getElementById('totalRevenueBadge').textContent = `${totalRev.toLocaleString()} SAR`;
 
-  // Venue Breakdown
   document.getElementById('finVenueBreakdownList').innerHTML = venues.map(v => {
     const vPay = cachedPaymentLogs.filter(p => (p.venue_name || 'Flow Granada') === v.name && matchPeriod((p.created_at || '').slice(0, 10)));
     const vAtt = allAttLogs.filter(a => a.venue_name === v.name && matchPeriod(a.attended_date));
@@ -2716,7 +3100,6 @@ async function renderAdminFinance() {
       </div>`;
   }).join('');
 
-  // Filtered Ledger Rows
   document.getElementById('adminPaymentLogsList').innerHTML = filteredPayments.length
     ? filteredPayments.map(p => `
       <div onclick="openPaymentDetailModal('${p.id}')" class="cursor-pointer py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between">
@@ -2764,17 +3147,17 @@ async function markCashHandedOver(paymentId) {
   showToast('Completed', 'Cash handover confirmed');
 }
 
-// Settings Tab: Coaches, Venues (with QR Button + Category Linking), Categories & Notices
+// Settings Tab
 async function renderAdminSettings() {
   const [coaches, venues, cats, notices] = await Promise.all([getCoaches(), getVenues(), getCategories(), getNotices()]);
-  const isOwnerOrCo = currentAdmin.role === 'owner' || currentAdmin.role === 'co_owner';
+  const isOwnerOrCo = isOwnerOrCoOwner();
 
   document.getElementById('adminCoachesList').innerHTML = coaches.map(c => {
     const canEdit = isOwnerOrCo || (c.email && c.email === currentAdmin.email) || (c.id === currentAdmin.id);
     return `
       <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center gap-2.5 min-w-0">
-          ${c.photo_url ? `<img src="${c.photo_url}" class="w-10 h-10 rounded-full object-cover" />` : `<div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center">${c.first_name.slice(0,2).toUpperCase()}</div>`}
+          ${c.photo_url ? `<img src="${c.photo_url}" class="w-10 h-10 min-w-[40px] min-h-[40px] aspect-square rounded-full object-cover shrink-0" />` : `<div class="w-10 h-10 min-w-[40px] min-h-[40px] aspect-square rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">${c.first_name.slice(0,2).toUpperCase()}</div>`}
           <div class="min-w-0">
             <div class="font-bold text-xs text-slate-900 truncate notranslate">${c.first_name} <span class="text-slate-400 font-normal">${c.family_name || ''}</span></div>
             <div class="text-[11px] text-slate-500 truncate">${c.title_rank || ''}</div>
