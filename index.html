@@ -16,6 +16,13 @@
     .ltr-lock { direction: ltr; unicode-bidi: isolate; }
     .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
     @media (min-width: 1024px) { .safe-pb { padding-bottom: 3rem; } }
+    @keyframes btnShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: btnShake 0.35s ease-in-out; }
+    .input-error { border-color: #e11d48 !important; background-color: #fff1f2 !important; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen safe-pb">
@@ -43,21 +50,20 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- Notification Bell -->
       <button id="headerBellBtn" onclick="openNotificationModal()" class="hidden relative w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-200 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
         <span id="bellUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
       </button>
 
-      <!-- Language Switcher -->
       <div class="bg-slate-900 border border-slate-800 rounded-lg p-1 flex text-xs font-bold">
         <button onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950">EN</button>
         <button onclick="setLang('ja')" id="lang-ja" class="px-2.5 py-1 rounded-md text-slate-300">日本語</button>
         <button onclick="setLang('ar')" id="lang-ar" class="px-2.5 py-1 rounded-md text-slate-300">عربي</button>
       </div>
 
-      <!-- Help Button -->
-      <button onclick="openModal('guideModal')" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-xs font-bold text-amber-400">?</button>
+      <button onclick="openModal('guideModal')" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-amber-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </button>
     </div>
   </div>
 
@@ -91,20 +97,24 @@
         </div>
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number (e.g. 0501234567)</label>
-            <input id="loginPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900" />
+            <div class="flex items-baseline justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600" data-i18n="phone_label">Phone Number</label>
+              <span class="text-[10px] text-slate-400 ltr-lock">e.g. 0501234567</span>
+            </div>
+            <input id="loginPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900 transition" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
-            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900" />
+            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
           </div>
-          <button onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
+          <button id="memberLoginSubmitBtn" onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
+          <p id="memberLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
         </div>
         <p id="demoHintParent" class="text-[11px] text-slate-400 text-center" data-i18n="demo_hint_parent">Demo: Phone 0501234567 / PIN 1234</p>
       </div>
 
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-center">
-        <button onclick="openModal('staffLoginModal')" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline" data-i18n="staff_portal_link">Coach & Staff Login</button>
+        <button onclick="openStaffLoginModal()" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline" data-i18n="staff_portal_link">Coach & Staff Login</button>
       </div>
     </div>
 
@@ -175,7 +185,6 @@
 
         <!-- MEMBER TAB 1: HOME -->
         <div id="member-tab-home" class="space-y-5">
-          <!-- QR-ONLY Check-in Button (Hidden unless scanned via Dojo QR ?checkin=1) -->
           <button id="qrCheckinBannerBtn" onclick="openFamilyCheckinModal()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-2xl p-5 shadow-md flex items-center justify-between transition">
             <div class="flex items-center gap-4 text-left">
               <div class="w-12 h-12 rounded-xl bg-white text-emerald-700 flex items-center justify-center shrink-0 shadow">
@@ -192,7 +201,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between px-1">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="registered_members">Registered Members (Tap for details)</h3>
-              <button onclick="openModal('addSiblingModal')" class="text-xs font-bold text-amber-600 hover:text-amber-700" data-i18n="add_family_member">+ Add Family Member</button>
+              <button onclick="openAddSiblingModal()" class="text-xs font-bold text-amber-600 hover:text-amber-700" data-i18n="add_family_member">+ Add Family Member</button>
             </div>
             <div id="memberStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
@@ -260,7 +269,7 @@
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <h3 class="font-bold text-slate-900 text-base" data-i18n="family_settings_title">Account Settings</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button onclick="openModal('addSiblingModal')" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
+              <button onclick="openAddSiblingModal()" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
                 <div class="font-bold text-sm text-slate-900" data-i18n="add_family_member">+ Add Family Member</div>
                 <div class="text-xs text-slate-500" data-i18n="add_sibling_desc">Register another child or family member</div>
               </button>
@@ -268,7 +277,7 @@
                 <div class="font-bold text-sm text-slate-900" data-i18n="separate_account_btn">Transfer Child to Own Phone</div>
                 <div class="text-xs text-slate-500" data-i18n="separate_account_desc">Move a member's passes & history to their own phone number</div>
               </button>
-              <button onclick="openModal('changePinModal')" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
+              <button onclick="openChangePinModal()" class="p-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-left space-y-1">
                 <div class="font-bold text-sm text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</div>
                 <div class="text-xs text-slate-500" data-i18n="change_pin_desc">Update your login PIN code</div>
               </button>
@@ -308,7 +317,7 @@
   <section id="view-admin" class="hidden">
     <div class="flex flex-col lg:flex-row gap-6 items-start">
 
-      <!-- PC Fixed Left Sidebar (5 Tabs) -->
+      <!-- PC Fixed Left Sidebar -->
       <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-24 bg-slate-900 text-white rounded-2xl p-4 shadow-md border border-slate-800 space-y-4">
         <div class="border-b border-slate-800 pb-3">
           <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold" data-i18n="staff_console">Staff Console</span>
@@ -353,7 +362,6 @@
           <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200" data-i18n="logout">Logout</button>
         </div>
 
-        <!-- Cash Handover Alert -->
         <div id="cashHandoverBanner" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <div class="font-bold text-amber-900 text-sm" data-i18n="pending_cash_title">Cash Handover Pending (Owner &rarr; Co-owner)</div>
@@ -362,9 +370,8 @@
           <div id="pendingCashList" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-amber-800"></div>
         </div>
 
-        <!-- ADMIN TAB 1: HOME (KPI CARDS ON TOP -> QUICK CHECK-IN -> SCROLLABLE ATTENDANCE LOGS) -->
+        <!-- ADMIN TAB 1: HOME (KPI CARDS -> QUICK CHECK-IN -> ATTENDANCE LOGS) -->
         <div id="admin-tab-home" class="space-y-4">
-          <!-- KPI Cards (Top Position) -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl p-3.5 border border-slate-200">
               <div class="text-[11px] text-slate-500 font-medium" data-i18n="today_attendance">Today's Attendance</div>
@@ -384,7 +391,6 @@
             </div>
           </div>
 
-          <!-- Quick Check-in & Pass Desk (Compact Scrollable Window so page stays clean) -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider" data-i18n="quick_checkin_desk">Quick Check-In & Pass Desk</h3>
@@ -404,7 +410,6 @@
             <div id="homeQuickCheckinList" class="h-56 lg:h-72 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5 pr-1"></div>
           </div>
 
-          <!-- Attendance Logs (All Dates + Date Filter + Responsive Scroll Box: Mobile h-60 / PC lg:h-[420px]) -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="att_log_title">Attendance Logs</h3>
@@ -426,7 +431,6 @@
             </button>
           </div>
 
-          <!-- Dedicated Directory Filter Bar -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             <div class="md:col-span-3">
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_venue">Venue</label>
@@ -460,7 +464,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="start_date">Date</label>
-                <input id="schedDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+                <input id="schedDate" type="date" oninput="clearFieldError(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="repeat_weeks">Repeat</label>
@@ -506,7 +510,7 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Class Type</label>
               <select id="schedStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
                 <option value="normal">Normal Class</option>
-                <option value="special">Special / Event</option>
+                <option value="special">Special / Tournament</option>
               </select>
             </div>
 
@@ -519,7 +523,8 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note (Optional)</label>
               <input id="schedNote" type="text" placeholder="Optional details..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
             </div>
-            <button onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs" data-i18n="save_schedule_btn">Publish Schedule & Notify</button>
+            <button id="saveSchedSubmitBtn" onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs" data-i18n="save_schedule_btn">Publish Schedule & Notify</button>
+            <p id="saveSchedError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
           </div>
 
           <div class="xl:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
@@ -609,7 +614,7 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_notices">Dojo Notices</h3>
-                <button onclick="openModal('addNoticeModal')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_notice_btn">+ Add Notice</button>
+                <button onclick="openAddNoticeModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_notice_btn">+ Add Notice</button>
               </div>
               <div id="adminNoticesList" class="space-y-2"></div>
             </div>
@@ -619,12 +624,12 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
               <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <input id="newVenueName" type="text" data-i18n-placeholder="new_venue_placeholder" placeholder="New venue name..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                <input id="newVenueName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_venue_placeholder" placeholder="New venue name..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
                 <div>
                   <span class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="select_venue_cats">Linked Categories:</span>
                   <div id="newVenueCatCheckboxes" class="flex flex-wrap gap-2"></div>
                 </div>
-                <button onclick="addVenue()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_btn">+ Add Venue</button>
+                <button id="addVenueBtn" onclick="addVenue()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_btn">+ Add Venue</button>
               </div>
               <div id="adminVenuesList" class="space-y-2"></div>
             </div>
@@ -632,7 +637,7 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
               <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <input id="newCatName" type="text" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                <input id="newCatName" type="text" oninput="clearFieldError(this)" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
                 <select id="newCatColor" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
                   <option value="blue">Blue</option>
                   <option value="emerald">Emerald</option>
@@ -641,7 +646,7 @@
                   <option value="rose">Rose</option>
                   <option value="indigo">Indigo</option>
                 </select>
-                <button onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_btn">Add</button>
+                <button id="addCatBtn" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_btn">Add</button>
               </div>
               <div id="adminCategoriesList" class="space-y-2"></div>
             </div>
@@ -677,10 +682,10 @@
 </main>
 <!-- ==================== MODALS & BOTTOM SHEETS ==================== -->
 
-<!-- 0. UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION DIALOG (Replaces Browser Confirm) -->
+<!-- 0. UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION MODAL (SVG Icons, Zero Emoji) -->
 <div id="customConfirmModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl border border-slate-200 text-center">
-    <div id="ccIconBox" class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black bg-amber-100 text-amber-700">!</div>
+    <div id="ccIconBox" class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emerald-700"></div>
     <h3 id="ccTitle" class="font-extrabold text-base text-slate-900">Confirm</h3>
     <p id="ccMessage" class="text-xs text-slate-600 leading-relaxed"></p>
     <div class="flex gap-2.5 pt-2">
@@ -690,7 +695,7 @@
   </div>
 </div>
 
-<!-- 1. New Registration Bottom Sheet (Adult Self vs Parent & Child + 0-Start Phone) -->
+<!-- 1. New Registration Bottom Sheet (Self vs Child Only + Validation + Auto Reset) -->
 <div id="registerFamilyModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -699,38 +704,100 @@
     </div>
 
     <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-      <button type="button" id="regTypeAdultBtn" onclick="setRegAccountType('adult')" class="py-2 rounded-lg bg-slate-900 text-white transition" data-i18n="reg_type_adult">Adult Member (Self)</button>
-      <button type="button" id="regTypeFamilyBtn" onclick="setRegAccountType('family')" class="py-2 rounded-lg text-slate-600 transition" data-i18n="reg_type_family">Parent & Child(ren)</button>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2">
-      <input id="regParentFirst" type="text" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-      <input id="regParentFamily" type="text" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <button type="button" id="regTypeAdultBtn" onclick="setRegAccountType('adult')" class="py-2 rounded-lg bg-slate-900 text-white transition" data-i18n="reg_type_adult">Self (I am training)</button>
+      <button type="button" id="regTypeFamilyBtn" onclick="setRegAccountType('family')" class="py-2 rounded-lg text-slate-600 transition" data-i18n="reg_type_family">Child(ren) Only</button>
     </div>
 
     <div>
-      <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="phone_label">Phone Number (e.g. 0501234567)</label>
-      <input id="regPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+      <label id="regAccountNameLabel" class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="your_name_label">Your Name</label>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="regParentFirst" type="text" oninput="clearFieldError(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs transition" />
+        <input id="regParentFamily" type="text" oninput="clearFieldError(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs transition" />
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-baseline justify-between mb-1">
+        <label class="text-[11px] font-bold text-slate-500" data-i18n="phone_label">Phone Number</label>
+        <span class="text-[10px] text-slate-400 ltr-lock">e.g. 0501234567</span>
+      </div>
+      <input id="regPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
 
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
-      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock" />
+      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
     </div>
 
     <div id="regChildrenSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
       <div class="flex items-center justify-between">
-        <label class="text-xs font-bold text-slate-700" data-i18n="students_list_label">Child / Student(s)</label>
+        <label class="text-xs font-bold text-slate-700" data-i18n="students_list_label">Participating Child / Student(s)</label>
         <button onclick="addRegStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
       </div>
       <div id="regStudentInputs" class="space-y-2"></div>
     </div>
 
-    <button onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs" data-i18n="create_account_btn">Create Account</button>
+    <button id="regSubmitBtn" onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="create_account_btn">Create Account</button>
+    <p id="regFormError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
-<!-- 2. Transfer Child to Own Phone Modal -->
+<!-- 2. Admin Add New Student Bottom Sheet (With Same Self vs Child Toggle + Validation + Auto Reset) -->
+<div id="adminAddStudentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="new_student_btn">Register New Student</h3>
+      <button onclick="closeModal('adminAddStudentModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+      <button type="button" id="admTypeAdultBtn" onclick="setAdmAccountType('adult')" class="py-2 rounded-lg bg-slate-900 text-white transition" data-i18n="reg_type_adult">Self (Member trains)</button>
+      <button type="button" id="admTypeFamilyBtn" onclick="setAdmAccountType('family')" class="py-2 rounded-lg text-slate-600 transition" data-i18n="reg_type_family">Child(ren) Only</button>
+    </div>
+
+    <div>
+      <label id="admAccountNameLabel" class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="member_name_label">Member Name</label>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="admParentFirst" type="text" oninput="clearFieldError(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs transition" />
+        <input id="admParentFamily" type="text" oninput="clearFieldError(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs transition" />
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-baseline justify-between mb-1">
+        <label class="text-[11px] font-bold text-slate-500" data-i18n="phone_label">Phone & PIN</label>
+        <span class="text-[10px] text-slate-400 ltr-lock">e.g. 0501234567</span>
+      </div>
+      <div class="flex gap-2 ltr-lock" dir="ltr">
+        <input id="admPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN (1234)" class="w-24 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock transition" />
+      </div>
+    </div>
+
+    <div id="admChildRowBox" class="hidden space-y-1 pt-1 border-t border-slate-100">
+      <label class="block text-[11px] font-bold text-slate-600" data-i18n="child_student_name">Participating Child's Name</label>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="admStFirst" type="text" oninput="clearFieldError(this)" placeholder="Child First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs transition" />
+        <input id="admStFamily" type="text" oninput="clearFieldError(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs transition" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="venue_label">Home Venue</label>
+        <select id="admStVenue" onchange="syncAdmAddCats()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="category_label">Category</label>
+        <select id="admStCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+      </div>
+    </div>
+    <button id="admCreateStBtn" onclick="adminCreateStudent()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="save_btn">Save Student</button>
+    <p id="admCreateStError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+  </div>
+</div>
+
+<!-- 3. Transfer Child to Own Phone Modal -->
 <div id="separateAccountModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -743,18 +810,22 @@
       <select id="sepStudentSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
     </div>
     <div>
-      <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_phone_label">Member's New Phone Number (05...)</label>
-      <input id="sepPhoneInput" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="0509876543" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+      <div class="flex items-baseline justify-between mb-1">
+        <label class="text-xs font-bold text-slate-700" data-i18n="new_phone_label">Member's New Phone Number</label>
+        <span class="text-[10px] text-slate-400 ltr-lock">e.g. 0509876543</span>
+      </div>
+      <input id="sepPhoneInput" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0509876543" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_pin_label">New 4-Digit PIN</label>
-      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock" />
+      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
     </div>
-    <button onclick="submitSeparateAccount()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs" data-i18n="confirm_transfer_btn">Transfer Account</button>
+    <button id="sepSubmitBtn" onclick="submitSeparateAccount()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="confirm_transfer_btn">Transfer Account</button>
+    <p id="sepFormError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
-<!-- 3. Edit Published Schedule Bottom Sheet ("Change" button) -->
+<!-- 4. Edit Published Schedule Bottom Sheet -->
 <div id="editScheduleModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -795,6 +866,13 @@
       </div>
     </div>
     <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Class Type</label>
+      <select id="editSchedStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+        <option value="normal">Normal Class</option>
+        <option value="special">Special / Tournament</option>
+      </select>
+    </div>
+    <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_in_charge">Coach(es)</label>
       <div id="editSchedCoachesBox" class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-32 overflow-y-auto"></div>
     </div>
@@ -806,7 +884,7 @@
   </div>
 </div>
 
-<!-- 4. Edit Attendance Log Modal (Owner & Co-owner ONLY) -->
+<!-- 5. Edit Attendance Log Modal (Owner & Co-owner ONLY) -->
 <div id="editAttendanceModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3.5 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -831,7 +909,7 @@
   </div>
 </div>
 
-<!-- 5. Child / Member Detail Modal -->
+<!-- 6. Child / Member Detail Modal -->
 <div id="memberChildDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -863,7 +941,7 @@
   </div>
 </div>
 
-<!-- 6. Venue Check-in QR Code Modal -->
+<!-- 7. Venue Check-in QR Code Modal -->
 <div id="venueQrModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl text-center">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -879,11 +957,11 @@
   </div>
 </div>
 
-<!-- 7. Schedule Detail Modal -->
+<!-- 8. Schedule Detail Modal -->
 <div id="scheduleDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <div id="sdCategoryBadge"></div>
+      <div id="sdCategoryBadge" class="flex items-center gap-2 flex-wrap"></div>
       <button onclick="closeModal('scheduleDetailModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
     </div>
     <div class="space-y-2.5">
@@ -899,7 +977,7 @@
   </div>
 </div>
 
-<!-- 8. Coach Full Profile View Modal -->
+<!-- 9. Coach Full Profile View Modal -->
 <div id="coachDetailViewModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl ltr-lock" dir="ltr">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -911,7 +989,7 @@
   </div>
 </div>
 
-<!-- 9. Admin Student Detail & Edit Bottom Sheet -->
+<!-- 10. Admin Student Detail & Edit Bottom Sheet -->
 <div id="studentDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -922,16 +1000,16 @@
     <div class="grid grid-cols-2 gap-2.5">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="first_name_label">First Name</label>
-        <input id="editStFirstName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+        <input id="editStFirstName" type="text" oninput="clearFieldError(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold transition" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="family_name_label">Family Name</label>
-        <input id="editStFamilyName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+        <input id="editStFamilyName" type="text" oninput="clearFieldError(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold transition" />
       </div>
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="contact_phone_label">Parent or Student Phone</label>
-      <input id="editStPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+      <input id="editStPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
     <div class="grid grid-cols-2 gap-2.5">
       <div>
@@ -949,41 +1027,9 @@
     </div>
     <div class="flex gap-2 pt-1">
       <button onclick="softDeleteStudent()" class="px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" data-i18n="delete_btn">Delete</button>
-      <button onclick="saveStudentDetails()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save Changes</button>
+      <button id="saveStDetailBtn" onclick="saveStudentDetails()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="save_btn">Save Changes</button>
     </div>
-  </div>
-</div>
-
-<!-- 10. Admin Add New Student Bottom Sheet -->
-<div id="adminAddStudentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900" data-i18n="new_student_btn">Register New Student</h3>
-      <button onclick="closeModal('adminAddStudentModal')" class="text-slate-400 text-xl">&times;</button>
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <input id="admParentFirst" type="text" placeholder="Account First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-      <input id="admParentFamily" type="text" placeholder="Account Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-    </div>
-    <div class="flex gap-2 ltr-lock" dir="ltr">
-      <input id="admPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="Phone (0501234567)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock" />
-      <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="PIN (1234)" class="w-24 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock" />
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <input id="admStFirst" type="text" placeholder="Student First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-      <input id="admStFamily" type="text" placeholder="Student Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="venue_label">Home Venue</label>
-        <select id="admStVenue" onchange="syncAdmAddCats()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="category_label">Category</label>
-        <select id="admStCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
-      </div>
-    </div>
-    <button onclick="adminCreateStudent()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs" data-i18n="save_btn">Save Student</button>
+    <p id="saveStDetailError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1007,7 +1053,7 @@
     <div class="grid grid-cols-2 gap-2.5">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="first_name_label">First Name</label>
-        <input id="editCoachFirstName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="editCoachFirstName" type="text" oninput="clearFieldError(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm transition" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="family_name_label">Family Name</label>
@@ -1026,7 +1072,8 @@
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="message_optional">Message (Optional)</label>
       <textarea id="editCoachMessage" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
     </div>
-    <button onclick="saveCoachProfile()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs" data-i18n="save_btn">Save</button>
+    <button id="saveCoachBtn" onclick="saveCoachProfile()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
+    <p id="saveCoachError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1099,7 +1146,7 @@
   </div>
 </div>
 
-<!-- 13. Check-In Modal (Unified Confirmation Step + Venue Lock) & GIANT Completion Screen -->
+<!-- 13. Check-In Modal & GIANT Completion Screen (Vector SVG Icons, Zero Emoji) -->
 <div id="familyCheckinModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1119,7 +1166,9 @@
     </div>
     <div id="checkinStepConfirm" class="hidden space-y-4">
       <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5 text-center">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center mx-auto">&#10003;</div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
         <p class="text-xs font-bold text-emerald-950" data-i18n="confirm_checkin_msg">Confirm today's check-in (1 class deducted per member):</p>
         <div id="confirmVenueDateInfo" class="text-xs font-bold text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-emerald-200 ltr-lock"></div>
         <ul id="confirmSummaryList" class="text-sm font-bold text-slate-900 space-y-1 pt-1"></ul>
@@ -1135,7 +1184,9 @@
 <div id="giantSuccessOverlay" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border-4 border-emerald-500">
     <div class="bg-emerald-600 text-white p-6 text-center space-y-2">
-      <div class="w-16 h-16 rounded-full bg-white text-emerald-600 font-black text-4xl flex items-center justify-center mx-auto shadow-lg">&#10003;</div>
+      <div class="w-16 h-16 rounded-full bg-white text-emerald-600 flex items-center justify-center mx-auto shadow-lg">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
       <h2 class="text-2xl font-extrabold tracking-tight" data-i18n="giant_success_title">CHECK-IN COMPLETE</h2>
       <p id="giantSuccessMeta" class="text-xs text-emerald-100 font-semibold ltr-lock"></p>
     </div>
@@ -1169,13 +1220,14 @@
     <div class="space-y-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="email_label">Email</label>
-        <input id="staffEmail" type="email" dir="ltr" placeholder="coach@japanjudoclub.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+        <input id="staffEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="coach@japanjudoclub.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="password_label">Password</label>
-        <input id="staffPassword" type="password" dir="ltr" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
+        <input id="staffPassword" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
-      <button onclick="handleStaffLogin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="staff_login_btn">Log In</button>
+      <button id="staffLoginSubmitBtn" onclick="handleStaffLogin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="staff_login_btn">Log In</button>
+      <p id="staffLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
     </div>
   </div>
 </div>
@@ -1207,10 +1259,11 @@
       <button onclick="closeModal('addSiblingModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <input id="newSiblingFirst" type="text" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      <input id="newSiblingFirst" type="text" oninput="clearFieldError(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm transition" />
       <input id="newSiblingFamily" type="text" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
     </div>
-    <button onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="add_member_btn">Add</button>
+    <button id="addSiblingBtn" onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="add_member_btn">Add</button>
+    <p id="addSiblingError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1220,8 +1273,9 @@
       <h3 class="font-bold text-base text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</h3>
       <button onclick="closeModal('changePinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="normalizeNumericInput(this)" placeholder="••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock" />
-    <button onclick="updateFamilyPin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="update_pin_btn">Update PIN</button>
+    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock transition" />
+    <button id="updatePinBtn" onclick="updateFamilyPin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="update_pin_btn">Update PIN</button>
+    <p id="updatePinError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1232,11 +1286,12 @@
       <button onclick="closeModal('editSelfProfileModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <input id="selfEditFirst" type="text" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      <input id="selfEditFirst" type="text" oninput="clearFieldError(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm transition" />
       <input id="selfEditFamily" type="text" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
     </div>
-    <input id="selfEditPhone" type="tel" dir="ltr" oninput="normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock" />
-    <button onclick="saveSelfProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save</button>
+    <input id="selfEditPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+    <button id="saveSelfBtn" onclick="saveSelfProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
+    <p id="saveSelfError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1246,10 +1301,11 @@
       <h3 class="font-bold text-base text-slate-900" data-i18n="add_notice_btn">Add Notice</h3>
       <button onclick="closeModal('addNoticeModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="noticeTitle" type="text" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-    <textarea id="noticeBodyEn" rows="2" placeholder="English text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+    <input id="noticeTitle" type="text" oninput="clearFieldError(this)" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm transition" />
+    <textarea id="noticeBodyEn" rows="2" oninput="clearFieldError(this)" placeholder="English text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
     <textarea id="noticeBodyAr" rows="2" dir="rtl" placeholder="النص بالعربية..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
-    <button onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="publish_btn">Publish</button>
+    <button id="publishNoticeBtn" onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="publish_btn">Publish</button>
+    <p id="publishNoticeError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1295,6 +1351,7 @@ let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let selectedCalDate = null;
 let regAccountType = 'adult';
+let admAccountType = 'adult';
 let attFilterShowAll = false;
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -1302,7 +1359,36 @@ const IS_QR_MODE = urlParams.get('checkin') === '1';
 const QR_VENUE_PARAM = urlParams.get('venue') || '';
 
 // ============================================================================
-// UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION MODAL (No Browser Alert/Confirm)
+// FORM VALIDATION HELPERS (Red Border + Shake Button + Error Text Below)
+// ============================================================================
+function clearFieldError(el) {
+  if (el) el.classList.remove('input-error');
+}
+function clearAllFormErrors(containerId, errorTextId) {
+  const container = document.getElementById(containerId);
+  if (container) container.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+  if (errorTextId) {
+    const errEl = document.getElementById(errorTextId);
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+  }
+}
+function triggerFormValidationError(btnId, errorTextId, message, invalidInputs = []) {
+  invalidInputs.forEach(el => { if (el) el.classList.add('input-error'); });
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.classList.remove('animate-shake');
+    void btn.offsetWidth;
+    btn.classList.add('animate-shake');
+  }
+  const errEl = document.getElementById(errorTextId);
+  if (errEl) {
+    errEl.textContent = message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+// ============================================================================
+// UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION MODAL (Clean Vector SVG Icons)
 // ============================================================================
 function showCustomConfirm({ title, message, confirmLabel, isDanger = false }) {
   return new Promise((resolve) => {
@@ -1319,12 +1405,12 @@ function showCustomConfirm({ title, message, confirmLabel, isDanger = false }) {
     confirmBtn.textContent = confirmLabel || t('confirm_btn');
 
     if (isDanger) {
-      iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black bg-rose-100 text-rose-600';
-      iconBox.textContent = '!';
+      iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-rose-100 text-rose-600';
+      iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
       confirmBtn.className = 'flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition';
     } else {
-      iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black bg-emerald-100 text-emerald-700';
-      iconBox.textContent = '?';
+      iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emerald-700';
+      iconBox.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
       confirmBtn.className = 'flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow transition';
     }
 
@@ -1342,9 +1428,21 @@ function showCustomConfirm({ title, message, confirmLabel, isDanger = false }) {
   });
 }
 
-// Phone & Name Formatters (0-Start Unified)
+// ============================================================================
+// PHONE AUTO-0 NORMALIZATION & NAME FORMATTERS
+// ============================================================================
 function normalizeNumericInput(el) {
   el.value = el.value.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
+}
+function ensureLeadingZeroPhone(raw) {
+  if (!raw) return '';
+  const digits = raw.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  // If user typed 9 digits without leading 0 (e.g. 501234567), auto-prepend 0 -> 0501234567
+  if (!digits.startsWith('0') && digits.length >= 8 && digits.length <= 10) {
+    return '0' + digits;
+  }
+  return digits;
 }
 function formatProperName(str) {
   if (!str) return '';
@@ -1355,19 +1453,33 @@ function formatProperName(str) {
 // Cropper State
 let cropImg = null, cropOffsetX = 0, cropOffsetY = 0, isDraggingCrop = false, dragStartX = 0, dragStartY = 0;
 
-// Category Colors
+// Category Colors + Sleek Vector SVG Icons (No childish icons, zero emoji)
 const COLOR_MAP = {
-  blue:    { bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-600' },
-  emerald: { bg: 'bg-emerald-100', text: 'text-emerald-800', dot: 'bg-emerald-600' },
-  amber:   { bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-600' },
-  purple:  { bg: 'bg-purple-100', text: 'text-purple-800', dot: 'bg-purple-600' },
-  rose:    { bg: 'bg-rose-100', text: 'text-rose-800', dot: 'bg-rose-600' },
-  indigo:  { bg: 'bg-indigo-100', text: 'text-indigo-800', dot: 'bg-indigo-600' }
+  blue:    { bg: 'bg-blue-100', text: 'text-blue-800' },
+  emerald: { bg: 'bg-emerald-100', text: 'text-emerald-800' },
+  amber:   { bg: 'bg-amber-100', text: 'text-amber-800' },
+  purple:  { bg: 'bg-purple-100', text: 'text-purple-800' },
+  rose:    { bg: 'bg-rose-100', text: 'text-rose-800' },
+  indigo:  { bg: 'bg-indigo-100', text: 'text-indigo-800' }
 };
 function getCatBadgeHTML(cat) {
   if (!cat) return '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">General</span>';
   const c = COLOR_MAP[cat.color_key] || COLOR_MAP.blue;
-  return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md ${c.bg} ${c.text} text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full ${c.dot}"></span>${cat.name}</span>`;
+  const isJunior = cat.name.includes('6-12') || cat.name.toLowerCase().includes('kid') || cat.name.toLowerCase().includes('junior');
+  const iconSvg = isJunior
+    ? `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`
+    : `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`;
+  return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md ${c.bg} ${c.text} text-[11px] font-extrabold">${iconSvg}<span>${cat.name}</span></span>`;
+}
+
+function getScheduleTypeBadgeHTML(statusType) {
+  if (statusType === 'cancelled') {
+    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>CANCELLED</span>`;
+  }
+  if (statusType === 'special') {
+    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold"><svg class="w-3 h-3 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>SPECIAL / EVENT</span>`;
+  }
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold"><svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>REGULAR</span>`;
 }
 
 const i18n = {
@@ -1376,7 +1488,7 @@ const i18n = {
     dojo_checkin_tag: "MEMBER PORTAL", welcome_title: "Welcome to the Judo",
     welcome_sub: "Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in at the dojo.",
     member_login: "Member / Family Login", new_member: "+ New Registration",
-    phone_label: "Phone Number (e.g. 0501234567)", pin_label: "Your 4-Digit PIN",
+    phone_label: "Phone Number", pin_label: "Your 4-Digit PIN",
     login_btn: "Log In", demo_hint_parent: "Demo: Phone 0501234567 / PIN 1234",
     our_coaches: "Instructors & Coaching Staff", dojo_notices: "Dojo Information",
     class_schedule_title: "Upcoming Class Schedule", view_all: "View All", staff_portal_link: "Coach & Staff Login",
@@ -1426,10 +1538,12 @@ const i18n = {
     coach_profile_modal: "Coach Profile", profile_photo_label: "Profile Photo (Circular Crop)",
     rank_title: "Rank & Title", career_achievements: "Career & Achievements", message_optional: "Message (Optional)", save_btn: "Save",
     crop_title: "Adjust Circular Photo", crop_hint: "Drag image to center face & zoom", apply_crop_btn: "Apply Photo",
-    new_reg_title: "New Registration", reg_type_adult: "Adult Member (Self)", reg_type_family: "Parent & Child(ren)",
-    set_own_pin_label: "Set Your Own 4-Digit PIN", students_list_label: "Child / Student(s)", add_another_child: "+ Add Another", create_account_btn: "Create Account",
+    new_reg_title: "New Registration", reg_type_adult: "Self (I am training)", reg_type_family: "Child(ren) Only",
+    your_name_label: "Your Name", parent_name_label: "Parent / Guardian Name",
+    member_name_label: "Member Name", child_student_name: "Participating Child's Name",
+    set_own_pin_label: "Set Your Own 4-Digit PIN", students_list_label: "Participating Child / Student(s)", add_another_child: "+ Add Another", create_account_btn: "Create Account",
     separate_hint: "Remaining passes and full attendance history will be transferred intact to their own login.",
-    select_member_label: "Select Member", new_phone_label: "Member's New Phone Number (05...)", new_pin_label: "New 4-Digit PIN", confirm_transfer_btn: "Transfer Account",
+    select_member_label: "Select Member", new_phone_label: "Member's New Phone Number", new_pin_label: "New 4-Digit PIN", confirm_transfer_btn: "Transfer Account",
     notifications_title: "Notifications", mark_all_read: "Mark all read",
     staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password", staff_login_btn: "Log In",
     add_member_btn: "Add", update_pin_btn: "Update PIN", publish_btn: "Publish",
@@ -1445,14 +1559,17 @@ const i18n = {
     confirm_del_sched_title: "Delete Schedule", confirm_del_sched_msg: "Delete this schedule entry?",
     confirm_cancel_sched_title: "Cancel Class", confirm_cancel_sched_msg: "Mark this class as CANCELLED and notify members?",
     confirm_del_notice_title: "Delete Notice", confirm_del_notice_msg: "Delete this notice?",
-    confirm_checkin_title: "Confirm Check-In", confirm_undo_title: "Undo Check-In", confirm_transfer_title: "Transfer Account"
+    confirm_checkin_title: "Confirm Check-In", confirm_undo_title: "Undo Check-In", confirm_transfer_title: "Transfer Account",
+    err_required_fields: "Please fill in the highlighted required fields.",
+    err_invalid_pin: "Please enter a 4-digit numeric PIN.",
+    err_login_failed: "Invalid phone number or 4-digit PIN."
   },
   ja: {
     mode_demo: "デモプレビュー", mode_live: "本番システム", pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
     dojo_checkin_tag: "会員ポータル", welcome_title: "Welcome to the Judo",
     welcome_sub: "電話番号と4桁PINでログインし、スケジュールや残数確認、道場でのチェックインができます。",
     member_login: "会員・保護者ログイン", new_member: "+ 新規会員登録",
-    phone_label: "電話番号（例: 0501234567）", pin_label: "4桁のPINコード",
+    phone_label: "電話番号", pin_label: "4桁のPINコード",
     login_btn: "ログイン", demo_hint_parent: "デモ用: 電話 0501234567 / PIN 1234",
     our_coaches: "指導スタッフ紹介", dojo_notices: "道場からのお知らせ",
     class_schedule_title: "クラススケジュール", view_all: "すべて見る", staff_portal_link: "コーチ・管理者ログイン",
@@ -1502,10 +1619,12 @@ const i18n = {
     coach_profile_modal: "コーチプロフィール編集", profile_photo_label: "顔写真（丸型トリミング）",
     rank_title: "段位・肩書き", career_achievements: "経歴・実績", message_optional: "メッセージ（任意）", save_btn: "保存する",
     crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで位置を合わせ、スライダーで拡大縮小", apply_crop_btn: "この写真で決定",
-    new_reg_title: "新規会員登録", reg_type_adult: "大人本人（1人で登録）", reg_type_family: "保護者＋お子様（家族登録）",
-    set_own_pin_label: "好きな4桁のPINコードを設定", students_list_label: "お子様・生徒氏名（複数可）", add_another_child: "+ もう1人追加", create_account_btn: "アカウント作成",
+    new_reg_title: "新規会員登録", reg_type_adult: "本人（自分が参加）", reg_type_family: "お子様のみ（保護者が管理）",
+    your_name_label: "ご本人のお名前", parent_name_label: "保護者のお名前（アカウント管理者）",
+    member_name_label: "ご本人のお名前", child_student_name: "参加するお子様のお名前",
+    set_own_pin_label: "好きな4桁のPINコードを設定", students_list_label: "参加するお子様のお名前（複数可）", add_another_child: "+ もう1人追加", create_account_btn: "アカウント作成",
     separate_hint: "残り回数券と過去の出席履歴をすべて引き継いだまま、お子様専用のログインへ移行します。",
-    select_member_label: "独立させるメンバー", new_phone_label: "お子様の新しい電話番号（05...）", new_pin_label: "新しい4桁PIN", confirm_transfer_btn: "独立アカウントへ移行する",
+    select_member_label: "独立させるメンバー", new_phone_label: "お子様の新しい電話番号", new_pin_label: "新しい4桁PIN", confirm_transfer_btn: "独立アカウントへ移行する",
     notifications_title: "通知一覧", mark_all_read: "すべて既読にする",
     staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード", staff_login_btn: "ログイン",
     add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する",
@@ -1518,17 +1637,20 @@ const i18n = {
     btn_add_pass: "+ 回数券", btn_edit: "編集", btn_confirm_handover: "受け渡し完了",
     confirm_del_venue_title: "練習場所の削除", confirm_del_venue_msg: "この練習場所を一覧から削除しますか？",
     confirm_del_student_title: "生徒の削除", confirm_del_student_msg: "この生徒を一覧から削除しますか？",
-    confirm_del_sched_title: "スケジュールの削除", confirm_del_sched_msg: "このスケジュールを削除しますか？（生徒への通知は送られません）",
+    confirm_del_sched_title: "スケジュールの削除", confirm_del_sched_msg: "このスケジュールを削除しますか？",
     confirm_cancel_sched_title: "クラスの休講", confirm_cancel_sched_msg: "このクラスを休講（CANCELLED）にし、生徒へ通知を送りますか？",
     confirm_del_notice_title: "お知らせの削除", confirm_del_notice_msg: "このお知らせを削除しますか？",
-    confirm_checkin_title: "出席の確認", confirm_undo_title: "出席の取り消し", confirm_transfer_title: "アカウント独立移行"
+    confirm_checkin_title: "出席の確認", confirm_undo_title: "出席の取り消し", confirm_transfer_title: "アカウント独立移行",
+    err_required_fields: "赤枠の必須項目を入力してください。",
+    err_invalid_pin: "4桁の数字でPINコードを入力してください。",
+    err_login_failed: "電話番号または4桁PINが正しくありません。"
   },
   ar: {
     mode_demo: "وضع التجربة", mode_live: "النظام المباشر", pwa_banner: "أضف التطبيق إلى الشاشة الرئيسية",
     dojo_checkin_tag: "بوابة الأعضاء", welcome_title: "Welcome to the Judo",
     welcome_sub: "سجل الدخول برقم الهاتف والرمز السري لمتابعة الجدول ورصيد الحصص.",
     member_login: "دخول الأعضاء والعائلات", new_member: "+ تسجيل جديد",
-    phone_label: "رقم الهاتف (0501234567)", pin_label: "الرمز السري (4 أرقام)",
+    phone_label: "رقم الهاتف", pin_label: "الرمز السري (4 أرقام)",
     login_btn: "دخول", demo_hint_parent: "تجريبي: هاتف 0501234567 / الرمز 1234",
     our_coaches: "المدربون والطاقم الفني", dojo_notices: "معلومات وإعلانات النادي",
     class_schedule_title: "جدول الحصص التدريبية", view_all: "عرض الكل", staff_portal_link: "دخول المدربين والإدارة",
@@ -1578,8 +1700,10 @@ const i18n = {
     coach_profile_modal: "ملف المدرب", profile_photo_label: "الصورة الشخصية",
     rank_title: "الرتبة والمسمى", career_achievements: "السيرة والإنجازات", message_optional: "رسالة (اختياري)", save_btn: "حفظ",
     crop_title: "ضبط الصورة الدائرية", crop_hint: "اسحب الصورة لتوسيط الوجه", apply_crop_btn: "اعتماد الصورة",
-    new_reg_title: "تسجيل جديد", reg_type_adult: "عضو بالغ (شخصي)", reg_type_family: "ولي أمر وأبناء",
-    set_own_pin_label: "اختر رمزاً سرياً من 4 أرقام", students_list_label: "الأبناء / الطلاب", add_another_child: "+ إضافة طالب آخر", create_account_btn: "إنشاء حساب",
+    new_reg_title: "تسجيل جديد", reg_type_adult: "نفسي (أنا المتدرب)", reg_type_family: "للأبناء فقط (إدارة ولي الأمر)",
+    your_name_label: "اسمك الكامل", parent_name_label: "اسم ولي الأمر",
+    member_name_label: "اسم العضو", child_student_name: "اسم الطفل المتدرب",
+    set_own_pin_label: "اختر رمزاً سرياً من 4 أرقام", students_list_label: "الأبناء المتدربون", add_another_child: "+ إضافة طالب آخر", create_account_btn: "إنشاء حساب",
     separate_hint: "سيتم نقل الرصيد وسجل الحضور بالكامل إلى الحساب الجديد.",
     select_member_label: "اختر العضو", new_phone_label: "رقم الهاتف الجديد", new_pin_label: "الرمز السري الجديد", confirm_transfer_btn: "نقل الحساب",
     notifications_title: "الإشعارات", mark_all_read: "تحديد الكل كمقروء",
@@ -1597,14 +1721,17 @@ const i18n = {
     confirm_del_sched_title: "حذف الجدول", confirm_del_sched_msg: "هل تريد حذف هذا الموعد؟",
     confirm_cancel_sched_title: "إلغاء الحصة", confirm_cancel_sched_msg: "هل تريد إلغاء هذه الحصة وإشعار الأعضاء؟",
     confirm_del_notice_title: "حذف الإعلان", confirm_del_notice_msg: "هل تريد حذف هذا الإعلان؟",
-    confirm_checkin_title: "تأكيد الحضور", confirm_undo_title: "إلغاء الحضور", confirm_transfer_title: "نقل الحساب"
+    confirm_checkin_title: "تأكيد الحضور", confirm_undo_title: "إلغاء الحضور", confirm_transfer_title: "نقل الحساب",
+    err_required_fields: "يرجى تعبئة الحقول المطلوبة المحددة باللون الأحمر.",
+    err_invalid_pin: "يرجى إدخال رمز سري مكون من 4 أرقام.",
+    err_login_failed: "رقم الهاتف أو الرمز السري غير صحيح."
   }
 };
 
 function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key; }
 function getTodayRiyadh() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()); }
 
-// Demo Data Store (0-Start Phone Format)
+// Demo Data Store
 const demoDB = {
   categories: [
     { id: 'cat1', name: 'Ages 6-12', color_key: 'blue', is_active: true },
@@ -1629,7 +1756,7 @@ const demoDB = {
   ],
   schedules: [
     { id: 'sc1', event_date: getTodayRiyadh(), time_range: '4:00 PM - 5:00 PM', category_id: 'cat1', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'normal', note: 'Arrive 10 minutes early for warm-up.' },
-    { id: 'sc2', event_date: getTodayRiyadh(), time_range: '5:15 PM - 6:45 PM', category_id: 'cat2', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'normal', note: 'Bring clean white judogi and water.' }
+    { id: 'sc2', event_date: getTodayRiyadh(), time_range: '5:15 PM - 6:45 PM', category_id: 'cat2', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'special', note: 'Special sparring & technical session.' }
   ],
   families: [
     { id: 'f1', parent_first_name: 'Faisal', parent_family_name: 'Al-Saud', phone: '0501234567', pin_code: '1234' }
@@ -1725,7 +1852,7 @@ function renderGuides() {
   const pEl = document.getElementById('pwaGuideContent');
   if (currentLang === 'ja') {
     gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>0から始まる電話番号（例: 0501234567）と4桁PINでログインします。</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>0から始まる電話番号（例: 0501234567）と4桁PINでログインします。先頭の0を打ち忘れても自動補完されます。</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 道場でのチェックイン</strong><br>道場の受付にあるQRコードをスマホで読み取ると、会場固定の出席ボタンが表示されます。</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 子供専用スマホへの移行</strong><br>設定の「お子様を自分のスマホへ独立させる」から残数・履歴そのまま移行できます。</div>`;
     pEl.innerHTML = `
@@ -1733,7 +1860,7 @@ function renderGuides() {
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>メニュー（⋮）&rarr;「ホーム画面に追加」</div>`;
   } else {
     gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Enter your phone number starting with 0 (e.g. 0501234567) and your 4-digit PIN.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Enter your phone number (e.g. 0501234567) and your 4-digit PIN.</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Dojo QR Check-in</strong><br>Scan the QR code at the dojo entrance to unlock check-in locked to that venue.</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Transfer Child to Own Phone</strong><br>Use Settings &rarr; Transfer Child to Own Phone to move passes & history intact.</div>`;
     pEl.innerHTML = `
@@ -1777,22 +1904,23 @@ async function getNotifications() {
 }
 
 // ============================================================================
-// SCHEDULE CARD & COACH PROFILE (True Circle Aspect Square Fix)
+// SCHEDULE CARD (Vector SVG Icons for Type & Category) & COACH PROFILE
 // ============================================================================
 function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
   const cat = cats.find(c => c.id === s.category_id);
   const venue = venues.find(v => v.id === s.venue_id);
   const coachFirstNames = (s.coach_ids || []).map(cid => coaches.find(c => c.id === cid)?.first_name).filter(Boolean).join(', ');
   const isCancelled = s.status_type === 'cancelled';
+  const isSpecial = s.status_type === 'special';
 
   return `
-    <div onclick="openScheduleDetailModal('${s.id}')" class="cursor-pointer rounded-2xl p-4 border ${isCancelled ? 'border-rose-400 bg-rose-50/60' : 'border-slate-200 bg-white hover:border-slate-400'} shadow-sm transition space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        ${getCatBadgeHTML(cat)}
-        <div class="flex items-center gap-1.5">
-          ${isNew ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">NEW</span>' : ''}
-          ${isCancelled ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">CANCELLED</span>' : ''}
+    <div onclick="openScheduleDetailModal('${s.id}')" class="cursor-pointer rounded-2xl p-4 border ${isCancelled ? 'border-rose-400 bg-rose-50/60' : (isSpecial ? 'border-amber-400 bg-amber-50/30 hover:border-amber-500' : 'border-slate-200 bg-white hover:border-slate-400')} shadow-sm transition space-y-2">
+      <div class="flex items-center justify-between gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${getCatBadgeHTML(cat)}
+          ${getScheduleTypeBadgeHTML(s.status_type)}
         </div>
+        ${isNew ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">NEW</span>' : ''}
       </div>
       <div class="font-extrabold text-sm text-slate-900 ltr-lock">${s.event_date} &bull; ${s.time_range}</div>
       <div class="text-xs text-slate-600 flex items-center justify-between">
@@ -1812,7 +1940,7 @@ async function openScheduleDetailModal(schedId) {
   const venue = venues.find(v => v.id === s.venue_id);
   const assignedCoaches = (s.coach_ids || []).map(cid => coaches.find(c => c.id === cid)).filter(Boolean);
 
-  document.getElementById('sdCategoryBadge').innerHTML = getCatBadgeHTML(cat);
+  document.getElementById('sdCategoryBadge').innerHTML = `${getCatBadgeHTML(cat)} ${getScheduleTypeBadgeHTML(s.status_type)}`;
   document.getElementById('sdDateTime').textContent = `${s.event_date}  |  ${s.time_range}`;
   document.getElementById('sdVenue').textContent = `Venue: ${venue ? venue.name : '-'}`;
 
@@ -1898,16 +2026,18 @@ async function renderPublicHome() {
 }
 
 // ============================================================================
-// MEMBER REGISTRATION (Adult Self vs Parent & Child) & 0-START PHONE LOGIN
+// MEMBER REGISTRATION & LOGIN (Auto-0 Phone + Validation + Full Reset)
 // ============================================================================
 function setRegAccountType(type) {
   regAccountType = type;
   document.getElementById('regTypeAdultBtn').className = type === 'adult' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
   document.getElementById('regTypeFamilyBtn').className = type === 'family' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
   document.getElementById('regChildrenSection').classList.toggle('hidden', type === 'adult');
+  document.getElementById('regAccountNameLabel').textContent = type === 'adult' ? t('your_name_label') : t('parent_name_label');
 }
 
 function openRegisterModal() {
+  clearAllFormErrors('registerFamilyModal', 'regFormError');
   document.getElementById('regParentFirst').value = '';
   document.getElementById('regParentFamily').value = '';
   document.getElementById('regPhone').value = '';
@@ -1923,7 +2053,7 @@ function addRegStudentRow(isFirst = false) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-1.5';
   row.innerHTML = `
-    <input type="text" placeholder="Child First Name" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+    <input type="text" oninput="clearFieldError(this)" placeholder="Child First Name" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs transition" />
     <input type="text" placeholder="Family Name" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
     ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
   `;
@@ -1931,13 +2061,25 @@ function addRegStudentRow(isFirst = false) {
 }
 
 async function registerNewFamily() {
-  const parent_first_name = formatProperName(document.getElementById('regParentFirst').value);
-  const parent_family_name = formatProperName(document.getElementById('regParentFamily').value);
-  const phone = document.getElementById('regPhone').value.trim();
-  const pin_code = document.getElementById('regPin').value.trim();
+  clearAllFormErrors('registerFamilyModal', 'regFormError');
+  const firstEl = document.getElementById('regParentFirst');
+  const phoneEl = document.getElementById('regPhone');
+  const pinEl = document.getElementById('regPin');
 
-  if (!parent_first_name || !phone) return showToast('Missing Info', 'Fill name & phone number');
-  if (!/^\d{4}$/.test(pin_code)) return showToast('Invalid PIN', 'Set a 4-digit numeric PIN');
+  const parent_first_name = formatProperName(firstEl.value);
+  const parent_family_name = formatProperName(document.getElementById('regParentFamily').value);
+  const phone = ensureLeadingZeroPhone(phoneEl.value.trim());
+  const pin_code = pinEl.value.trim();
+
+  const invalid = [];
+  if (!parent_first_name) invalid.push(firstEl);
+  if (!phone || phone.length < 9) invalid.push(phoneEl);
+  if (invalid.length) {
+    return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), invalid);
+  }
+  if (!/^\d{4}$/.test(pin_code)) {
+    return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_invalid_pin'), [pinEl]);
+  }
 
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
   const adultCat = cats.find(c => c.name.includes('13'))?.id || cats[0]?.id || null;
@@ -1955,7 +2097,9 @@ async function registerNewFamily() {
       const ln = formatProperName(famEls[idx].value) || parent_family_name;
       if (fn) studentRows.push({ first_name: fn, family_name: ln, category_id: childCat });
     });
-    if (!studentRows.length) return showToast('Missing Info', 'Enter at least 1 child name');
+    if (!studentRows.length) {
+      return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [firstEls[0]]);
+    }
   }
 
   if (IS_DEMO) {
@@ -1968,7 +2112,7 @@ async function registerNewFamily() {
     currentFamily = fam;
   } else {
     const { data: fam, error } = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
-    if (error) return showToast('Error', error.message);
+    if (error) return triggerFormValidationError('regSubmitBtn', 'regFormError', error.message, [phoneEl]);
     await sb.from('students').insert(studentRows.map(s => ({
       family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0
     })));
@@ -1982,9 +2126,18 @@ async function registerNewFamily() {
 }
 
 async function handleMemberLogin() {
-  const phone = document.getElementById('loginPhone').value.trim();
-  const pin = document.getElementById('loginPin').value.trim();
-  if (!phone || !pin) return showToast('Required', 'Enter phone and 4-digit PIN');
+  clearAllFormErrors('view-login', 'memberLoginError');
+  const phoneEl = document.getElementById('loginPhone');
+  const pinEl = document.getElementById('loginPin');
+  const phone = ensureLeadingZeroPhone(phoneEl.value.trim());
+  const pin = pinEl.value.trim();
+
+  const invalid = [];
+  if (!phone) invalid.push(phoneEl);
+  if (!pin) invalid.push(pinEl);
+  if (invalid.length) {
+    return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_required_fields'), invalid);
+  }
 
   let fam = null;
   if (IS_DEMO) fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
@@ -1992,7 +2145,9 @@ async function handleMemberLogin() {
     const { data } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
     fam = data;
   }
-  if (!fam) return showToast('Login Failed', 'Invalid phone number or PIN');
+  if (!fam) {
+    return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_login_failed'), [phoneEl, pinEl]);
+  }
 
   currentFamily = fam;
   localStorage.setItem('judoSavedFamily', JSON.stringify(fam));
@@ -2133,8 +2288,9 @@ async function renderMemberDashboard() {
     : '<p class="py-4 text-slate-400 text-center">No records found for this filter.</p>';
 }
 
-// Separate Child Account Migration (Custom Confirm)
+// Separate Child Account Migration
 async function openSeparateAccountModal() {
+  clearAllFormErrors('separateAccountModal', 'sepFormError');
   let students = [];
   if (IS_DEMO) students = demoDB.students.filter(s => s.family_id === currentFamily.id && s.is_active !== false);
   else {
@@ -2149,15 +2305,23 @@ async function openSeparateAccountModal() {
 }
 
 async function submitSeparateAccount() {
+  clearAllFormErrors('separateAccountModal', 'sepFormError');
   const studentId = document.getElementById('sepStudentSelect').value;
-  const phone = document.getElementById('sepPhoneInput').value.trim();
-  const pin_code = document.getElementById('sepPinInput').value.trim();
+  const phoneEl = document.getElementById('sepPhoneInput');
+  const pinEl = document.getElementById('sepPinInput');
+  const phone = ensureLeadingZeroPhone(phoneEl.value.trim());
+  const pin_code = pinEl.value.trim();
 
-  if (!studentId || !phone || !/^\d{4}$/.test(pin_code)) return showToast('Invalid Input', 'Enter new phone & 4-digit PIN');
+  if (!phone || phone.length < 9) {
+    return triggerFormValidationError('sepSubmitBtn', 'sepFormError', t('err_required_fields'), [phoneEl]);
+  }
+  if (!/^\d{4}$/.test(pin_code)) {
+    return triggerFormValidationError('sepSubmitBtn', 'sepFormError', t('err_invalid_pin'), [pinEl]);
+  }
 
   const ok = await showCustomConfirm({
     title: t('confirm_transfer_title'),
-    message: `${phone} (${pin_code})`,
+    message: `${phone} (PIN: ${pin_code})`,
     confirmLabel: t('confirm_btn'),
     isDanger: false
   });
@@ -2175,7 +2339,7 @@ async function submitSeparateAccount() {
   } else {
     const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
     const { data: newFam, error } = await sb.from('families').insert({ parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code }).select().single();
-    if (error) return showToast('Error', error.message);
+    if (error) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error.message, [phoneEl]);
     await sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId);
     await sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
     await sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
@@ -2306,7 +2470,7 @@ async function markScheduleNotificationsRead() {
   await renderMemberDashboard();
 }
 
-// QR Check-in Flow (Venue Locked + Unified Confirmation Step)
+// QR Check-in Flow
 async function openFamilyCheckinModal() {
   const venues = await getVenues();
   const vSel = document.getElementById('memberCheckinVenue');
@@ -2415,32 +2579,51 @@ async function submitFamilyCheckin() {
   await renderMemberDashboard();
 }
 
+function openAddSiblingModal() {
+  clearAllFormErrors('addSiblingModal', 'addSiblingError');
+  document.getElementById('newSiblingFirst').value = '';
+  document.getElementById('newSiblingFamily').value = '';
+  openModal('addSiblingModal');
+}
+
 async function addSibling() {
-  const first_name = formatProperName(document.getElementById('newSiblingFirst').value);
+  clearAllFormErrors('addSiblingModal', 'addSiblingError');
+  const firstEl = document.getElementById('newSiblingFirst');
+  const first_name = formatProperName(firstEl.value);
   const family_name = formatProperName(document.getElementById('newSiblingFamily').value) || currentFamily.parent_family_name || '';
-  if (!first_name || !currentFamily) return;
+  if (!first_name || !currentFamily) {
+    return triggerFormValidationError('addSiblingBtn', 'addSiblingError', t('err_required_fields'), [firstEl]);
+  }
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
   if (IS_DEMO) demoDB.students.push({ id: 's_' + Date.now(), family_id: currentFamily.id, first_name, family_name, contact_phone: currentFamily.phone, category_id: cats[0]?.id, venue_id: venues[0]?.id, remaining_classes: 0, total_attended: 0, is_active: true });
   else await sb.from('students').insert({ family_id: currentFamily.id, first_name, family_name, contact_phone: currentFamily.phone, category_id: cats[0]?.id, venue_id: venues[0]?.id, remaining_classes: 0 });
-  document.getElementById('newSiblingFirst').value = '';
-  document.getElementById('newSiblingFamily').value = '';
   closeModal('addSiblingModal');
   await renderMemberDashboard();
   showToast('Added', first_name);
 }
 
+function openChangePinModal() {
+  clearAllFormErrors('changePinModal', 'updatePinError');
+  document.getElementById('newPinInput').value = '';
+  openModal('changePinModal');
+}
+
 async function updateFamilyPin() {
-  const newPin = document.getElementById('newPinInput').value.trim();
-  if (!/^\d{4}$/.test(newPin)) return showToast('Invalid PIN', 'Must be 4 digits');
+  clearAllFormErrors('changePinModal', 'updatePinError');
+  const pinEl = document.getElementById('newPinInput');
+  const newPin = pinEl.value.trim();
+  if (!/^\d{4}$/.test(newPin)) {
+    return triggerFormValidationError('updatePinBtn', 'updatePinError', t('err_invalid_pin'), [pinEl]);
+  }
   if (IS_DEMO) currentFamily.pin_code = newPin;
   else { await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id); currentFamily.pin_code = newPin; }
   localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
-  document.getElementById('newPinInput').value = '';
   closeModal('changePinModal');
   showToast('PIN Updated', 'Saved');
 }
 
 function openEditProfileSelf() {
+  clearAllFormErrors('editSelfProfileModal', 'saveSelfError');
   document.getElementById('selfEditFirst').value = currentFamily.parent_first_name || '';
   document.getElementById('selfEditFamily').value = currentFamily.parent_family_name || '';
   document.getElementById('selfEditPhone').value = currentFamily.phone;
@@ -2448,10 +2631,18 @@ function openEditProfileSelf() {
 }
 
 async function saveSelfProfile() {
-  const parent_first_name = formatProperName(document.getElementById('selfEditFirst').value);
+  clearAllFormErrors('editSelfProfileModal', 'saveSelfError');
+  const firstEl = document.getElementById('selfEditFirst');
+  const phoneEl = document.getElementById('selfEditPhone');
+  const parent_first_name = formatProperName(firstEl.value);
   const parent_family_name = formatProperName(document.getElementById('selfEditFamily').value);
-  const phone = document.getElementById('selfEditPhone').value.trim();
-  if (!parent_first_name || !phone) return;
+  const phone = ensureLeadingZeroPhone(phoneEl.value.trim());
+  const invalid = [];
+  if (!parent_first_name) invalid.push(firstEl);
+  if (!phone || phone.length < 9) invalid.push(phoneEl);
+  if (invalid.length) {
+    return triggerFormValidationError('saveSelfBtn', 'saveSelfError', t('err_required_fields'), invalid);
+  }
   if (IS_DEMO) { currentFamily.parent_first_name = parent_first_name; currentFamily.parent_family_name = parent_family_name; currentFamily.phone = phone; }
   else { await sb.from('families').update({ parent_first_name, parent_family_name, phone }).eq('id', currentFamily.id); Object.assign(currentFamily, { parent_first_name, parent_family_name, phone }); }
   localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
@@ -2461,19 +2652,34 @@ async function saveSelfProfile() {
 }
 
 // ============================================================================
-// ADMIN / COACH DASHBOARD (5 TABS + FULL SYNC)
+// ADMIN / COACH DASHBOARD (5 TABS + FULL SYNC + VALIDATION)
 // ============================================================================
+function openStaffLoginModal() {
+  clearAllFormErrors('staffLoginModal', 'staffLoginError');
+  document.getElementById('staffEmail').value = '';
+  document.getElementById('staffPassword').value = '';
+  openModal('staffLoginModal');
+}
+
 async function handleStaffLogin() {
-  const email = document.getElementById('staffEmail').value.trim();
-  const password = document.getElementById('staffPassword').value.trim();
-  if (!email || !password) return showToast('Required', 'Enter email & password');
+  clearAllFormErrors('staffLoginModal', 'staffLoginError');
+  const emailEl = document.getElementById('staffEmail');
+  const passEl = document.getElementById('staffPassword');
+  const email = emailEl.value.trim();
+  const password = passEl.value.trim();
+  const invalid = [];
+  if (!email) invalid.push(emailEl);
+  if (!password) invalid.push(passEl);
+  if (invalid.length) {
+    return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', t('err_required_fields'), invalid);
+  }
 
   if (IS_DEMO) {
     const found = demoDB.coaches.find(c => c.email === email);
     currentAdmin = found || { id: 'c2', first_name: 'Daiki', family_name: 'Matsuoka', email, role: 'owner', can_edit_students: true };
   } else {
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return showToast('Auth Failed', error.message);
+    if (error) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', error.message, [emailEl, passEl]);
     const { data: coach } = await sb.from('coaches').select('*').eq('email', email).maybeSingle();
     currentAdmin = coach || { first_name: email.split('@')[0], family_name: '', email, role: 'coach', can_edit_students: false };
   }
@@ -2779,6 +2985,7 @@ async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpec
 // Student Detail & Edit Modal
 async function openStudentDetailModal(studentId) {
   if (!canEditStudents()) return;
+  clearAllFormErrors('studentDetailModal', 'saveStDetailError');
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
   let st = null, fam = null;
   if (IS_DEMO) {
@@ -2811,15 +3018,19 @@ async function syncEditStudentCats(selectedCatId = null) {
 }
 
 async function saveStudentDetails() {
+  clearAllFormErrors('studentDetailModal', 'saveStDetailError');
   const id = document.getElementById('editStId').value;
+  const firstEl = document.getElementById('editStFirstName');
   const payload = {
-    first_name: formatProperName(document.getElementById('editStFirstName').value),
+    first_name: formatProperName(firstEl.value),
     family_name: formatProperName(document.getElementById('editStFamilyName').value),
-    contact_phone: document.getElementById('editStPhone').value.trim(),
+    contact_phone: ensureLeadingZeroPhone(document.getElementById('editStPhone').value.trim()),
     venue_id: document.getElementById('editStVenue').value,
     category_id: document.getElementById('editStCategory').value
   };
-  if (!payload.first_name) return;
+  if (!payload.first_name) {
+    return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', t('err_required_fields'), [firstEl]);
+  }
 
   if (IS_DEMO) {
     const idx = demoDB.students.findIndex(x => x.id === id);
@@ -2852,7 +3063,25 @@ async function softDeleteStudent() {
   showToast('Deleted', 'Student removed');
 }
 
+// Admin Add New Student Modal (With Self vs Child Toggle + Complete Reset + Existing Family Auto-Link)
+function setAdmAccountType(type) {
+  admAccountType = type;
+  document.getElementById('admTypeAdultBtn').className = type === 'adult' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
+  document.getElementById('admTypeFamilyBtn').className = type === 'family' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
+  document.getElementById('admChildRowBox').classList.toggle('hidden', type === 'adult');
+  document.getElementById('admAccountNameLabel').textContent = type === 'adult' ? t('member_name_label') : t('parent_name_label');
+}
+
 async function openAdminAddStudentModal() {
+  clearAllFormErrors('adminAddStudentModal', 'admCreateStError');
+  document.getElementById('admParentFirst').value = '';
+  document.getElementById('admParentFamily').value = '';
+  document.getElementById('admPhone').value = '';
+  document.getElementById('admPin').value = '';
+  document.getElementById('admStFirst').value = '';
+  document.getElementById('admStFamily').value = '';
+  setAdmAccountType('adult');
+
   const venues = await getVenues();
   document.getElementById('admStVenue').innerHTML = venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
   await syncAdmAddCats();
@@ -2868,30 +3097,63 @@ async function syncAdmAddCats() {
 }
 
 async function adminCreateStudent() {
-  const parent_first_name = formatProperName(document.getElementById('admParentFirst').value);
+  clearAllFormErrors('adminAddStudentModal', 'admCreateStError');
+  const pFirstEl = document.getElementById('admParentFirst');
+  const phoneEl = document.getElementById('admPhone');
+  const pinEl = document.getElementById('admPin');
+  const cFirstEl = document.getElementById('admStFirst');
+
+  const parent_first_name = formatProperName(pFirstEl.value);
   const parent_family_name = formatProperName(document.getElementById('admParentFamily').value);
-  const phone = document.getElementById('admPhone').value.trim();
-  const pin_code = document.getElementById('admPin').value.trim() || '1234';
-  const first_name = formatProperName(document.getElementById('admStFirst').value);
-  const family_name = formatProperName(document.getElementById('admStFamily').value) || parent_family_name;
+  const phone = ensureLeadingZeroPhone(phoneEl.value.trim());
+  const pin_code = pinEl.value.trim() || '1234';
   const venue_id = document.getElementById('admStVenue').value;
   const category_id = document.getElementById('admStCategory').value;
-  if (!parent_first_name || !phone || !first_name) return;
 
+  const invalid = [];
+  if (!parent_first_name) invalid.push(pFirstEl);
+  if (!phone || phone.length < 9) invalid.push(phoneEl);
+
+  let first_name = parent_first_name;
+  let family_name = parent_family_name;
+  if (admAccountType === 'family') {
+    first_name = formatProperName(cFirstEl.value);
+    family_name = formatProperName(document.getElementById('admStFamily').value) || parent_family_name;
+    if (!first_name) invalid.push(cFirstEl);
+  }
+
+  if (invalid.length) {
+    return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), invalid);
+  }
+  if (!/^\d{4}$/.test(pin_code)) {
+    return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_invalid_pin'), [pinEl]);
+  }
+
+  let linkedExisting = false;
   if (IS_DEMO) {
     let fam = demoDB.families.find(f => f.phone === phone);
-    if (!fam) { fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code }; demoDB.families.push(fam); }
+    if (!fam) {
+      fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
+      demoDB.families.push(fam);
+    } else {
+      linkedExisting = true;
+    }
     demoDB.students.push({ id: 's_' + Date.now(), family_id: fam.id, first_name, family_name, contact_phone: phone, venue_id, category_id, remaining_classes: 0, total_attended: 0, is_active: true });
   } else {
     let { data: fam } = await sb.from('families').select('*').eq('phone', phone).maybeSingle();
-    if (!fam) { const res = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single(); fam = res.data; }
+    if (!fam) {
+      const res = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
+      fam = res.data;
+    } else {
+      linkedExisting = true;
+    }
     await sb.from('students').insert({ family_id: fam.id, first_name, family_name, contact_phone: phone, venue_id, category_id, remaining_classes: 0 });
   }
   closeModal('adminAddStudentModal');
   await refreshAdminCoreData();
   await renderAdminHomeCheckin();
   await renderAdminDirectory();
-  showToast('Registered', first_name);
+  showToast('Registered', linkedExisting ? `${first_name} (Linked to existing family)` : first_name);
 }
 
 async function undoAttendance(logId, studentId, studentName) {
@@ -2954,9 +3216,11 @@ async function submitManualAdjustment() {
   showToast('Adjusted', 'Logged in Audit History');
 }
 
-// Schedules Management: Change / Cancel / Delete (All with Custom Confirm)
+// Schedules Management: Change / Cancel / Delete (With Validation & Full Reset)
 async function addSchedule() {
-  const startDate = document.getElementById('schedDate').value;
+  clearAllFormErrors('admin-tab-schedules', 'saveSchedError');
+  const dateEl = document.getElementById('schedDate');
+  const startDate = dateEl.value;
   const repeatWeeks = parseInt(document.getElementById('schedRepeat').value, 10) || 1;
   const sH = document.getElementById('startHour').value, sM = document.getElementById('startMin').value, sAP = document.getElementById('startAmPm').value;
   const eH = document.getElementById('endHour').value, eM = document.getElementById('endMin').value, eAP = document.getElementById('endAmPm').value;
@@ -2968,7 +3232,9 @@ async function addSchedule() {
   const coach_ids = Array.from(document.querySelectorAll('.sched-coach-cb:checked')).map(cb => cb.value);
   const note = document.getElementById('schedNote').value.trim();
 
-  if (!startDate || !coach_ids.length) return showToast('Required', 'Select date and at least 1 coach');
+  if (!startDate || !coach_ids.length) {
+    return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), !startDate ? [dateEl] : []);
+  }
 
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
   const catName = cats.find(c => c.id === category_id)?.name || 'Class';
@@ -2988,6 +3254,9 @@ async function addSchedule() {
       if (sc) await sb.from('notifications').insert({ source_type: 'schedule', source_id: sc.id, title: `New Schedule: ${catName}`, body: `${event_date} (${time_range}) @ ${venueName}` });
     }
   }
+  document.getElementById('schedNote').value = '';
+  document.getElementById('schedRepeat').value = '1';
+  document.getElementById('schedStatus').value = 'normal';
   await renderAdminSchedules();
   showToast('Published', `${repeatWeeks} class(es) published`);
 }
@@ -3000,6 +3269,7 @@ async function openEditScheduleModal(schedId) {
   document.getElementById('editSchedId').value = s.id;
   document.getElementById('editSchedDate').value = s.event_date;
   document.getElementById('editSchedNote').value = s.note || '';
+  document.getElementById('editSchedStatus').value = s.status_type === 'special' ? 'special' : 'normal';
   document.getElementById('editSchedVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${v.id === s.venue_id ? 'selected' : ''}>${v.name}</option>`).join('');
   await syncEditSchedCategories(s.category_id);
 
@@ -3029,6 +3299,7 @@ async function saveEditedSchedule() {
   const time_range = `${sH}:${sM} ${sAP} - ${eH}:${eM} ${eAP}`;
   const venue_id = document.getElementById('editSchedVenue').value;
   const category_id = document.getElementById('editSchedCategory').value;
+  const status_type = document.getElementById('editSchedStatus').value;
   const coach_ids = Array.from(document.querySelectorAll('.edit-sched-coach-cb:checked')).map(cb => cb.value);
   const note = document.getElementById('editSchedNote').value.trim();
 
@@ -3039,10 +3310,10 @@ async function saveEditedSchedule() {
 
   if (IS_DEMO) {
     const idx = demoDB.schedules.findIndex(x => x.id === id);
-    if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id, category_id, coach_ids, note, status_type: 'normal' };
+    if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id, category_id, coach_ids, note, status_type };
     demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'schedule', source_id: id, title: `Schedule Changed: ${catName}`, body: `Updated to ${event_date} (${time_range}) @ ${venueName}`, created_at: new Date().toISOString() });
   } else {
-    await sb.from('schedules').update({ event_date, time_range, venue_id, category_id, coach_ids, note, status_type: 'normal' }).eq('id', id);
+    await sb.from('schedules').update({ event_date, time_range, venue_id, category_id, coach_ids, note, status_type }).eq('id', id);
     await sb.from('notifications').insert({ source_type: 'schedule', source_id: id, title: `Schedule Changed: ${catName}`, body: `Updated to ${event_date} (${time_range}) @ ${venueName}` });
   }
   closeModal('editScheduleModal');
@@ -3114,8 +3385,8 @@ async function renderAdminSchedules() {
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
                 ${getCatBadgeHTML(cat)}
+                ${getScheduleTypeBadgeHTML(s.status_type)}
                 <span class="font-bold text-xs text-slate-900 ltr-lock">${s.event_date} &bull; ${s.time_range}</span>
-                ${isCancelled ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">CANCELLED</span>' : ''}
               </div>
               <div class="text-xs text-slate-500">${venue ? venue.name : ''}</div>
             </div>
@@ -3335,7 +3606,7 @@ async function markCashHandedOver(paymentId) {
   showToast('Completed', 'Cash handover confirmed');
 }
 
-// Settings Tab (Full Sync across Schedule, Directory, Home & Public Views)
+// Settings Tab
 async function renderAdminSettings() {
   const [coaches, venues, cats, notices] = await Promise.all([getCoaches(), getVenues(), getCategories(), getNotices()]);
   const isOwnerOrCo = isOwnerOrCoOwner();
@@ -3409,12 +3680,18 @@ function openVenueQrModal(venueId, venueName) {
 }
 
 async function addVenue() {
-  const name = document.getElementById('newVenueName').value.trim();
+  const nameEl = document.getElementById('newVenueName');
+  const name = nameEl.value.trim();
   const category_ids = Array.from(document.querySelectorAll('.new-venue-cat-cb:checked')).map(cb => cb.value);
-  if (!name) return;
+  if (!name) {
+    nameEl.classList.add('input-error');
+    const btn = document.getElementById('addVenueBtn');
+    btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
+    return;
+  }
   if (IS_DEMO) demoDB.venues.push({ id: 'v_' + Date.now(), name, category_ids, is_active: true });
   else await sb.from('venues').insert({ name, category_ids });
-  document.getElementById('newVenueName').value = '';
+  nameEl.value = '';
   await renderAdminDashboard();
   showToast('Added', name);
 }
@@ -3447,18 +3724,25 @@ async function softDeleteVenue(venueId) {
 }
 
 async function addCategory() {
-  const name = document.getElementById('newCatName').value.trim();
+  const nameEl = document.getElementById('newCatName');
+  const name = nameEl.value.trim();
   const color_key = document.getElementById('newCatColor').value;
-  if (!name) return;
+  if (!name) {
+    nameEl.classList.add('input-error');
+    const btn = document.getElementById('addCatBtn');
+    btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
+    return;
+  }
   if (IS_DEMO) demoDB.categories.push({ id: 'cat_' + Date.now(), name, color_key, is_active: true });
   else await sb.from('categories').insert({ name, color_key });
-  document.getElementById('newCatName').value = '';
+  nameEl.value = '';
   await renderAdminDashboard();
   showToast('Added', name);
 }
 
 // Coach Profile & Circular Cropper
 function openCoachModal(coach = null) {
+  clearAllFormErrors('coachModal', 'saveCoachError');
   document.getElementById('editCoachId').value = coach ? coach.id : '';
   document.getElementById('editCoachFirstName').value = coach ? coach.first_name : '';
   document.getElementById('editCoachFamilyName').value = coach ? (coach.family_name || '') : '';
@@ -3525,16 +3809,20 @@ function applyCircularCrop() {
 }
 
 async function saveCoachProfile() {
+  clearAllFormErrors('coachModal', 'saveCoachError');
+  const firstEl = document.getElementById('editCoachFirstName');
   const id = document.getElementById('editCoachId').value;
   const payload = {
-    first_name: formatProperName(document.getElementById('editCoachFirstName').value),
+    first_name: formatProperName(firstEl.value),
     family_name: formatProperName(document.getElementById('editCoachFamilyName').value),
     title_rank: document.getElementById('editCoachTitle').value.trim(),
     career: document.getElementById('editCoachCareer').value.trim(),
     message: document.getElementById('editCoachMessage').value.trim(),
     photo_url: document.getElementById('editCoachPhotoUrl').value
   };
-  if (!payload.first_name) return;
+  if (!payload.first_name) {
+    return triggerFormValidationError('saveCoachBtn', 'saveCoachError', t('err_required_fields'), [firstEl]);
+  }
   if (IS_DEMO) {
     if (id) { const idx = demoDB.coaches.findIndex(c => c.id === id); if (idx > -1) demoDB.coaches[idx] = { ...demoDB.coaches[idx], ...payload }; }
     else demoDB.coaches.push({ id: 'c_' + Date.now(), role: 'coach', can_edit_students: false, is_active: true, ...payload });
@@ -3549,11 +3837,27 @@ async function saveCoachProfile() {
   showToast('Saved', 'Profile updated & synced');
 }
 
+function openAddNoticeModal() {
+  clearAllFormErrors('addNoticeModal', 'publishNoticeError');
+  document.getElementById('noticeTitle').value = '';
+  document.getElementById('noticeBodyEn').value = '';
+  document.getElementById('noticeBodyAr').value = '';
+  openModal('addNoticeModal');
+}
+
 async function addNotice() {
-  const title = document.getElementById('noticeTitle').value.trim();
-  const body_en = document.getElementById('noticeBodyEn').value.trim();
+  clearAllFormErrors('addNoticeModal', 'publishNoticeError');
+  const titleEl = document.getElementById('noticeTitle');
+  const bodyEl = document.getElementById('noticeBodyEn');
+  const title = titleEl.value.trim();
+  const body_en = bodyEl.value.trim();
   const body_ar = document.getElementById('noticeBodyAr').value.trim();
-  if (!title || !body_en) return;
+  const invalid = [];
+  if (!title) invalid.push(titleEl);
+  if (!body_en) invalid.push(bodyEl);
+  if (invalid.length) {
+    return triggerFormValidationError('publishNoticeBtn', 'publishNoticeError', t('err_required_fields'), invalid);
+  }
   if (IS_DEMO) {
     const id = 'a_' + Date.now();
     demoDB.announcements.unshift({ id, title, body_en, body_ar });
