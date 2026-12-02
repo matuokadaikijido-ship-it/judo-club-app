@@ -197,6 +197,7 @@
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
 
+          <!-- 1. Registered Members -->
           <div class="space-y-3">
             <div class="flex items-center justify-between px-1">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="registered_members">Registered Members (Tap for details)</h3>
@@ -205,6 +206,19 @@
             <div id="memberStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
+          <!-- 2. Dojo Information (Placed right below Registered Members) -->
+          <div id="memberHomeNoticesSection" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-300/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider" data-i18n="dojo_notices">Dojo Information</h3>
+              </div>
+              <button onclick="openNotificationModal()" class="text-xs font-bold text-amber-600" data-i18n="view_all">View All</button>
+            </div>
+            <div id="memberHomeAnnouncementsList" class="space-y-2"></div>
+          </div>
+
+          <!-- 3. Upcoming Class Schedule -->
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="class_schedule_title">Upcoming Class Schedule</h3>
@@ -515,14 +529,20 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_in_charge">Coach(es) (First Name)</label>
-              <div id="schedCoachesCheckboxes" class="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-36 overflow-y-auto"></div>
+              <div id="schedCoachesCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 max-h-36 overflow-y-auto"></div>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note (Optional)</label>
               <input id="schedNote" type="text" placeholder="Optional details..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
             </div>
-            <button id="saveSchedSubmitBtn" onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs" data-i18n="save_schedule_btn">Publish Schedule & Notify</button>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-bold text-amber-950">
+              <input id="schedAlsoNotifyBell" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
+              <span data-i18n="also_post_notice_cb">Also post to Dojo Notices & Bell Notification</span>
+            </label>
+
+            <button id="saveSchedSubmitBtn" onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs" data-i18n="save_schedule_btn">Publish Schedule</button>
             <p id="saveSchedError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
           </div>
 
@@ -837,11 +857,11 @@
   </div>
 </div>
 
-<!-- 4. Edit Published Schedule Bottom Sheet -->
+<!-- 4. Edit Published Schedule Bottom Sheet (With Notification Mode Selector) -->
 <div id="editScheduleModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900" data-i18n="edit_sched_title">Change Schedule (Notifies Members)</h3>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="edit_sched_title">Change Schedule</h3>
       <button onclick="closeModal('editScheduleModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <input type="hidden" id="editSchedId" />
@@ -886,11 +906,18 @@
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_in_charge">Coach(es)</label>
-      <div id="editSchedCoachesBox" class="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-32 overflow-y-auto"></div>
+      <div id="editSchedCoachesBox" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 max-h-32 overflow-y-auto"></div>
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note</label>
       <input id="editSchedNote" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="edit_notify_mode_lbl">Notice & Bell Action</label>
+      <select id="editSchedNotifyMode" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-bold text-amber-950">
+        <option value="update_notice" data-i18n="notify_mode_update">Send / Update Notice & Bell (Overwrites previous)</option>
+        <option value="clear_notice" data-i18n="notify_mode_clear">Revert Mistake (Delete Notice & Bell silently)</option>
+      </select>
     </div>
     <button id="saveEditSchedBtn" onclick="saveEditedSchedule()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs" data-i18n="save_btn">Save</button>
     <p id="saveEditSchedError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -990,7 +1017,7 @@
   </div>
 </div>
 
-<!-- 9. Coach Full Profile View Modal (z-[60] so it appears above Schedule Detail Modal) -->
+<!-- 9. Coach Full Profile View Modal (z-[60]) -->
 <div id="coachDetailViewModal" class="hidden fixed inset-0 bg-slate-950/80 z-[60] flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl ltr-lock" dir="ltr">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -1039,7 +1066,6 @@
       </div>
     </div>
 
-    <!-- Localized PIN Display + Reset PIN + Transfer Account Actions -->
     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
       <div class="flex items-center justify-between text-xs">
         <span id="editStStats" class="text-slate-600 font-semibold"></span>
@@ -1396,7 +1422,7 @@ const IS_QR_MODE = urlParams.get('checkin') === '1';
 const QR_VENUE_PARAM = urlParams.get('venue') || '';
 
 // ============================================================================
-// STRICT VALIDATION HELPERS (English Only Names + Valid Phone Numbers)
+// STRICT VALIDATION HELPERS
 // ============================================================================
 function isValidEnglishName(str) {
   if (!str || !str.trim()) return false;
@@ -1456,7 +1482,7 @@ function triggerFormValidationError(btnId, errorTextId, message, invalidInputs =
 }
 
 // ============================================================================
-// UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION MODAL (Clean Vector SVG Icons)
+// UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION MODAL
 // ============================================================================
 function showCustomConfirm({ title, message, confirmLabel, isDanger = false }) {
   return new Promise((resolve) => {
@@ -1499,7 +1525,7 @@ function showCustomConfirm({ title, message, confirmLabel, isDanger = false }) {
 // Cropper State
 let cropImg = null, cropOffsetX = 0, cropOffsetY = 0, isDraggingCrop = false, dragStartX = 0, dragStartY = 0;
 
-// Category & Schedule Type Badges (English Unified + Vector SVG Icons)
+// Category & Schedule Type Badges
 const COLOR_MAP = {
   blue:    { bg: 'bg-blue-100', text: 'text-blue-800' },
   emerald: { bg: 'bg-emerald-100', text: 'text-emerald-800' },
@@ -1564,8 +1590,12 @@ const i18n = {
     add_schedule_title: "Register Class Schedule", start_date: "Date", repeat_weeks: "Repeat",
     start_time: "Start Time", end_time: "End Time", category_label: "Category", status_type: "Class Type",
     coach_in_charge: "Coach(es) (First Name)", note_optional: "Note (Optional)",
-    save_schedule_btn: "Publish Schedule & Notify", current_schedule_list: "Upcoming Published Schedules",
-    edit_sched_title: "Change Schedule (Notifies Members)", edit_att_title: "Edit Attendance Record", special_2nd_flag: "Special 2nd Class of the Day",
+    also_post_notice_cb: "Also post to Dojo Notices & Bell Notification",
+    save_schedule_btn: "Publish Schedule", current_schedule_list: "Upcoming Published Schedules",
+    edit_sched_title: "Change Schedule", edit_notify_mode_lbl: "Notice & Bell Action",
+    notify_mode_update: "Send / Update Notice & Bell (Overwrites previous)",
+    notify_mode_clear: "Revert Mistake (Delete Notice & Bell silently)",
+    edit_att_title: "Edit Attendance Record", special_2nd_flag: "Special 2nd Class of the Day",
     fin_total_rev: "Total Revenue", fin_attendance_count: "Check-ins (Period)", fin_passes_sold: "Passes Issued", fin_pending_cash: "Pending Handover",
     fin_venue_breakdown: "Venue Breakdown (Revenue & Check-ins)",
     payment_ledger: "Payment & Pass Ledger", audit_log_title: "Coach Adjustment & Undo Audit History",
@@ -1597,8 +1627,9 @@ const i18n = {
     already_checked_txt: "Already checked in today (Max 1/day)", zero_pass_txt: "0 classes left - Please renew pass",
     confirm_del_venue_title: "Delete Venue", confirm_del_venue_msg: "Delete this venue from the list?",
     confirm_del_student_title: "Delete Student", confirm_del_student_msg: "Remove this student from the list?",
-    confirm_del_sched_title: "Delete Schedule", confirm_del_sched_msg: "Delete this schedule entry?",
-    confirm_cancel_sched_title: "Cancel Class", confirm_cancel_sched_msg: "Mark this class as CANCELLED and notify members?",
+    confirm_del_sched_title: "Delete Schedule", confirm_del_sched_msg: "Delete this schedule entry and any linked notice?",
+    confirm_cancel_sched_title: "Cancel Class", confirm_cancel_sched_msg: "Mark this class as CANCELLED and send notice to members?",
+    confirm_undo_cancel_title: "Undo Cancellation", confirm_undo_cancel_msg: "Restore this class to normal and remove the cancellation notice?",
     confirm_del_notice_title: "Delete Notice", confirm_del_notice_msg: "Delete this notice?",
     confirm_checkin_title: "Confirm Check-In", confirm_undo_title: "Undo Check-In", confirm_transfer_title: "Transfer Account",
     confirm_void_pay_title: "Cancel Payment", confirm_void_pay_msg: "Cancel this payment record and deduct the added passes?",
@@ -1644,8 +1675,12 @@ const i18n = {
     add_schedule_title: "クラス予定の登録", start_date: "日付", repeat_weeks: "繰り返し",
     start_time: "開始時間", end_time: "終了時間", category_label: "カテゴリー", status_type: "クラス種別",
     coach_in_charge: "担当コーチ（First Name）", note_optional: "備考（任意）",
-    save_schedule_btn: "予定を公開して通知を送る", current_schedule_list: "公開中のスケジュール一覧",
-    edit_sched_title: "スケジュールの変更（生徒に通知されます）", edit_att_title: "出席記録の修正（Owner / Co-owner限定）", special_2nd_flag: "本日の2クラス目（特例）",
+    also_post_notice_cb: "道場のお知らせ＆ベル通知にも掲載する",
+    save_schedule_btn: "予定を公開する", current_schedule_list: "公開中のスケジュール一覧",
+    edit_sched_title: "スケジュールの変更", edit_notify_mode_lbl: "お知らせ・ベル通知の扱い",
+    notify_mode_update: "お知らせ＆ベル通知を送る（誤った旧通知は自動上書き）",
+    notify_mode_clear: "ミス修正（お知らせ＆ベル通知を消去して予定のみ直す）",
+    edit_att_title: "出席記録の修正（Owner / Co-owner限定）", special_2nd_flag: "本日の2クラス目（特例）",
     fin_total_rev: "期間内 合計入金額", fin_attendance_count: "期間内 延べ出席数", fin_passes_sold: "発行回数券数", fin_pending_cash: "現金受け渡し待ち",
     fin_venue_breakdown: "練習場所別の売上・出席人数内訳",
     payment_ledger: "入金・回数券履歴（行をタップで詳細・スクショ確認）", audit_log_title: "コーチによる出席取消・回数調整の監査履歴",
@@ -1677,8 +1712,9 @@ const i18n = {
     already_checked_txt: "本日はすでに出席済みです（1日1回まで）", zero_pass_txt: "残数0回 - 回数券の更新をお願いします",
     confirm_del_venue_title: "練習場所の削除", confirm_del_venue_msg: "この練習場所を一覧から削除しますか？",
     confirm_del_student_title: "生徒の削除", confirm_del_student_msg: "この生徒を一覧から削除しますか？",
-    confirm_del_sched_title: "スケジュールの削除", confirm_del_sched_msg: "このスケジュールを削除しますか？",
-    confirm_cancel_sched_title: "クラスの休講", confirm_cancel_sched_msg: "このクラスを休講（CANCELLED）にし、生徒へ通知を送りますか？",
+    confirm_del_sched_title: "スケジュールの削除", confirm_del_sched_msg: "このスケジュールと連動するお知らせ・通知を削除しますか？",
+    confirm_cancel_sched_title: "クラスの休講", confirm_cancel_sched_msg: "このクラスを休講（CANCELLED）にし、生徒へお知らせ＆通知を送りますか？",
+    confirm_undo_cancel_title: "休講の取り消し", confirm_undo_cancel_msg: "このクラスを通常の開催に戻し、休講のお知らせ＆通知を消去しますか？",
     confirm_del_notice_title: "お知らせの削除", confirm_del_notice_msg: "このお知らせを削除しますか？",
     confirm_checkin_title: "出席の確認", confirm_undo_title: "出席の取り消し", confirm_transfer_title: "アカウント独立移行",
     confirm_void_pay_title: "入金記録の取り消し", confirm_void_pay_msg: "この入金記録を取り消し、追加された回数券を差し戻しますか？",
@@ -1724,8 +1760,12 @@ const i18n = {
     add_schedule_title: "إضافة موعد حصة", start_date: "التاريخ", repeat_weeks: "التكرار",
     start_time: "وقت البدء", end_time: "وقت الانتهاء", category_label: "الفئة", status_type: "النوع",
     coach_in_charge: "المدربون", note_optional: "ملاحظة (اختياري)",
-    save_schedule_btn: "نشر الجدول وإشعار الأعضاء", current_schedule_list: "الجدول المنشور",
-    edit_sched_title: "تعديل الجدول", edit_att_title: "تعديل سجل الحضور", special_2nd_flag: "حصة ثانية استثنائية",
+    also_post_notice_cb: "نشر في إعلانات النادي وإشعار الجرس أيضاً",
+    save_schedule_btn: "نشر الجدول", current_schedule_list: "الجدول المنشور",
+    edit_sched_title: "تعديل الجدول", edit_notify_mode_lbl: "إجراء الإشعارات",
+    notify_mode_update: "إرسال / تحديث الإعلان والجرس (يستبدل السابق)",
+    notify_mode_clear: "تصحيح خطأ (حذف الإعلان والجرس بصمت)",
+    edit_att_title: "تعديل سجل الحضور", special_2nd_flag: "حصة ثانية استثنائية",
     fin_total_rev: "إجمالي الإيرادات", fin_attendance_count: "عدد الحضور", fin_passes_sold: "الحصص المضافة", fin_pending_cash: "نقد بانتظار التسليم",
     fin_venue_breakdown: "تفاصيل الإيرادات والحضور حسب الموقع",
     payment_ledger: "سجل المدفوعات", audit_log_title: "سجل تعديلات المدربين",
@@ -1757,8 +1797,9 @@ const i18n = {
     already_checked_txt: "تم تسجيل الحضور اليوم (الحد الأقصى 1)", zero_pass_txt: "الرصيد 0 - يرجى تجديد الباقة",
     confirm_del_venue_title: "حذف الموقع", confirm_del_venue_msg: "هل تريد حذف هذا الموقع من القائمة؟",
     confirm_del_student_title: "حذف الطالب", confirm_del_student_msg: "هل تريد حذف هذا الطالب من القائمة؟",
-    confirm_del_sched_title: "حذف الجدول", confirm_del_sched_msg: "هل تريد حذف هذا الموعد؟",
+    confirm_del_sched_title: "حذف الجدول", confirm_del_sched_msg: "هل تريد حذف هذا الموعد والإشعار المرتبط به؟",
     confirm_cancel_sched_title: "إلغاء الحصة", confirm_cancel_sched_msg: "هل تريد إلغاء هذه الحصة وإشعار الأعضاء؟",
+    confirm_undo_cancel_title: "تراجع عن الإلغاء", confirm_undo_cancel_msg: "إعادة الحصة وحذف إشعار الإلغاء؟",
     confirm_del_notice_title: "حذف الإعلان", confirm_del_notice_msg: "هل تريد حذف هذا الإعلان؟",
     confirm_checkin_title: "تأكيد الحضور", confirm_undo_title: "إلغاء الحضور", confirm_transfer_title: "نقل الحساب",
     confirm_void_pay_title: "إلغاء الدفعة", confirm_void_pay_msg: "هل تريد إلغاء هذه الدفعة وخصم الحصص المضافة؟",
@@ -1798,8 +1839,8 @@ const demoDB = {
     }
   ],
   schedules: [
-    { id: 'sc1', event_date: getTodayRiyadh(), time_range: '4:00 PM - 5:00 PM', category_id: 'cat1', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'normal', note: 'Arrive 10 minutes early for warm-up.' },
-    { id: 'sc2', event_date: getTodayRiyadh(), time_range: '5:15 PM - 6:45 PM', category_id: 'cat2', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'special', note: 'Special sparring & technical session.' }
+    { id: 'sc1', event_date: getTodayRiyadh(), time_range: '4:00 PM - 5:00 PM', category_id: 'cat1', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'normal', note: 'Arrive 10 minutes early for warm-up.', updated_at: new Date().toISOString() },
+    { id: 'sc2', event_date: getTodayRiyadh(), time_range: '5:15 PM - 6:45 PM', category_id: 'cat2', venue_id: 'v1', coach_ids: ['c1', 'c2'], status_type: 'special', note: 'Special sparring & technical session.', updated_at: new Date().toISOString() }
   ],
   families: [
     { id: 'f1', parent_first_name: 'Faisal', parent_family_name: 'Al-Saud', phone: '0501234567', pin_code: '1234' }
@@ -1815,10 +1856,10 @@ const demoDB = {
     { id: 'p1', student_id: 's1', family_id: 'f1', venue_name: 'Flow Granada', student_name: 'Ahmed', classes_added: 10, amount_sar: 1500, payment_method: 'Cash', screenshot_url: '', received_by_role: 'owner', received_by_name: 'Daiki', handover_status: 'pending', created_at: new Date().toISOString() }
   ],
   announcements: [
-    { id: 'a1', title: 'Welcome & Check-in Reminder', body_en: 'Please scan the dojo QR code upon arrival before stepping onto the tatami.', body_ar: 'يرجى مسح رمز الاستجابة السريعة (QR) عند الوصول قبل الدخول إلى البساط.' }
+    { id: 'a1', linked_schedule_id: null, title: 'Welcome & Check-in Reminder', body_en: 'Please scan the dojo QR code upon arrival before stepping onto the tatami.', body_ar: 'يرجى مسح رمز الاستجابة السريعة (QR) عند الوصول قبل الدخول إلى البساط.', created_at: new Date().toISOString() }
   ],
   notifications: [
-    { id: 'n1', source_type: 'schedule', source_id: 'sc1', title: 'New Class Scheduled', body: 'Ages 6-12 @ Flow Granada (4:00 PM - 5:00 PM)', created_at: new Date().toISOString() }
+    { id: 'n1', source_type: 'notice', source_id: 'a1', title: 'Welcome & Check-in Reminder', body: 'Please scan the dojo QR code upon arrival before stepping onto the tatami.', created_at: new Date().toISOString() }
   ],
   audit_logs: []
 };
@@ -1927,7 +1968,7 @@ function renderGuides() {
 }
 
 // ============================================================================
-// DATA FETCHERS
+// DATA FETCHERS & SCHEDULE-LINKED NOTICE HELPERS
 // ============================================================================
 async function getCategories() {
   if (IS_DEMO) return demoDB.categories.filter(c => c.is_active);
@@ -1951,18 +1992,67 @@ async function getSchedules() {
 }
 async function getNotices() {
   if (IS_DEMO) return demoDB.announcements;
-  const { data } = await sb.from('announcements').select('*').order('is_pinned', { ascending: false });
+  const { data } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
   return data || [];
 }
 async function getNotifications() {
   if (IS_DEMO) return demoDB.notifications;
-  const { data } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
+  const { data } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(40);
   return data || [];
 }
 
+// Upsert or Clear Schedule-Linked Announcement & Bell Notification (Leaves zero trace when cleared!)
+async function upsertScheduleAnnouncementAndBell(scheduleId, title, bodyEn) {
+  if (IS_DEMO) {
+    demoDB.announcements = demoDB.announcements.filter(a => a.linked_schedule_id !== scheduleId);
+    demoDB.notifications = demoDB.notifications.filter(n => n.source_id !== scheduleId);
+    const annId = 'a_' + Date.now() + Math.random().toString(36).slice(2, 6);
+    demoDB.announcements.unshift({ id: annId, linked_schedule_id: scheduleId, title, body_en: bodyEn, body_ar: '', created_at: new Date().toISOString() });
+    demoDB.notifications.unshift({ id: 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), source_type: 'notice', source_id: scheduleId, title, body: bodyEn, created_at: new Date().toISOString() });
+  } else {
+    await sb.from('announcements').delete().eq('linked_schedule_id', scheduleId);
+    await sb.from('notifications').delete().eq('source_id', scheduleId);
+    await sb.from('announcements').insert({ linked_schedule_id: scheduleId, title, body_en: bodyEn });
+    await sb.from('notifications').insert({ source_type: 'notice', source_id: scheduleId, title, body: bodyEn });
+  }
+}
+
+async function removeScheduleAnnouncementAndBell(scheduleId) {
+  if (IS_DEMO) {
+    demoDB.announcements = demoDB.announcements.filter(a => a.linked_schedule_id !== scheduleId);
+    demoDB.notifications = demoDB.notifications.filter(n => n.source_id !== scheduleId);
+  } else {
+    await sb.from('announcements').delete().eq('linked_schedule_id', scheduleId);
+    await sb.from('notifications').delete().eq('source_id', scheduleId);
+  }
+}
+
 // ============================================================================
-// SCHEDULE CARD & COACH FULL NAME
+// SCHEDULE CARD & NEW BADGE AUTO-EXPIRY (Seen OR 3 Days Old)
 // ============================================================================
+function getSeenScheduleTokens() {
+  if (!currentFamily) return [];
+  try { return JSON.parse(localStorage.getItem(`seenSchedTokens_${currentFamily.id}`) || '[]'); } catch { return []; }
+}
+function setSeenScheduleTokens(tokens) {
+  if (currentFamily) localStorage.setItem(`seenSchedTokens_${currentFamily.id}`, JSON.stringify(tokens));
+}
+
+function getScheduleToken(s) {
+  return `${s.id}_${s.updated_at || s.created_at || s.event_date}`;
+}
+
+function isScheduleNewForMember(s) {
+  if (!currentFamily) return false;
+  const stamp = s.updated_at || s.created_at;
+  if (stamp) {
+    const ageMs = Date.now() - new Date(stamp).getTime();
+    if (ageMs > 3 * 24 * 60 * 60 * 1000) return false; // Auto-expire after 3 days
+  }
+  const seen = getSeenScheduleTokens();
+  return !seen.includes(getScheduleToken(s));
+}
+
 function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
   const cat = cats.find(c => c.id === s.category_id);
   const venue = venues.find(v => v.id === s.venue_id);
@@ -1994,6 +2084,17 @@ async function openScheduleDetailModal(schedId) {
   const [schedules, cats, venues, coaches] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches()]);
   const s = schedules.find(x => x.id === schedId);
   if (!s) return;
+
+  // Mark this specific schedule as seen immediately when tapped
+  if (currentFamily) {
+    const tokens = getSeenScheduleTokens();
+    const tok = getScheduleToken(s);
+    if (!tokens.includes(tok)) {
+      tokens.push(tok);
+      setSeenScheduleTokens(tokens);
+      renderMemberDashboard();
+    }
+  }
 
   const cat = cats.find(c => c.id === s.category_id);
   const venue = venues.find(v => v.id === s.venue_id);
@@ -2044,7 +2145,7 @@ async function openCoachProfileDetail(coachId) {
 }
 
 // ============================================================================
-// PUBLIC HOME RENDER (Full Name Next to Photo on PC & Mobile)
+// PUBLIC HOME RENDER
 // ============================================================================
 async function renderPublicHome() {
   const today = getTodayRiyadh();
@@ -2233,7 +2334,7 @@ function switchMemberTab(tab) {
       ? 'relative flex-1 flex flex-col items-center py-1 text-amber-400 font-bold'
       : 'relative flex-1 flex flex-col items-center py-1 text-slate-400 font-medium';
   });
-  if (tab === 'schedule') markScheduleNotificationsRead();
+  if (tab === 'schedule') markAllUpcomingSchedulesSeen();
 }
 
 function getReadNotifIds() {
@@ -2250,21 +2351,24 @@ async function renderMemberDashboard() {
   ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = displayParent);
   ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = currentFamily.phone);
 
-  const [notifs, cats, venues, coaches, allSchedules] = await Promise.all([getNotifications(), getCategories(), getVenues(), getCoaches(), getSchedules()]);
+  const [notifs, notices, cats, venues, coaches, allSchedules] = await Promise.all([getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules()]);
   const readIds = getReadNotifIds();
-  const unreadNotifs = notifs.filter(n => !readIds.includes(n.id));
-  const unreadSchedSourceIds = unreadNotifs.filter(n => n.source_type === 'schedule').map(n => n.source_id);
+  const today = getTodayRiyadh();
 
+  // Bell icon ONLY counts Dojo Notices (source_type === 'notice')
+  const noticeNotifs = notifs.filter(n => n.source_type === 'notice');
+  const unreadNotifs = noticeNotifs.filter(n => !readIds.includes(n.id));
   const badge = document.getElementById('bellUnreadBadge');
   if (unreadNotifs.length > 0) { badge.textContent = unreadNotifs.length; badge.classList.remove('hidden'); }
   else badge.classList.add('hidden');
 
-  const hasUnreadSched = unreadSchedSourceIds.length > 0;
-  document.getElementById('m-side-sched-new').classList.toggle('hidden', !hasUnreadSched);
-  document.getElementById('m-bot-sched-new').classList.toggle('hidden', !hasUnreadSched);
+  // Schedule tab NEW badge (based on unseen & < 3 days old)
+  const upcoming = allSchedules.filter(s => s.event_date >= today);
+  const hasAnyNewSched = upcoming.some(s => isScheduleNewForMember(s));
+  document.getElementById('m-side-sched-new').classList.toggle('hidden', !hasAnyNewSched);
+  document.getElementById('m-bot-sched-new').classList.toggle('hidden', !hasAnyNewSched);
 
   let students = [], attLogs = [], payLogs = [];
-  const today = getTodayRiyadh();
   if (IS_DEMO) {
     students = demoDB.students.filter(s => s.family_id === currentFamily.id && s.is_active !== false);
     attLogs = demoDB.attendance_logs.filter(l => l.family_id === currentFamily.id);
@@ -2278,6 +2382,7 @@ async function renderMemberDashboard() {
     payLogs = pRes.data || [];
   }
 
+  // 1. Registered Members Cards
   document.getElementById('memberStudentsList').innerHTML = students.map(s => {
     const checkedToday = attLogs.some(l => l.student_id === s.id && l.attended_date === today);
     const low = s.remaining_classes <= 1;
@@ -2300,13 +2405,26 @@ async function renderMemberDashboard() {
       </div>`;
   }).join('');
 
-  const upcoming = allSchedules.filter(s => s.event_date >= today);
+  // 2. Dojo Information (Right below Registered Members)
+  const noticesBox = document.getElementById('memberHomeAnnouncementsList');
+  if (notices.length) {
+    noticesBox.innerHTML = notices.slice(0, 3).map(n => `
+      <div onclick="openNotificationModal()" class="cursor-pointer p-3 rounded-xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition space-y-0.5">
+        <div class="font-bold text-xs text-slate-900">${n.title}</div>
+        <div class="text-xs text-slate-600 line-clamp-2">${n.body_en}</div>
+        ${n.body_ar ? `<div class="text-xs text-slate-500 pt-0.5 line-clamp-1" dir="rtl">${n.body_ar}</div>` : ''}
+      </div>`).join('');
+  } else {
+    noticesBox.innerHTML = '<p class="text-xs text-slate-400">No announcements at this time.</p>';
+  }
+
+  // 3. Upcoming Schedules
   document.getElementById('memberHomeScheduleList').innerHTML = upcoming.slice(0, 2)
-    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, unreadSchedSourceIds.includes(s.id))).join('') || '<p class="text-xs text-slate-400">No upcoming schedule.</p>';
+    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, isScheduleNewForMember(s))).join('') || '<p class="text-xs text-slate-400">No upcoming schedule.</p>';
 
   const filteredSched = selectedCalDate ? allSchedules.filter(s => s.event_date === selectedCalDate) : upcoming;
   document.getElementById('memberFullScheduleList').innerHTML = filteredSched
-    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, unreadSchedSourceIds.includes(s.id))).join('') || '<p class="text-xs text-slate-400">No classes on selected date.</p>';
+    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, isScheduleNewForMember(s))).join('') || '<p class="text-xs text-slate-400">No classes on selected date.</p>';
 
   const childSel = document.getElementById('histChildFilter');
   if (students.length >= 2) {
@@ -2345,6 +2463,18 @@ async function renderMemberDashboard() {
         </div>
       </div>`).join('')
     : '<p class="py-4 text-slate-400 text-center">No records found for this filter.</p>';
+}
+
+async function markAllUpcomingSchedulesSeen() {
+  if (!currentFamily) return;
+  const allSchedules = await getSchedules();
+  const tokens = getSeenScheduleTokens();
+  allSchedules.forEach(s => {
+    const tok = getScheduleToken(s);
+    if (!tokens.includes(tok)) tokens.push(tok);
+  });
+  setSeenScheduleTokens(tokens);
+  await renderMemberDashboard();
 }
 
 // Separate Child Account Migration
@@ -2448,7 +2578,7 @@ async function openMemberChildDetail(studentId) {
   openModal('memberChildDetailModal');
 }
 
-// Collapsible Calendar (Displays BOTH green class dot & red event/cancelled dot side-by-side)
+// Collapsible Calendar (2 Dots Side-by-Side: Green Class + Red Event/Cancelled)
 function toggleScheduleCalendar() {
   const box = document.getElementById('collapsibleCalendarBox');
   const isHidden = box.classList.contains('hidden');
@@ -2504,12 +2634,13 @@ async function selectCalDay(dateStr) {
   await renderMemberDashboard();
 }
 
-// Notifications
+// Notifications Modal (Only Dojo Notices)
 async function openNotificationModal() {
   const notifs = await getNotifications();
+  const noticeNotifs = notifs.filter(n => n.source_type === 'notice');
   const readIds = getReadNotifIds();
-  document.getElementById('notificationListBox').innerHTML = notifs.length
-    ? notifs.map(n => {
+  document.getElementById('notificationListBox').innerHTML = noticeNotifs.length
+    ? noticeNotifs.map(n => {
         const isUnread = !readIds.includes(n.id);
         return `
           <div onclick="markSingleNotifRead('${n.id}')" class="py-2.5 px-2 rounded-xl ${isUnread ? 'bg-amber-50/70' : ''} cursor-pointer">
@@ -2520,7 +2651,7 @@ async function openNotificationModal() {
             <p class="text-slate-600 mt-0.5">${n.body || ''}</p>
           </div>`;
       }).join('')
-    : '<p class="py-4 text-center text-slate-400">No notifications.</p>';
+    : '<p class="py-4 text-center text-slate-400">No announcements.</p>';
   openModal('notificationModal');
 }
 function markSingleNotifRead(id) {
@@ -2532,13 +2663,6 @@ async function markAllNotificationsRead() {
   setReadNotifIds(notifs.map(n => n.id));
   await renderMemberDashboard();
   closeModal('notificationModal');
-}
-async function markScheduleNotificationsRead() {
-  const notifs = await getNotifications();
-  const ids = getReadNotifIds();
-  notifs.filter(n => n.source_type === 'schedule').forEach(n => { if (!ids.includes(n.id)) ids.push(n.id); });
-  setReadNotifIds(ids);
-  await renderMemberDashboard();
 }
 
 // QR Check-in Flow
@@ -3034,7 +3158,7 @@ async function saveEditedAttendance() {
   showToast('Updated', 'Attendance record updated');
 }
 
-// Admin Check-in WITH Custom 3-Language Confirmation Modal
+// Admin Check-in
 async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpecialSecond) {
   if (currentRem <= 0) return showToast('0 Left', 'Add class pass first');
   const ok = await showCustomConfirm({
@@ -3069,7 +3193,7 @@ async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpec
   showToast('Checked In', `${studentName} (-1 class)`);
 }
 
-// Student Detail & Edit Modal (3-Language PIN Reset + Family Phone Sync + Transfer Child)
+// Student Detail & Edit Modal
 async function openStudentDetailModal(studentId) {
   if (!canEditStudents()) return;
   clearAllFormErrors('studentDetailModal', 'saveStDetailError');
@@ -3358,7 +3482,7 @@ async function submitManualAdjustment() {
   showToast('Adjusted', 'Logged in Audit History');
 }
 
-// Schedules Management: Horizontal Multi-Row Coach Chips + Duplicate / Change / Cancel / Delete
+// Schedules Management: Optional Notice & Bell + Undo Cancel + Zero-Trace Mistake Revert
 function togglePastSchedules() {
   showPastSchedulesFlag = !showPastSchedulesFlag;
   document.getElementById('togglePastSchedBtn').textContent = showPastSchedulesFlag ? 'Hide Past' : 'Show Past';
@@ -3383,6 +3507,7 @@ async function addSchedule() {
   const status_type = document.getElementById('schedStatus').value;
   const coach_ids = Array.from(document.querySelectorAll('.sched-coach-cb:checked')).map(cb => cb.value);
   const note = document.getElementById('schedNote').value.trim();
+  const alsoNotifyBell = document.getElementById('schedAlsoNotifyBell').checked;
 
   if (!startDate || !coach_ids.length) {
     return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), !startDate ? [dateEl] : []);
@@ -3391,6 +3516,7 @@ async function addSchedule() {
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
   const catName = cats.find(c => c.id === category_id)?.name || 'Class';
   const venueName = venues.find(v => v.id === venue_id)?.name || '';
+  const nowIso = new Date().toISOString();
 
   for (let w = 0; w < repeatWeeks; w++) {
     const d = new Date(startDate + 'T00:00:00');
@@ -3399,17 +3525,27 @@ async function addSchedule() {
 
     if (IS_DEMO) {
       const id = 'sc_' + Date.now() + w;
-      demoDB.schedules.push({ id, event_date, time_range, category_id, venue_id, coach_ids, status_type, note });
-      demoDB.notifications.unshift({ id: 'n_' + Date.now() + w, source_type: 'schedule', source_id: id, title: `New Schedule: ${catName}`, body: `${event_date} (${time_range}) @ ${venueName}`, created_at: new Date().toISOString() });
+      demoDB.schedules.push({ id, event_date, time_range, category_id, venue_id, coach_ids, status_type, note, updated_at: nowIso });
+      if (alsoNotifyBell) {
+        const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
+        const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+        await upsertScheduleAnnouncementAndBell(id, title, body);
+      }
     } else {
-      const { data: sc } = await sb.from('schedules').insert({ event_date, time_range, category_id, venue_id, coach_ids, status_type, note }).select().single();
-      if (sc) await sb.from('notifications').insert({ source_type: 'schedule', source_id: sc.id, title: `New Schedule: ${catName}`, body: `${event_date} (${time_range}) @ ${venueName}` });
+      const { data: sc } = await sb.from('schedules').insert({ event_date, time_range, category_id, venue_id, coach_ids, status_type, note, updated_at: nowIso }).select().single();
+      if (sc && alsoNotifyBell) {
+        const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
+        const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+        await upsertScheduleAnnouncementAndBell(sc.id, title, body);
+      }
     }
   }
   document.getElementById('schedNote').value = '';
   document.getElementById('schedRepeat').value = '1';
   document.getElementById('schedStatus').value = 'normal';
+  document.getElementById('schedAlsoNotifyBell').checked = false;
   await renderAdminSchedules();
+  await renderAdminSettings();
   showToast('Published', `${repeatWeeks} class(es) published`);
 }
 
@@ -3453,14 +3589,14 @@ async function openEditScheduleModal(schedId) {
   document.getElementById('editSchedDate').value = s.event_date;
   document.getElementById('editSchedNote').value = s.note || '';
   document.getElementById('editSchedStatus').value = s.status_type === 'special' ? 'special' : 'normal';
+  document.getElementById('editSchedNotifyMode').value = 'update_notice';
   document.getElementById('editSchedVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${v.id === s.venue_id ? 'selected' : ''}>${v.name}</option>`).join('');
   await syncEditSchedCategories(s.category_id);
 
-  // Horizontal Wrapping Chips for Coaches
   document.getElementById('editSchedCoachesBox').innerHTML = coaches.map(c => `
-    <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
-      <input type="checkbox" value="${c.id}" ${(s.coach_ids || []).includes(c.id) ? 'checked' : ''} class="edit-sched-coach-cb accent-slate-900 rounded" />
-      <span class="notranslate">${c.first_name}</span>
+    <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
+      <input type="checkbox" value="${c.id}" ${(s.coach_ids || []).includes(c.id) ? 'checked' : ''} class="edit-sched-coach-cb accent-slate-900 rounded shrink-0" />
+      <span class="truncate notranslate">${c.first_name}</span>
     </label>`).join('');
 
   const match = s.time_range.match(/(\d+):(\d+)\s*(AM|PM)\s*-\s*(\d+):(\d+)\s*(AM|PM)/i);
@@ -3492,23 +3628,33 @@ async function saveEditedSchedule() {
   const status_type = document.getElementById('editSchedStatus').value;
   const coach_ids = Array.from(document.querySelectorAll('.edit-sched-coach-cb:checked')).map(cb => cb.value);
   const note = document.getElementById('editSchedNote').value.trim();
+  const notifyMode = document.getElementById('editSchedNotifyMode').value;
 
   if (!event_date || !coach_ids.length) return;
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
   const catName = cats.find(c => c.id === category_id)?.name || 'Class';
   const venueName = venues.find(v => v.id === venue_id)?.name || '';
+  const nowIso = new Date().toISOString();
 
   if (IS_DEMO) {
     const idx = demoDB.schedules.findIndex(x => x.id === id);
-    if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id, category_id, coach_ids, note, status_type };
-    demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'schedule', source_id: id, title: `Schedule Changed: ${catName}`, body: `Updated to ${event_date} (${time_range}) @ ${venueName}`, created_at: new Date().toISOString() });
+    if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id, category_id, coach_ids, note, status_type, updated_at: nowIso };
   } else {
-    await sb.from('schedules').update({ event_date, time_range, venue_id, category_id, coach_ids, note, status_type }).eq('id', id);
-    await sb.from('notifications').insert({ source_type: 'schedule', source_id: id, title: `Schedule Changed: ${catName}`, body: `Updated to ${event_date} (${time_range}) @ ${venueName}` });
+    await sb.from('schedules').update({ event_date, time_range, venue_id, category_id, coach_ids, note, status_type, updated_at: nowIso }).eq('id', id);
   }
+
+  if (notifyMode === 'clear_notice') {
+    await removeScheduleAnnouncementAndBell(id);
+  } else {
+    const title = `Schedule Changed: ${catName}`;
+    const body = `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+    await upsertScheduleAnnouncementAndBell(id, title, body);
+  }
+
   closeModal('editScheduleModal');
   await renderAdminSchedules();
-  showToast('Changed', 'Schedule updated & members notified');
+  await renderAdminSettings();
+  showToast('Saved', notifyMode === 'clear_notice' ? 'Schedule fixed & notice cleared' : 'Schedule & notice updated');
 }
 
 async function cancelScheduleWithNotify(schedId) {
@@ -3525,16 +3671,40 @@ async function cancelScheduleWithNotify(schedId) {
   if (!s) return;
   const catName = cats.find(c => c.id === s.category_id)?.name || 'Class';
   const venueName = venues.find(v => v.id === s.venue_id)?.name || '';
+  const nowIso = new Date().toISOString();
 
   if (IS_DEMO) {
     s.status_type = 'cancelled';
-    demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'schedule', source_id: schedId, title: `CANCELLED: ${catName}`, body: `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`, created_at: new Date().toISOString() });
+    s.updated_at = nowIso;
   } else {
-    await sb.from('schedules').update({ status_type: 'cancelled' }).eq('id', schedId);
-    await sb.from('notifications').insert({ source_type: 'schedule', source_id: schedId, title: `CANCELLED: ${catName}`, body: `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.` });
+    await sb.from('schedules').update({ status_type: 'cancelled', updated_at: nowIso }).eq('id', schedId);
   }
+  await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
   await renderAdminSchedules();
+  await renderAdminSettings();
   showToast('Cancelled', 'Members notified');
+}
+
+async function undoCancelSchedule(schedId) {
+  const ok = await showCustomConfirm({
+    title: t('confirm_undo_cancel_title'),
+    message: t('confirm_undo_cancel_msg'),
+    confirmLabel: t('confirm_btn'),
+    isDanger: false
+  });
+  if (!ok) return;
+
+  const nowIso = new Date().toISOString();
+  if (IS_DEMO) {
+    const s = demoDB.schedules.find(x => x.id === schedId);
+    if (s) { s.status_type = 'normal'; s.updated_at = nowIso; }
+  } else {
+    await sb.from('schedules').update({ status_type: 'normal', updated_at: nowIso }).eq('id', schedId);
+  }
+  await removeScheduleAnnouncementAndBell(schedId);
+  await renderAdminSchedules();
+  await renderAdminSettings();
+  showToast('Restored', 'Class restored & notice removed');
 }
 
 async function deleteScheduleSilent(id) {
@@ -3548,13 +3718,13 @@ async function deleteScheduleSilent(id) {
 
   if (IS_DEMO) {
     demoDB.schedules = demoDB.schedules.filter(s => s.id !== id);
-    demoDB.notifications = demoDB.notifications.filter(n => !(n.source_type === 'schedule' && n.source_id === id));
   } else {
     await sb.from('schedules').delete().eq('id', id);
-    await sb.from('notifications').delete().eq('source_type', 'schedule').eq('source_id', id);
   }
+  await removeScheduleAnnouncementAndBell(id);
   await renderAdminSchedules();
-  showToast('Deleted', 'Entry removed');
+  await renderAdminSettings();
+  showToast('Deleted', 'Entry & linked notice removed');
 }
 
 async function renderAdminSchedules() {
@@ -3562,11 +3732,11 @@ async function renderAdminSchedules() {
   const [allList, cats, venues, coaches] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches()]);
   const list = showPastSchedulesFlag ? allList : allList.filter(s => s.event_date >= today);
 
-  // Horizontal Wrapping Chips for Coaches (Prevents vertical bloat)
+  // Horizontal Grid Chips for Coaches (3 columns on PC, 2 on mobile)
   document.getElementById('schedCoachesCheckboxes').innerHTML = coaches.map(c => `
-    <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
-      <input type="checkbox" value="${c.id}" checked class="sched-coach-cb accent-slate-900 rounded" />
-      <span class="notranslate">${c.first_name}</span>
+    <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
+      <input type="checkbox" value="${c.id}" checked class="sched-coach-cb accent-slate-900 rounded shrink-0" />
+      <span class="truncate notranslate">${c.first_name}</span>
     </label>`).join('');
 
   document.getElementById('adminSchedulesList').innerHTML = list.length
@@ -3587,7 +3757,9 @@ async function renderAdminSchedules() {
             <div class="flex items-center gap-1.5 flex-wrap">
               <button onclick="duplicateScheduleToForm('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold notranslate">Duplicate</button>
               <button onclick="openEditScheduleModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold notranslate">Change</button>
-              ${!isCancelled ? `<button onclick="cancelScheduleWithNotify('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold notranslate">Cancel</button>` : ''}
+              ${isCancelled
+                ? `<button onclick="undoCancelSchedule('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold notranslate">Undo Cancel</button>`
+                : `<button onclick="cancelScheduleWithNotify('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold notranslate">Cancel</button>`}
               <button onclick="deleteScheduleSilent('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold notranslate">Delete</button>
             </div>
           </div>`;
@@ -4119,7 +4291,7 @@ async function addNotice() {
 
   if (IS_DEMO) {
     const id = 'a_' + Date.now();
-    demoDB.announcements.unshift({ id, title, body_en, body_ar });
+    demoDB.announcements.unshift({ id, linked_schedule_id: null, title, body_en, body_ar, created_at: new Date().toISOString() });
     demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'notice', source_id: id, title, body: body_en, created_at: new Date().toISOString() });
   } else {
     const { data: n } = await sb.from('announcements').insert({ title, body_en, body_ar }).select().single();
@@ -4141,11 +4313,17 @@ async function deleteNotice(id) {
   if (!ok) return;
 
   if (IS_DEMO) {
+    const target = demoDB.announcements.find(a => a.id === id);
+    const linkSchedId = target?.linked_schedule_id;
     demoDB.announcements = demoDB.announcements.filter(a => a.id !== id);
-    demoDB.notifications = demoDB.notifications.filter(n => !(n.source_type === 'notice' && n.source_id === id));
+    demoDB.notifications = demoDB.notifications.filter(n => n.source_id !== id && (!linkSchedId || n.source_id !== linkSchedId));
   } else {
+    const { data: target } = await sb.from('announcements').select('linked_schedule_id').eq('id', id).maybeSingle();
     await sb.from('announcements').delete().eq('id', id);
-    await sb.from('notifications').delete().eq('source_type', 'notice').eq('source_id', id);
+    await sb.from('notifications').delete().eq('source_id', id);
+    if (target?.linked_schedule_id) {
+      await sb.from('notifications').delete().eq('source_id', target.linked_schedule_id);
+    }
   }
   await renderAdminSettings();
   await renderPublicHome();
