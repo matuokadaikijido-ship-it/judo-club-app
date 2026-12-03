@@ -6,6 +6,7 @@
   <title>JAPAN JUDO CLUB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body {
       background-color: #070b14;
@@ -13,9 +14,17 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.16);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
     }
   </style>
 </head>
@@ -24,10 +33,10 @@
   <!-- ==================== HEADER ==================== -->
   <header class="sticky top-0 z-40 bg-[#070b14]/95 border-b border-slate-800 px-3 sm:px-6 py-3">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <!-- Left: Emblem + Large Brand Title (No Demo Preview) -->
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-9 h-7 sm:w-11 sm:h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow">
-          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-rose-600 block"></span>
+      <!-- Left: Flag Emblem + Large Brand Title (No Demo Preview) -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <div class="w-10 h-7 sm:w-12 sm:h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow">
+          <span class="w-4 h-4 sm:w-4.5 sm:h-4.5 rounded-full bg-rose-600 block"></span>
         </div>
         <h1 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white whitespace-nowrap truncate">
           JAPAN JUDO CLUB
@@ -40,13 +49,14 @@
         <button
           id="headerBellBtn"
           type="button"
-          onclick="toggleNotifications()"
+          onclick="openNotificationModal()"
           class="hidden relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-slate-200 transition"
           aria-label="Notifications"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
+          <span id="notifBadgeDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
 
         <!-- Language Dropdown -->
@@ -61,7 +71,7 @@
           <option value="ar">عربي</option>
         </select>
 
-        <!-- Info / Guide Button -->
+        <!-- Guide / Info Button -->
         <button
           type="button"
           onclick="openGuideModal()"
@@ -80,32 +90,37 @@
   <!-- ==================== MAIN CONTAINER ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
 
-    <!-- LOGIN VIEW -->
+    <!-- ==================== 1. LOGIN & PUBLIC VIEW ==================== -->
     <section id="loginSection" class="max-w-md mx-auto space-y-6">
       <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800">
         <button
           id="tabMemberLogin"
           type="button"
           onclick="switchLoginMode('member')"
-          class="flex-1 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition"
+          data-i18n="memberLoginTab"
+          class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition"
         >
-          Member Login
+          会員ログイン / チェックイン
         </button>
         <button
           id="tabStaffLogin"
           type="button"
           onclick="switchLoginMode('staff')"
-          class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition"
+          data-i18n="staffLoginTab"
+          class="flex-1 py-2.5 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition"
         >
-          Staff / Coach Login
+          コーチ・管理画面
         </button>
       </div>
 
-      <!-- Member Login Form (Enter key on PC >= 1024px) -->
+      <!-- Member Login Box (PC >= 1024px Enter key enabled) -->
       <div id="memberLoginBox" class="glass-card rounded-2xl p-6 space-y-4">
-        <h2 class="text-lg font-bold text-white">Member Login</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white" data-i18n="memberPortalTitle">会員ポータル / 出席チェックイン</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">PIN 4桁</span>
+        </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="phoneLabel">電話番号</label>
           <input
             id="memberPhoneInput"
             type="text"
@@ -114,7 +129,7 @@
           />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">4-Digit PIN</label>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="pinLabel">4桁PINコード</label>
           <input
             id="memberPinInput"
             type="password"
@@ -123,25 +138,25 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
           />
         </div>
+        <p id="memberLoginError" class="hidden text-xs text-rose-400"></p>
         <button
           type="button"
           onclick="handleMemberLogin()"
+          data-i18n="loginBtn"
           class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition"
         >
-          Login as Member
+          ログイン
         </button>
       </div>
 
-      <!-- Staff Login Form (Enter key on PC >= 1024px) -->
+      <!-- Staff Login Box (PC >= 1024px Enter key enabled) -->
       <div id="staffLoginBox" class="hidden glass-card rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-white">Coach & Admin Login</h2>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">
-            Initial PIN: 0000
-          </span>
+          <h2 class="text-lg font-bold text-white" data-i18n="staffLoginTitle">コーチ・管理者ログイン</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">初回PIN: 0000</span>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Email</label>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="emailLabel">メールアドレス</label>
           <input
             id="staffEmailInput"
             type="email"
@@ -150,11 +165,11 @@
           />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Password or PIN</label>
+          <label class="block text-xs text-slate-400 mb-1" data-i18n="passwordOrPinLabel">パスワード または PIN</label>
           <input
             id="staffSecretInput"
             type="password"
-            placeholder="Password or 0000"
+            placeholder="パスワード または 0000"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
           />
         </div>
@@ -162,160 +177,302 @@
         <button
           type="button"
           onclick="handleStaffLogin()"
+          data-i18n="adminLoginBtn"
           class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition"
         >
-          Login to Admin
+          管理画面へログイン
         </button>
       </div>
     </section>
 
-    <!-- ADMIN DASHBOARD VIEW -->
+    <!-- ==================== 2. MEMBER PORTAL VIEW ==================== -->
+    <section id="memberPortalSection" class="hidden max-w-2xl mx-auto space-y-6">
+      <div class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-xs text-amber-400 font-bold uppercase">Member Card</div>
+          <h2 id="mpMemberName" class="text-2xl font-extrabold text-white mt-0.5">-</h2>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-300">
+            <span id="mpMemberBelt" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700">White Belt</span>
+            <span id="mpMemberCategory" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700">Adults</span>
+            <span id="mpMemberStatus" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Active</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="handleLogout()"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 text-xs font-bold"
+        >
+          ログアウト
+        </button>
+      </div>
+
+      <!-- Self Check-In -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <h3 class="text-base font-bold text-white">本日のクラス出席チェックイン</h3>
+        <div id="mpClassList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Attendance History -->
+      <div class="glass-card rounded-2xl p-6 space-y-3">
+        <h3 class="text-base font-bold text-white">出席履歴</h3>
+        <div id="mpAttendanceHistory" class="space-y-2 text-xs text-slate-300"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ADMIN DASHBOARD VIEW ==================== -->
     <section id="adminSection" class="hidden">
       <div class="flex flex-col lg:flex-row gap-6">
         <!-- Sidebar -->
         <aside class="lg:w-64 shrink-0 glass-card rounded-2xl p-3 space-y-1.5 h-fit">
-          <div class="px-3 py-2 border-b border-slate-800 mb-2">
+          <div class="px-3 py-2.5 border-b border-slate-800 mb-2">
             <div id="currentStaffName" class="font-bold text-white text-sm">Daiki Matsuoka</div>
             <div class="flex items-center gap-2 mt-1">
-              <span id="currentStaffRoleBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold uppercase">
+              <span id="currentStaffRoleBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold uppercase">
                 owner
               </span>
               <span id="currentStaffEmail" class="text-[11px] text-slate-400 truncate"></span>
             </div>
           </div>
 
-          <button
-            type="button"
-            onclick="switchAdminTab('schedules')"
-            data-admin-tab="schedules"
-            class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950"
-          >
-            <span>Schedules</span>
+          <button type="button" onclick="switchAdminTab('dashboard')" data-admin-tab="dashboard" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            <span data-i18n="navDashboard">ダッシュボード</span>
           </button>
 
-          <button
-            type="button"
-            onclick="switchAdminTab('settings')"
-            data-admin-tab="settings"
-            class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800"
-          >
-            <!-- Standard Gear Icon -->
+          <button type="button" onclick="switchAdminTab('members')" data-admin-tab="members" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span data-i18n="navMembers">会員管理</span>
+          </button>
+
+          <button type="button" onclick="switchAdminTab('attendance')" data-admin-tab="attendance" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+            <span data-i18n="navAttendance">出席管理</span>
+          </button>
+
+          <button type="button" onclick="switchAdminTab('schedules')" data-admin-tab="schedules" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            <span data-i18n="navSchedules">スケジュール</span>
+          </button>
+
+          <button type="button" onclick="switchAdminTab('finance')" data-admin-tab="finance" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span data-i18n="navFinance">会費・売上管理</span>
+          </button>
+
+          <button type="button" onclick="switchAdminTab('qr')" data-admin-tab="qr" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
+            <span data-i18n="navQr">QRコード</span>
+          </button>
+
+          <button type="button" onclick="switchAdminTab('settings')" data-admin-tab="settings" class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800">
+            <!-- Clear Gear Icon -->
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <span>Settings</span>
+            <span data-i18n="navSettings">設定</span>
           </button>
 
-          <button
-            type="button"
-            onclick="handleLogout()"
-            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:bg-rose-950/40 mt-2"
-          >
-            <span>Logout</span>
+          <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:bg-rose-950/40 mt-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+            <span data-i18n="navLogout">ログアウト</span>
           </button>
         </aside>
 
-        <!-- Content Area -->
+        <!-- Main Tab Content -->
         <div class="flex-1 space-y-6">
 
-          <!-- TAB 1: SCHEDULES -->
-          <div id="tabContentSchedules" class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-bold text-white">Class Schedules</h2>
-              <div class="flex items-center gap-2">
-                <input
-                  id="newScheduleTitleInput"
-                  type="text"
-                  placeholder="New class title"
-                  class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
-                />
-                <button
-                  type="button"
-                  onclick="addScheduleItem()"
-                  class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-sm font-bold"
-                >
-                  + Add
-                </button>
+          <!-- TAB: DASHBOARD -->
+          <div id="tabContentDashboard" class="space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs text-slate-400">総会員数</div>
+                <div id="statTotalMembers" class="text-2xl font-extrabold text-white mt-1">0</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs text-slate-400">有効会員</div>
+                <div id="statActiveMembers" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs text-slate-400">本日の出席数</div>
+                <div id="statTodayAttendance" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
+              </div>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs text-slate-400">今月の売上 (SAR)</div>
+                <div id="statMonthlyRevenue" class="text-2xl font-extrabold text-sky-400 mt-1">0</div>
               </div>
             </div>
 
-            <div id="scheduleList" class="space-y-2.5"></div>
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-white">最近の出席・チェックイン記録</h3>
+              <div id="dashboardRecentLogs" class="space-y-2 text-xs text-slate-300"></div>
+            </div>
           </div>
 
-          <!-- TAB 2: SETTINGS -->
-          <div id="tabContentSettings" class="hidden space-y-6">
-
-            <!-- Password Change Card -->
-            <div class="glass-card rounded-2xl p-5 space-y-3">
-              <h3 class="text-base font-bold text-white">Change Password</h3>
-              <p class="text-xs text-slate-400">
-                Requires 8+ characters, at least 1 uppercase letter (A-Z), 1 lowercase letter (a-z), and 1 digit (0-9).
-              </p>
-              <div class="grid sm:grid-cols-2 gap-3">
-                <input
-                  id="newPasswordInput"
-                  type="password"
-                  placeholder="New password (e.g. JudoClub1)"
-                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
-                />
-                <input
-                  id="confirmPasswordInput"
-                  type="password"
-                  placeholder="Confirm new password"
-                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
-                />
+          <!-- TAB: MEMBERS -->
+          <div id="tabContentMembers" class="hidden space-y-6">
+            <!-- Add Member Form (No Enter submit) -->
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <h2 class="text-lg font-bold text-white">新規会員登録</h2>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <input id="newMemberName" type="text" placeholder="氏名 (Full Name)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <input id="newMemberPhone" type="text" placeholder="電話番号 (05XXXXXXXX)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <input id="newMemberPin" type="text" maxlength="4" placeholder="4桁PIN (例: 1234)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <select id="newMemberCategory" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                  <option value="Kids (6-8)">Kids (6-8)</option>
+                  <option value="Youth (9-14)">Youth (9-14)</option>
+                  <option value="Adults (15+)" selected>Adults (15+)</option>
+                </select>
+                <select id="newMemberBelt" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                  <option value="White">白帯 (White)</option>
+                  <option value="Yellow">黄帯 (Yellow)</option>
+                  <option value="Orange">橙帯 (Orange)</option>
+                  <option value="Green">緑帯 (Green)</option>
+                  <option value="Blue">青帯 (Blue)</option>
+                  <option value="Brown">茶帯 (Brown)</option>
+                  <option value="Black">黒帯 (Black)</option>
+                </select>
+                <select id="newMemberPlan" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                  <option value="Monthly (500 SAR)">月額プラン (500 SAR)</option>
+                  <option value="3 Months (1350 SAR)">3ヶ月プラン (1350 SAR)</option>
+                  <option value="Drop-in (80 SAR)">ビジター (80 SAR)</option>
+                </select>
               </div>
-              <p id="passwordChangeMsg" class="text-xs hidden"></p>
-              <button
-                type="button"
-                onclick="handleChangePassword()"
-                class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold"
-              >
-                Update Password
+              <button type="button" onclick="handleAddMember()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">
+                + 会員を追加
               </button>
             </div>
 
-            <!-- Add Coach & Auto-Generate Password Card -->
+            <!-- Member Search & List -->
             <div class="glass-card rounded-2xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">Add Coach</h3>
-                <span class="text-xs text-slate-400">Owner: 1 fixed / Co-Owner: max 1</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-white">会員一覧</h3>
+                <input id="memberSearchInput" type="text" oninput="renderMembersList()" placeholder="名前・電話番号で検索..." class="px-3.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              </div>
+              <div id="membersListContainer" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- TAB: ATTENDANCE -->
+          <div id="tabContentAttendance" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-white">出席チェック・記録</h2>
+                <input id="attendanceDateInput" type="date" onchange="renderAttendanceTab()" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
               </div>
               <div class="grid sm:grid-cols-3 gap-3">
-                <input
-                  id="coachNameInput"
-                  type="text"
-                  placeholder="Coach name (e.g. Koji)"
-                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
-                />
-                <input
-                  id="coachEmailInput"
-                  type="email"
-                  placeholder="coach@example.com"
-                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
-                />
-                <select
-                  id="coachRoleSelect"
-                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
-                >
-                  <option value="coach">Coach</option>
-                  <option value="co_owner">Co-Owner (Max 1)</option>
+                <select id="attMemberSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select>
+                <select id="attClassSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select>
+                <button type="button" onclick="handleRecordAttendance()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">
+                  出席を記録する
+                </button>
+              </div>
+              <div id="attendanceRecordsList" class="space-y-2 pt-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB: SCHEDULES -->
+          <div id="tabContentSchedules" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <h2 class="text-lg font-bold text-white">クラススケジュール管理</h2>
+              <div class="grid sm:grid-cols-4 gap-3">
+                <select id="schedDayInput" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                  <option value="Friday">金曜日 (Friday)</option>
+                  <option value="Saturday">土曜日 (Saturday)</option>
+                  <option value="Sunday">日曜日 (Sunday)</option>
+                  <option value="Monday">月曜日 (Monday)</option>
+                  <option value="Tuesday">火曜日 (Tuesday)</option>
+                  <option value="Wednesday">水曜日 (Wednesday)</option>
+                  <option value="Thursday">木曜日 (Thursday)</option>
+                </select>
+                <input id="schedTimeInput" type="text" placeholder="時間 (例: 16:00 - 17:00)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <input id="schedTitleInput" type="text" placeholder="クラス名 (例: Kids Judo 6-8)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <button type="button" onclick="addScheduleItem()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">
+                  + クラス追加
+                </button>
+              </div>
+              <div id="scheduleList" class="space-y-2.5 pt-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB: FINANCE -->
+          <div id="tabContentFinance" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <h2 class="text-lg font-bold text-white">会費・支払い記録</h2>
+              <div class="grid sm:grid-cols-4 gap-3">
+                <select id="finMemberSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select>
+                <input id="finAmountInput" type="number" placeholder="金額 (SAR)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <select id="finMethodSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                  <option value="Mada / Card">Mada / Card</option>
+                  <option value="Cash">現金 (Cash)</option>
+                  <option value="Bank Transfer">銀行振込</option>
+                </select>
+                <button type="button" onclick="handleAddPayment()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">
+                  + 入金を記録
+                </button>
+              </div>
+              <div id="paymentsList" class="space-y-2 pt-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB: QR CODE -->
+          <div id="tabContentQr" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+              <h2 class="text-lg font-bold text-white">道場チェックイン用 QRコード</h2>
+              <p class="text-xs text-slate-400">本番URLを確定した状態で QRコードを生成・印刷して道場受付に設置してください。</p>
+              <div class="flex flex-wrap gap-2">
+                <input id="qrTargetUrlInput" type="text" class="flex-1 min-w-[240px] px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <button type="button" onclick="generateDojoQr()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">
+                  QR再生成
+                </button>
+              </div>
+              <div class="p-4 bg-white rounded-2xl w-fit mx-auto">
+                <div id="dojoQrBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: SETTINGS -->
+          <div id="tabContentSettings" class="hidden space-y-6">
+            <!-- Password Change -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-white">パスワード変更</h3>
+              <p class="text-xs text-slate-400">
+                8文字以上で、英語の大文字（A-Z）・小文字（a-z）・数字（0-9）をすべて含むパスワードを設定してください。
+              </p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <input id="newPasswordInput" type="password" placeholder="新しいパスワード (例: JudoClub1)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <input id="confirmPasswordInput" type="password" placeholder="新しいパスワード（確認）" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+              </div>
+              <p id="passwordChangeMsg" class="text-xs hidden"></p>
+              <button type="button" onclick="handleChangePassword()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">
+                パスワードを変更する
+              </button>
+            </div>
+
+            <!-- Add Coach & Role Management -->
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-white">コーチ追加・権限管理</h3>
+                <span class="text-xs text-slate-400">オーナー: 1名固定 / 共同オーナー: 最大1名</span>
+              </div>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <input id="coachNameInput" type="text" placeholder="コーチ名 (例: Koji)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <input id="coachEmailInput" type="email" placeholder="coach@example.com" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+                <select id="coachRoleSelect" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                  <option value="coach">コーチ (Coach)</option>
+                  <option value="co_owner">共同オーナー (Co-Owner / 最大1名)</option>
                 </select>
               </div>
-              <button
-                type="button"
-                onclick="handleAddCoach()"
-                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold"
-              >
-                Add Coach & Generate Password
+              <button type="button" onclick="handleAddCoach()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">
+                コーチを追加して初期パスワード発行
               </button>
 
               <!-- Issued Credential Box -->
               <div id="issuedCredentialBox" class="hidden p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-1.5">
-                <div class="text-xs font-bold text-amber-400">Issued Credentials</div>
-                <div class="text-xs text-slate-200">Email: <span id="issuedEmailText" class="font-mono select-all"></span></div>
-                <div class="text-xs text-slate-200">Password: <span id="issuedPasswordText" class="font-mono text-amber-300 select-all"></span></div>
+                <div class="text-xs font-bold text-amber-400">発行されたログイン情報（コーチへ共有してください）</div>
+                <div class="text-xs text-slate-200">メールアドレス: <span id="issuedEmailText" class="font-mono select-all"></span></div>
+                <div class="text-xs text-slate-200">初期パスワード: <span id="issuedPasswordText" class="font-mono text-amber-300 select-all"></span></div>
               </div>
 
               <!-- Coaches List -->
@@ -323,21 +480,17 @@
             </div>
 
             <!-- Owner-Only Dangerous Actions -->
-            <div class="glass-card rounded-2xl p-5 border-rose-500/30 space-y-3">
-              <h3 class="text-base font-bold text-rose-400">Owner Only: Reset All Data</h3>
+            <div id="ownerDangerZone" class="glass-card rounded-2xl p-5 border-rose-500/30 space-y-3">
+              <h3 class="text-base font-bold text-rose-400">オーナー専用: 全データ初期化</h3>
               <p class="text-xs text-slate-400">
-                Only the sole owner (matuokadaikijido@gmail.com) can reset all data.
+                全データの初期化はオーナー（matuokadaikijido@gmail.com）のみ実行できます。
               </p>
-              <button
-                type="button"
-                onclick="handleResetAllData()"
-                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold"
-              >
-                Reset All Data
+              <button type="button" onclick="handleResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">
+                全データを初期化する
               </button>
             </div>
-
           </div>
+
         </div>
       </div>
     </section>
@@ -350,20 +503,11 @@
       <h4 id="ccTitle" class="text-base font-bold text-white"></h4>
       <p id="ccMessage" class="text-xs text-slate-300"></p>
       <div class="flex gap-2.5 pt-2">
-        <button
-          type="button"
-          onclick="closeCustomConfirm(false)"
-          class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold"
-        >
-          Cancel
+        <button type="button" onclick="closeCustomConfirm(false)" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">
+          キャンセル
         </button>
-        <button
-          id="ccConfirmBtn"
-          type="button"
-          onclick="closeCustomConfirm(true)"
-          class="flex-1 py-2 rounded-xl text-sm font-bold"
-        >
-          Confirm
+        <button id="ccConfirmBtn" type="button" onclick="closeCustomConfirm(true)" class="flex-1 py-2 rounded-xl text-sm font-bold">
+          実行する
         </button>
       </div>
     </div>
@@ -373,51 +517,130 @@
   <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="max-w-md w-full glass-card rounded-2xl p-6 space-y-3">
       <div class="flex items-center justify-between">
-        <h4 class="font-bold text-white">JAPAN JUDO CLUB Guide</h4>
+        <h4 class="font-bold text-white">JAPAN JUDO CLUB 使い方ガイド</h4>
         <button type="button" onclick="closeGuideModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Initial owner login uses <strong>matuokadaikijido@gmail.com</strong> and PIN <strong>0000</strong>.
-        Update your password in Settings using uppercase letters, lowercase letters, and numbers.
-      </p>
+      <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+        <li>オーナー初回ログインは <strong>matuokadaikijido@gmail.com</strong> と PIN <strong>0000</strong> でログインします。</li>
+        <li>ログイン後は「設定」タブから大文字・小文字・数字を含むパスワードへ変更できます。</li>
+        <li>「設定」のコーチ追加から新しいコーチを登録すると、初期パスワードが自動発行されます。</li>
+      </ul>
     </div>
   </div>
 
+  <!-- ==================== NOTIFICATION MODAL ==================== -->
+  <div id="notificationModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="max-w-md w-full glass-card rounded-2xl p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-bold text-white">お知らせ・通知</h4>
+        <button type="button" onclick="closeNotificationModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div id="notificationListBox" class="space-y-2 text-xs text-slate-300"></div>
+    </div>
+  </div>
   <script>
     // ==================== SUPABASE CONFIG ====================
-    const SUPABASE_URL = window.SUPABASE_URL || 'https://YOUR_PROJECT_ID.supabase.co';
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://zkzbyuplvjjwdtykcnbl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_XprsD5QfNy9RKQj5TDe-vg_2ygWQUFh';
+
     const OWNER_EMAIL = 'matuokadaikijido@gmail.com';
     const INITIAL_OWNER_PIN = '0000';
 
     let sbClient = null;
-    if (
-      typeof window.supabase !== 'undefined' &&
-      !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
-      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
-    ) {
+    if (typeof window.supabase !== 'undefined' && SUPABASE_URL && SUPABASE_ANON_KEY) {
       sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
+    // ==================== I18N DICTIONARY ====================
+    const I18N = {
+      ja: {
+        memberLoginTab: '会員ログイン / チェックイン',
+        staffLoginTab: 'コーチ・管理画面',
+        memberPortalTitle: '会員ポータル / 出席チェックイン',
+        phoneLabel: '電話番号',
+        pinLabel: '4桁PINコード',
+        loginBtn: 'ログイン',
+        staffLoginTitle: 'コーチ・管理者ログイン',
+        emailLabel: 'メールアドレス',
+        passwordOrPinLabel: 'パスワード または PIN',
+        adminLoginBtn: '管理画面へログイン',
+        navDashboard: 'ダッシュボード',
+        navMembers: '会員管理',
+        navAttendance: '出席管理',
+        navSchedules: 'スケジュール',
+        navFinance: '会費・売上管理',
+        navQr: 'QRコード',
+        navSettings: '設定',
+        navLogout: 'ログアウト'
+      },
+      en: {
+        memberLoginTab: 'Member Login / Check-in',
+        staffLoginTab: 'Coach & Admin',
+        memberPortalTitle: 'Member Portal / Check-in',
+        phoneLabel: 'Phone Number',
+        pinLabel: '4-Digit PIN',
+        loginBtn: 'Login',
+        staffLoginTitle: 'Coach & Admin Login',
+        emailLabel: 'Email',
+        passwordOrPinLabel: 'Password or PIN',
+        adminLoginBtn: 'Login to Admin',
+        navDashboard: 'Dashboard',
+        navMembers: 'Members',
+        navAttendance: 'Attendance',
+        navSchedules: 'Schedules',
+        navFinance: 'Finance',
+        navQr: 'QR Code',
+        navSettings: 'Settings',
+        navLogout: 'Logout'
+      },
+      ar: {
+        memberLoginTab: 'دخول الأعضاء / الحضور',
+        staffLoginTab: 'المدربين والإدارة',
+        memberPortalTitle: 'بوابة الأعضاء / تسجيل الحضور',
+        phoneLabel: 'رقم الجوال',
+        pinLabel: 'رمز PIN من 4 أرقام',
+        loginBtn: 'تسجيل الدخول',
+        staffLoginTitle: 'دخول المدربين والإدارة',
+        emailLabel: 'البريد الإلكتروني',
+        passwordOrPinLabel: 'كلمة المرور أو PIN',
+        adminLoginBtn: 'دخول لوحة الإدارة',
+        navDashboard: 'لوحة التحكم',
+        navMembers: 'الأعضاء',
+        navAttendance: 'الحضور',
+        navSchedules: 'الجدول',
+        navFinance: 'المالية',
+        navQr: 'رمز QR',
+        navSettings: 'الإعدادات',
+        navLogout: 'تسجيل الخروج'
+      }
+    };
+
     // ==================== STATE ====================
-    const STORAGE_KEY = 'jjc_state_v1';
+    const STORAGE_KEY = 'jjc_dojo_full_state_v1';
     const defaultState = {
       lang: 'ja',
-      currentUser: null,
-      schedules: [
-        { id: 1, title: 'Kids Judo (Ages 6-8)', status: 'active' },
-        { id: 2, title: 'Youth & Adults Randori', status: 'active' }
-      ],
+      currentUser: null,   // { type: 'staff' | 'member', id, name, email, role }
       coaches: [
         {
-          id: 'owner-daiki',
-          name: 'Daiki Matsuoka',
+          id: '1be3e248-d621-4a6a-bb68-a24273500850',
+          name: 'Daiki',
           email: OWNER_EMAIL,
           role: 'owner',
           pin: INITIAL_OWNER_PIN,
           password: null,
           mustChangePassword: false
         }
+      ],
+      members: [],
+      schedules: [
+        { id: 1, day: 'Friday', time: '16:00 - 17:00', title: 'Kids Judo (Ages 6-8)', status: 'active' },
+        { id: 2, day: 'Friday', time: '17:15 - 18:30', title: 'Youth Judo (Ages 9-14)', status: 'active' },
+        { id: 3, day: 'Friday', time: '18:45 - 20:15', title: 'Adults & Open Randori (15+)', status: 'active' }
+      ],
+      attendance: [],
+      payments: [],
+      notifications: [
+        { id: 1, text: 'JAPAN JUDO CLUB システムの準備が完了しました。', date: '2026-12-03' }
       ]
     };
 
@@ -429,10 +652,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
-        const merged = {
-          ...structuredClone(defaultState),
-          ...parsed
-        };
+        const merged = { ...structuredClone(defaultState), ...parsed };
         merged.coaches = normalizeCoaches(
           Array.isArray(parsed.coaches) && parsed.coaches.length > 0
             ? parsed.coaches
@@ -442,6 +662,11 @@
       } catch {
         return structuredClone(defaultState);
       }
+    }
+
+    function saveState() {
+      appState.coaches = normalizeCoaches(appState.coaches);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     }
 
     function normalizeCoaches(list) {
@@ -481,98 +706,103 @@
       return result;
     }
 
-    function saveState() {
-      appState.coaches = normalizeCoaches(appState.coaches);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    }
-
     function escapeHtml(str) {
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    async function syncCoachesFromSupabase() {
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    // ==================== SUPABASE SYNC ====================
+    async function syncFromSupabase() {
       if (!sbClient) return;
       try {
-        const { data, error } = await sbClient
+        const { data: coachesData } = await sbClient
           .from('coaches')
           .select('id, first_name, email, role, must_change_password')
           .order('id', { ascending: true });
-        if (error || !Array.isArray(data) || data.length === 0) return;
 
-        const localMap = new Map(
-          appState.coaches.map((c) => [(c.email || '').toLowerCase(), c])
-        );
-        const mapped = data
-          .filter((row) => row.email && row.email.trim() !== '')
-          .map((row) => {
-            const key = row.email.trim().toLowerCase();
-            const existing = localMap.get(key);
-            return {
-              id: row.id,
-              name: row.first_name || existing?.name || 'Coach',
-              email: row.email.trim(),
-              role: row.role || 'coach',
-              pin: key === OWNER_EMAIL ? INITIAL_OWNER_PIN : (existing?.pin || null),
-              password: existing?.password || null,
-              mustChangePassword: Boolean(row.must_change_password)
-            };
-          });
+        if (Array.isArray(coachesData) && coachesData.length > 0) {
+          const localMap = new Map(
+            appState.coaches.map((c) => [(c.email || '').toLowerCase(), c])
+          );
+          const mapped = coachesData
+            .filter((row) => row.email && row.email.trim() !== '')
+            .map((row) => {
+              const key = row.email.trim().toLowerCase();
+              const existing = localMap.get(key);
+              return {
+                id: row.id,
+                name: row.first_name || existing?.name || 'Coach',
+                email: row.email.trim(),
+                role: row.role || 'coach',
+                pin: key === OWNER_EMAIL ? INITIAL_OWNER_PIN : (existing?.pin || null),
+                password: existing?.password || null,
+                mustChangePassword: Boolean(row.must_change_password)
+              };
+            });
 
-        if (mapped.length > 0) {
-          appState.coaches = normalizeCoaches(mapped);
-          saveState();
+          if (mapped.length > 0) {
+            appState.coaches = normalizeCoaches(mapped);
+            saveState();
+          }
         }
       } catch {
-        // Keep local state if offline or unconfigured
+        // Offline / fallback to local state
       }
     }
 
-    async function upsertCoachToSupabase(coach, generatedPassword = null) {
+    async function upsertCoachToSupabase(coach) {
       if (!sbClient) return;
       try {
-        const payload = {
-          first_name: coach.name,
-          email: coach.email,
-          role: coach.role,
-          can_edit_students: coach.role === 'owner' || coach.role === 'co_owner',
-          must_change_password: Boolean(coach.mustChangePassword)
-        };
-        if (generatedPassword) {
-          payload.initial_password_hint = generatedPassword;
-        }
-        await sbClient
-          .from('coaches')
-          .upsert(payload, { onConflict: 'email' });
+        await sbClient.from('coaches').upsert(
+          {
+            first_name: coach.name,
+            email: coach.email,
+            role: coach.role,
+            can_edit_students: coach.role === 'owner' || coach.role === 'co_owner',
+            must_change_password: Boolean(coach.mustChangePassword)
+          },
+          { onConflict: 'email' }
+        );
       } catch {
-        // Ignore optional column mismatch if not present
+        // Ignore if optional column differs
       }
     }
 
-    // ==================== HEADER & LANGUAGE ====================
+    // ==================== HEADER, I18N & MODALS ====================
     function setLanguage(lang) {
       appState.lang = lang;
       saveState();
       const sel = document.getElementById('langSelect');
       if (sel) sel.value = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      const dict = I18N[lang] || I18N.ja;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
     }
 
     function updateHeaderVisibility() {
       const bell = document.getElementById('headerBellBtn');
+      const dot = document.getElementById('notifBadgeDot');
       if (!bell) return;
+
       if (appState.currentUser) {
         bell.classList.remove('hidden');
+        if (dot) {
+          dot.classList.toggle('hidden', appState.notifications.length === 0);
+        }
       } else {
         bell.classList.add('hidden');
       }
-    }
-
-    function toggleNotifications() {
-      alert('No new notifications.');
     }
 
     function openGuideModal() {
@@ -583,7 +813,28 @@
       document.getElementById('guideModal').classList.add('hidden');
     }
 
-    // ==================== CUSTOM CONFIRM MODAL ====================
+    function openNotificationModal() {
+      const box = document.getElementById('notificationListBox');
+      box.innerHTML = appState.notifications.length
+        ? appState.notifications
+            .map(
+              (n) => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-slate-200">${escapeHtml(n.text)}</div>
+                <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(n.date)}</div>
+              </div>`
+            )
+            .join('')
+        : '<div class="text-slate-400">通知はありません。</div>';
+      document.getElementById('notificationModal').classList.remove('hidden');
+    }
+
+    function closeNotificationModal() {
+      document.getElementById('notificationModal').classList.add('hidden');
+    }
+
+    // ==================== CUSTOM CONFIRM MODAL (ICONS BY ACTION) ====================
+    // actionType: 'delete' (red trash) | 'undo' | 'cancel' (eraser) | 'change' (yellow cycle)
     function showCustomConfirm({ actionType = 'change', title, message }) {
       return new Promise((resolve) => {
         confirmResolver = resolve;
@@ -611,6 +862,7 @@
             </svg>`;
           confirmBtn.className = 'flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold';
         } else {
+          // 'change' -> yellow cycle icon
           iconBox.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-amber-400/20 text-amber-400';
           iconBox.innerHTML = `
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -632,7 +884,7 @@
       }
     }
 
-    // ==================== LOGIN & ENTER KEY (PC ONLY, LOGIN ONLY) ====================
+    // ==================== LOGIN & AUTH ====================
     function isDesktopViewport() {
       return window.innerWidth >= 1024;
     }
@@ -644,13 +896,13 @@
       const sBox = document.getElementById('staffLoginBox');
 
       if (mode === 'member') {
-        mBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition';
-        sBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition';
+        mBtn.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition';
+        sBtn.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition';
         mBox.classList.remove('hidden');
         sBox.classList.add('hidden');
       } else {
-        sBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition';
-        mBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition';
+        sBtn.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition';
+        mBtn.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition';
         sBox.classList.remove('hidden');
         mBox.classList.add('hidden');
       }
@@ -659,11 +911,27 @@
     function handleMemberLogin() {
       const phone = document.getElementById('memberPhoneInput').value.trim();
       const pin = document.getElementById('memberPinInput').value.trim();
-      if (!phone || !pin) {
-        alert('Please enter phone number and PIN.');
+      const errEl = document.getElementById('memberLoginError');
+      errEl.classList.add('hidden');
+
+      const member = appState.members.find(
+        (m) => m.phone === phone && String(m.pin) === String(pin)
+      );
+      if (!member) {
+        errEl.textContent = '電話番号または4桁PINが正しくありません。';
+        errEl.classList.remove('hidden');
         return;
       }
-      alert(`Member login: ${phone}`);
+
+      appState.currentUser = {
+        type: 'member',
+        id: member.id,
+        name: member.name,
+        phone: member.phone,
+        role: 'member'
+      };
+      saveState();
+      renderView();
     }
 
     async function handleStaffLogin() {
@@ -672,11 +940,11 @@
       const errEl = document.getElementById('staffLoginError');
       errEl.classList.add('hidden');
 
-      await syncCoachesFromSupabase();
+      await syncFromSupabase();
 
       const matchedCoach = appState.coaches.find((c) => (c.email || '').toLowerCase() === email);
       if (!matchedCoach) {
-        errEl.textContent = 'Coach account not found.';
+        errEl.textContent = '登録されたメールアドレスが見つかりません。';
         errEl.classList.remove('hidden');
         return;
       }
@@ -689,60 +957,137 @@
       const isPasswordMatch = matchedCoach.password && secret === matchedCoach.password;
 
       if (!isOwnerInitialPin && !isPasswordMatch) {
-        errEl.textContent = 'Invalid email or password/PIN.';
+        errEl.textContent = 'メールアドレスまたはパスワード/PINが正しくありません。';
         errEl.classList.remove('hidden');
         return;
       }
 
       appState.currentUser = {
+        type: 'staff',
+        id: matchedCoach.id,
         name: matchedCoach.name,
         email: matchedCoach.email,
         role: matchedCoach.email.toLowerCase() === OWNER_EMAIL ? 'owner' : matchedCoach.role
       };
       saveState();
-      renderAuthView();
+      renderView();
     }
 
     function handleLogout() {
       appState.currentUser = null;
       saveState();
-      renderAuthView();
+      renderView();
     }
 
-    function renderAuthView() {
+    function renderView() {
       updateHeaderVisibility();
+
       const loginSec = document.getElementById('loginSection');
+      const memberSec = document.getElementById('memberPortalSection');
       const adminSec = document.getElementById('adminSection');
+
+      loginSec.classList.add('hidden');
+      memberSec.classList.add('hidden');
+      adminSec.classList.add('hidden');
 
       if (!appState.currentUser) {
         loginSec.classList.remove('hidden');
-        adminSec.classList.add('hidden');
         return;
       }
 
-      loginSec.classList.add('hidden');
-      adminSec.classList.remove('hidden');
+      if (appState.currentUser.type === 'member') {
+        memberSec.classList.remove('hidden');
+        renderMemberPortal();
+        return;
+      }
 
+      adminSec.classList.remove('hidden');
       document.getElementById('currentStaffName').textContent = appState.currentUser.name;
       document.getElementById('currentStaffEmail').textContent = appState.currentUser.email;
       document.getElementById('currentStaffRoleBadge').textContent = appState.currentUser.role;
 
-      renderSchedules();
-      renderCoachesList();
+      const dangerZone = document.getElementById('ownerDangerZone');
+      if (dangerZone) {
+        dangerZone.classList.toggle('hidden', !isCurrentUserOwner());
+      }
+
+      renderAllAdminData();
     }
 
-    // ==================== ADMIN TABS ====================
-    function switchAdminTab(tab) {
-      const schedTab = document.getElementById('tabContentSchedules');
-      const settTab = document.getElementById('tabContentSettings');
+    // ==================== MEMBER PORTAL ====================
+    function renderMemberPortal() {
+      const member = appState.members.find((m) => m.id === appState.currentUser.id);
+      if (!member) return;
 
-      if (tab === 'schedules') {
-        schedTab.classList.remove('hidden');
-        settTab.classList.add('hidden');
-      } else {
-        schedTab.classList.add('hidden');
-        settTab.classList.remove('hidden');
+      document.getElementById('mpMemberName').textContent = member.name;
+      document.getElementById('mpMemberBelt').textContent = `${member.belt} Belt`;
+      document.getElementById('mpMemberCategory').textContent = member.category;
+      document.getElementById('mpMemberStatus').textContent = member.status;
+
+      const activeClasses = appState.schedules.filter((s) => s.status === 'active');
+      document.getElementById('mpClassList').innerHTML = activeClasses
+        .map(
+          (s) => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div>
+              <div class="text-sm font-bold text-white">${escapeHtml(s.title)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(s.day)} ${escapeHtml(s.time)}</div>
+            </div>
+            <button type="button" onclick="memberSelfCheckIn(${s.id})" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+              出席チェックイン
+            </button>
+          </div>`
+        )
+        .join('');
+
+      const myLogs = appState.attendance.filter((a) => a.memberId === member.id).slice().reverse();
+      document.getElementById('mpAttendanceHistory').innerHTML = myLogs.length
+        ? myLogs
+            .map(
+              (l) => `
+              <div class="flex justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                <span>${escapeHtml(l.classTitle)}</span>
+                <span class="text-slate-400">${escapeHtml(l.date)}</span>
+              </div>`
+            )
+            .join('')
+        : '<div class="text-slate-400">まだ出席記録がありません。</div>';
+    }
+
+    function memberSelfCheckIn(scheduleId) {
+      const member = appState.members.find((m) => m.id === appState.currentUser.id);
+      const sched = appState.schedules.find((s) => s.id === scheduleId);
+      if (!member || !sched) return;
+
+      const date = todayStr();
+      const already = appState.attendance.some(
+        (a) => a.memberId === member.id && a.scheduleId === scheduleId && a.date === date
+      );
+      if (already) {
+        alert('本日のこのクラスはすでにチェックイン済みです。');
+        return;
       }
+
+      appState.attendance.push({
+        id: Date.now(),
+        memberId: member.id,
+        memberName: member.name,
+        scheduleId: sched.id,
+        classTitle: sched.title,
+        date
+      });
+      saveState();
+      renderMemberPortal();
+      alert(`${sched.title} にチェックインしました！`);
+    }
+
+    // ==================== ADMIN NAVIGATION & RENDER ====================
+    function switchAdminTab(tab) {
+      const tabs = ['dashboard', 'members', 'attendance', 'schedules', 'finance', 'qr', 'settings'];
+      tabs.forEach((t) => {
+        const el = document.getElementById(`tabContent${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
 
       document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
         const active = btn.getAttribute('data-admin-tab') === tab;
@@ -750,17 +1095,253 @@
           ? 'admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950'
           : 'admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800';
       });
+
+      if (tab === 'qr') {
+        const urlInput = document.getElementById('qrTargetUrlInput');
+        if (urlInput && !urlInput.value) {
+          urlInput.value = window.location.href;
+        }
+        generateDojoQr();
+      }
+    }
+
+    function renderAllAdminData() {
+      const dateInput = document.getElementById('attendanceDateInput');
+      if (dateInput && !dateInput.value) dateInput.value = todayStr();
+
+      renderDashboardStats();
+      renderMembersList();
+      renderAttendanceTab();
+      renderSchedules();
+      renderFinanceTab();
+      renderCoachesList();
+    }
+
+    // ==================== DASHBOARD STATS ====================
+    function renderDashboardStats() {
+      const today = todayStr();
+      const monthPrefix = today.slice(0, 7);
+
+      document.getElementById('statTotalMembers').textContent = appState.members.length;
+      document.getElementById('statActiveMembers').textContent = appState.members.filter(
+        (m) => m.status === 'Active'
+      ).length;
+      document.getElementById('statTodayAttendance').textContent = appState.attendance.filter(
+        (a) => a.date === today
+      ).length;
+
+      const monthlyRev = appState.payments
+        .filter((p) => (p.date || '').startsWith(monthPrefix))
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      document.getElementById('statMonthlyRevenue').textContent = monthlyRev.toLocaleString();
+
+      const recent = appState.attendance.slice(-6).reverse();
+      document.getElementById('dashboardRecentLogs').innerHTML = recent.length
+        ? recent
+            .map(
+              (r) => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                <span><strong>${escapeHtml(r.memberName)}</strong> - ${escapeHtml(r.classTitle)}</span>
+                <span class="text-slate-400">${escapeHtml(r.date)}</span>
+              </div>`
+            )
+            .join('')
+        : '<div class="text-slate-400">出席記録はまだありません。</div>';
+    }
+
+    // ==================== MEMBERS ====================
+    function handleAddMember() {
+      const name = document.getElementById('newMemberName').value.trim();
+      const phone = document.getElementById('newMemberPhone').value.trim();
+      const pin = document.getElementById('newMemberPin').value.trim() || '1234';
+      const category = document.getElementById('newMemberCategory').value;
+      const belt = document.getElementById('newMemberBelt').value;
+      const plan = document.getElementById('newMemberPlan').value;
+
+      if (!name || !phone) {
+        alert('氏名と電話番号を入力してください。');
+        return;
+      }
+
+      appState.members.push({
+        id: Date.now(),
+        name,
+        phone,
+        pin,
+        category,
+        belt,
+        plan,
+        status: 'Active'
+      });
+
+      document.getElementById('newMemberName').value = '';
+      document.getElementById('newMemberPhone').value = '';
+      document.getElementById('newMemberPin').value = '';
+
+      saveState();
+      renderAllAdminData();
+    }
+
+    async function toggleMemberStatus(memberId) {
+      const m = appState.members.find((x) => x.id === memberId);
+      if (!m) return;
+      const nextStatus = m.status === 'Active' ? 'Inactive' : 'Active';
+      const ok = await showCustomConfirm({
+        actionType: 'change',
+        title: '会員ステータスの変更',
+        message: `${m.name} のステータスを ${nextStatus} に変更しますか？`
+      });
+      if (!ok) return;
+      m.status = nextStatus;
+      saveState();
+      renderAllAdminData();
+    }
+
+    async function deleteMember(memberId) {
+      const m = appState.members.find((x) => x.id === memberId);
+      if (!m) return;
+      const ok = await showCustomConfirm({
+        actionType: 'delete',
+        title: '会員の削除',
+        message: `${m.name} の会員データを削除しますか？`
+      });
+      if (!ok) return;
+      appState.members = appState.members.filter((x) => x.id !== memberId);
+      saveState();
+      renderAllAdminData();
+    }
+
+    function renderMembersList() {
+      const q = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = appState.members.filter(
+        (m) => m.name.toLowerCase().includes(q) || m.phone.toLowerCase().includes(q)
+      );
+
+      const container = document.getElementById('membersListContainer');
+      if (!container) return;
+
+      container.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (m) => `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div>
+                  <div class="text-sm font-bold text-white">
+                    ${escapeHtml(m.name)}
+                    <span class="ml-2 text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">${escapeHtml(m.belt)}</span>
+                    <span class="ml-1 text-[11px] px-2 py-0.5 rounded ${
+                      m.status === 'Active' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                    }">${escapeHtml(m.status)}</span>
+                  </div>
+                  <div class="text-xs text-slate-400 mt-0.5">
+                    TEL: ${escapeHtml(m.phone)} / PIN: ${escapeHtml(m.pin)} / ${escapeHtml(m.category)} / ${escapeHtml(m.plan)}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="toggleMemberStatus(${m.id})" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
+                    Change Status
+                  </button>
+                  <button type="button" onclick="deleteMember(${m.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                    Delete
+                  </button>
+                </div>
+              </div>`
+            )
+            .join('')
+        : '<div class="text-xs text-slate-400">該当する会員がいません。</div>';
+    }
+
+    // ==================== ATTENDANCE ====================
+    function renderAttendanceTab() {
+      const mSel = document.getElementById('attMemberSelect');
+      const cSel = document.getElementById('attClassSelect');
+      if (mSel) {
+        mSel.innerHTML = appState.members
+          .map((m) => `<option value="${m.id}">${escapeHtml(m.name)} (${escapeHtml(m.phone)})</option>`)
+          .join('');
+      }
+      if (cSel) {
+        cSel.innerHTML = appState.schedules
+          .filter((s) => s.status === 'active')
+          .map((s) => `<option value="${s.id}">${escapeHtml(s.day)} ${escapeHtml(s.time)} - ${escapeHtml(s.title)}</option>`)
+          .join('');
+      }
+
+      const targetDate = document.getElementById('attendanceDateInput')?.value || todayStr();
+      const logs = appState.attendance.filter((a) => a.date === targetDate);
+      const list = document.getElementById('attendanceRecordsList');
+      if (!list) return;
+
+      list.innerHTML = logs.length
+        ? logs
+            .map(
+              (l) => `
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs text-white">
+                  <strong>${escapeHtml(l.memberName)}</strong> - ${escapeHtml(l.classTitle)}
+                  <span class="text-slate-400 ml-2">(${escapeHtml(l.date)})</span>
+                </div>
+                <button type="button" onclick="undoAttendanceRecord(${l.id})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-semibold hover:bg-sky-500/30">
+                  Undo
+                </button>
+              </div>`
+            )
+            .join('')
+        : '<div class="text-xs text-slate-400">この日の出席記録はありません。</div>';
+    }
+
+    function handleRecordAttendance() {
+      const memberId = Number(document.getElementById('attMemberSelect').value);
+      const scheduleId = Number(document.getElementById('attClassSelect').value);
+      const date = document.getElementById('attendanceDateInput').value || todayStr();
+
+      const member = appState.members.find((m) => m.id === memberId);
+      const sched = appState.schedules.find((s) => s.id === scheduleId);
+      if (!member || !sched) {
+        alert('会員とクラスを選択してください。');
+        return;
+      }
+
+      appState.attendance.push({
+        id: Date.now(),
+        memberId: member.id,
+        memberName: member.name,
+        scheduleId: sched.id,
+        classTitle: sched.title,
+        date
+      });
+      saveState();
+      renderAllAdminData();
+    }
+
+    async function undoAttendanceRecord(attId) {
+      const rec = appState.attendance.find((a) => a.id === attId);
+      if (!rec) return;
+      const ok = await showCustomConfirm({
+        actionType: 'undo',
+        title: '出席記録の取り消し (Undo)',
+        message: `${rec.memberName} の「${rec.classTitle}」出席記録を取り消しますか？`
+      });
+      if (!ok) return;
+      appState.attendance = appState.attendance.filter((a) => a.id !== attId);
+      saveState();
+      renderAllAdminData();
     }
 
     // ==================== SCHEDULES ====================
     function addScheduleItem() {
-      const input = document.getElementById('newScheduleTitleInput');
-      const title = input.value.trim();
-      if (!title) return;
-      appState.schedules.push({ id: Date.now(), title, status: 'active' });
-      input.value = '';
+      const day = document.getElementById('schedDayInput').value;
+      const time = document.getElementById('schedTimeInput').value.trim() || '18:00 - 19:30';
+      const title = document.getElementById('schedTitleInput').value.trim();
+      if (!title) {
+        alert('クラス名を入力してください。');
+        return;
+      }
+      appState.schedules.push({ id: Date.now(), day, time, title, status: 'active' });
+      document.getElementById('schedTimeInput').value = '';
+      document.getElementById('schedTitleInput').value = '';
       saveState();
-      renderSchedules();
+      renderAllAdminData();
     }
 
     async function changeScheduleItem(id) {
@@ -768,13 +1349,13 @@
       if (!item) return;
       const ok = await showCustomConfirm({
         actionType: 'change',
-        title: 'Change Class Title',
-        message: `Update "${item.title}" to "${item.title} (Updated)"?`
+        title: 'クラス内容の変更',
+        message: `「${item.title}」の変更内容を保存しますか？`
       });
       if (!ok) return;
-      item.title = `${item.title} (Updated)`;
+      item.title = item.title.endsWith(' (Updated)') ? item.title.replace(' (Updated)', '') : `${item.title} (Updated)`;
       saveState();
-      renderSchedules();
+      renderAllAdminData();
     }
 
     async function toggleCancelScheduleItem(id) {
@@ -782,16 +1363,16 @@
       if (!item) return;
       const isCancelling = item.status === 'active';
       const ok = await showCustomConfirm({
-        actionType: 'cancel',
-        title: isCancelling ? 'Cancel Class' : 'Undo Cancel',
+        actionType: isCancelling ? 'cancel' : 'undo',
+        title: isCancelling ? '休講にする (Cancel)' : '休講を取り消す (Undo Cancel)',
         message: isCancelling
-          ? `Mark "${item.title}" as cancelled?`
-          : `Restore "${item.title}" to active?`
+          ? `「${item.title}」を休講（Cancel）にしますか？`
+          : `「${item.title}」の休講を取り消して通常開催に戻しますか？`
       });
       if (!ok) return;
       item.status = isCancelling ? 'cancelled' : 'active';
       saveState();
-      renderSchedules();
+      renderAllAdminData();
     }
 
     async function deleteScheduleItem(id) {
@@ -799,42 +1380,134 @@
       if (!item) return;
       const ok = await showCustomConfirm({
         actionType: 'delete',
-        title: 'Delete Schedule',
-        message: `Permanently delete "${item.title}"?`
+        title: 'クラスの削除 (Delete)',
+        message: `「${item.title}」を完全に削除しますか？`
       });
       if (!ok) return;
       appState.schedules = appState.schedules.filter((s) => s.id !== id);
       saveState();
-      renderSchedules();
+      renderAllAdminData();
     }
 
     function renderSchedules() {
       const container = document.getElementById('scheduleList');
       if (!container) return;
-      container.innerHTML = appState.schedules.map((s) => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
-          <div class="flex items-center gap-2">
-            <span class="font-semibold text-sm text-white">${escapeHtml(s.title)}</span>
-            <span class="text-[11px] px-2 py-0.5 rounded ${s.status === 'cancelled' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
-              ${s.status}
-            </span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="changeScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
-              Change
-            </button>
-            <button type="button" onclick="toggleCancelScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-semibold hover:bg-sky-500/30">
-              ${s.status === 'cancelled' ? 'Undo Cancel' : 'Cancel'}
-            </button>
-            <button type="button" onclick="deleteScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
-              Delete
-            </button>
-          </div>
-        </div>
-      `).join('');
+      container.innerHTML = appState.schedules
+        .map(
+          (s) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div>
+              <div class="text-sm font-bold text-white">
+                ${escapeHtml(s.title)}
+                <span class="ml-2 text-[11px] px-2 py-0.5 rounded ${
+                  s.status === 'cancelled' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
+                }">${s.status === 'cancelled' ? 'Cancelled' : 'Active'}</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(s.day)} / ${escapeHtml(s.time)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
+                Change
+              </button>
+              <button type="button" onclick="toggleCancelScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-semibold hover:bg-sky-500/30">
+                ${s.status === 'cancelled' ? 'Undo Cancel' : 'Cancel'}
+              </button>
+              <button type="button" onclick="deleteScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                Delete
+              </button>
+            </div>
+          </div>`
+        )
+        .join('');
     }
 
-    // ==================== PASSWORD & COACH MANAGEMENT ====================
+    // ==================== FINANCE ====================
+    function renderFinanceTab() {
+      const sel = document.getElementById('finMemberSelect');
+      if (sel) {
+        sel.innerHTML = appState.members
+          .map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`)
+          .join('');
+      }
+
+      const list = document.getElementById('paymentsList');
+      if (!list) return;
+      const items = appState.payments.slice().reverse();
+      list.innerHTML = items.length
+        ? items
+            .map(
+              (p) => `
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs text-white">
+                  <strong>${escapeHtml(p.memberName)}</strong> - <span class="text-amber-300 font-bold">${Number(p.amount).toLocaleString()} SAR</span>
+                  <span class="text-slate-400 ml-2">(${escapeHtml(p.method)} / ${escapeHtml(p.date)})</span>
+                </div>
+                <button type="button" onclick="deletePayment(${p.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                  Delete
+                </button>
+              </div>`
+            )
+            .join('')
+        : '<div class="text-xs text-slate-400">入金記録はまだありません。</div>';
+    }
+
+    function handleAddPayment() {
+      const memberId = Number(document.getElementById('finMemberSelect').value);
+      const amount = Number(document.getElementById('finAmountInput').value);
+      const method = document.getElementById('finMethodSelect').value;
+      const member = appState.members.find((m) => m.id === memberId);
+
+      if (!member || !amount || amount <= 0) {
+        alert('会員と正しい金額を入力してください。');
+        return;
+      }
+
+      appState.payments.push({
+        id: Date.now(),
+        memberId: member.id,
+        memberName: member.name,
+        amount,
+        method,
+        date: todayStr()
+      });
+      document.getElementById('finAmountInput').value = '';
+      saveState();
+      renderAllAdminData();
+    }
+
+    async function deletePayment(payId) {
+      const p = appState.payments.find((x) => x.id === payId);
+      if (!p) return;
+      const ok = await showCustomConfirm({
+        actionType: 'delete',
+        title: '入金記録の削除',
+        message: `${p.memberName} (${p.amount} SAR) の入金記録を削除しますか？`
+      });
+      if (!ok) return;
+      appState.payments = appState.payments.filter((x) => x.id !== payId);
+      saveState();
+      renderAllAdminData();
+    }
+
+    // ==================== QR CODE ====================
+    function generateDojoQr() {
+      const box = document.getElementById('dojoQrBox');
+      const input = document.getElementById('qrTargetUrlInput');
+      if (!box || !input) return;
+      const url = input.value.trim() || window.location.href;
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, {
+          text: url,
+          width: 180,
+          height: 180,
+          colorDark: '#070b14',
+          colorLight: '#ffffff'
+        });
+      }
+    }
+
+    // ==================== PASSWORD & COACH / ROLE MANAGEMENT ====================
     function validateStrongPassword(pw) {
       if (typeof pw !== 'string' || pw.length < 8) return false;
       if (!/[A-Z]/.test(pw)) return false;
@@ -849,7 +1522,7 @@
       const digits = '23456789';
       const all = upper + lower + digits;
 
-      let chars = [
+      const chars = [
         upper[Math.floor(Math.random() * upper.length)],
         lower[Math.floor(Math.random() * lower.length)],
         digits[Math.floor(Math.random() * digits.length)]
@@ -871,20 +1544,20 @@
       msg.classList.remove('hidden', 'text-rose-400', 'text-emerald-400');
 
       if (!validateStrongPassword(p1)) {
-        msg.textContent = 'Password must be 8+ chars with uppercase, lowercase, and numbers.';
+        msg.textContent = '8文字以上で、英大文字・英小文字・数字をすべて含めてください。';
         msg.classList.add('text-rose-400');
         return;
       }
       if (p1 !== p2) {
-        msg.textContent = 'Passwords do not match.';
+        msg.textContent = '確認用パスワードが一致しません。';
         msg.classList.add('text-rose-400');
         return;
       }
 
       const ok = await showCustomConfirm({
         actionType: 'change',
-        title: 'Update Password',
-        message: 'Save your new password?'
+        title: 'パスワードの変更',
+        message: '新しいパスワードに変更しますか？'
       });
       if (!ok) return;
 
@@ -900,7 +1573,7 @@
       saveState();
       document.getElementById('newPasswordInput').value = '';
       document.getElementById('confirmPasswordInput').value = '';
-      msg.textContent = 'Password updated.';
+      msg.textContent = 'パスワードを変更しました。次回から新しいパスワードでログインできます。';
       msg.classList.add('text-emerald-400');
     }
 
@@ -918,27 +1591,27 @@
       const requestedRole = document.getElementById('coachRoleSelect').value;
 
       if (!name || !email) {
-        alert('Please enter coach name and email.');
+        alert('コーチ名とメールアドレスを入力してください。');
         return;
       }
       if (email === OWNER_EMAIL) {
-        alert('Owner email is fixed.');
+        alert('オーナーのメールアドレスは固定です。');
         return;
       }
       if (appState.coaches.some((c) => (c.email || '').toLowerCase() === email)) {
-        alert('This email is already registered.');
+        alert('このメールアドレスはすでに登録されています。');
         return;
       }
 
       const finalRole = requestedRole === 'co_owner' ? 'co_owner' : 'coach';
       if (finalRole === 'co_owner') {
         if (!isCurrentUserOwner()) {
-          alert('Only the owner can assign Co-Owner.');
+          alert('共同オーナーの設定はオーナーのみ可能です。');
           return;
         }
         const existingCoOwners = appState.coaches.filter((c) => c.role === 'co_owner');
         if (existingCoOwners.length >= 1) {
-          alert('Only 1 Co-Owner is allowed.');
+          alert('共同オーナーは1名までしか設定できません。');
           return;
         }
       }
@@ -956,7 +1629,7 @@
 
       appState.coaches.push(newCoach);
       saveState();
-      await upsertCoachToSupabase(newCoach, generatedPassword);
+      await upsertCoachToSupabase(newCoach);
       renderCoachesList();
 
       document.getElementById('coachNameInput').value = '';
@@ -968,12 +1641,12 @@
 
     async function toggleCoachRole(coachId) {
       if (!isCurrentUserOwner()) {
-        alert('Only the owner can change roles.');
+        alert('権限変更はオーナーのみ可能です。');
         return;
       }
       const target = appState.coaches.find((c) => String(c.id) === String(coachId));
       if (!target || (target.email || '').toLowerCase() === OWNER_EMAIL || target.role === 'owner') {
-        alert('Owner role cannot be changed.');
+        alert('オーナー権限は変更できません。');
         return;
       }
 
@@ -981,15 +1654,15 @@
       if (nextRole === 'co_owner') {
         const count = appState.coaches.filter((c) => c.role === 'co_owner').length;
         if (count >= 1) {
-          alert('Only 1 Co-Owner is allowed.');
+          alert('共同オーナーは1名までしか設定できません。');
           return;
         }
       }
 
       const ok = await showCustomConfirm({
         actionType: 'change',
-        title: 'Change Coach Role',
-        message: `Change ${target.name}'s role to ${nextRole}?`
+        title: 'コーチ権限の変更',
+        message: `${target.name} の権限を ${nextRole} に変更しますか？`
       });
       if (!ok) return;
 
@@ -1001,20 +1674,20 @@
 
     async function deleteCoach(coachId) {
       if (!isCurrentUserOwner()) {
-        alert('Only the owner can remove coaches.');
+        alert('コーチの削除はオーナーのみ可能です。');
         return;
       }
       const target = appState.coaches.find((c) => String(c.id) === String(coachId));
       if (!target) return;
       if ((target.email || '').toLowerCase() === OWNER_EMAIL || target.role === 'owner') {
-        alert('Owner cannot be removed.');
+        alert('オーナーは削除できません。');
         return;
       }
 
       const ok = await showCustomConfirm({
         actionType: 'delete',
-        title: 'Remove Coach',
-        message: `Remove ${target.name} (${target.email})?`
+        title: 'コーチの削除',
+        message: `${target.name} (${target.email}) を削除しますか？`
       });
       if (!ok) return;
 
@@ -1032,60 +1705,63 @@
       if (!list) return;
       const canManageRoles = isCurrentUserOwner();
 
-      list.innerHTML = appState.coaches.map((c) => {
-        const isOwner = (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner';
-        return `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div>
-              <div class="text-sm font-semibold text-white">
-                ${escapeHtml(c.name)}
-                <span class="ml-2 text-[11px] px-2 py-0.5 rounded uppercase ${
-                  isOwner
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : c.role === 'co_owner'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-slate-800 text-slate-300'
-                }">${escapeHtml(c.role)}</span>
+      list.innerHTML = appState.coaches
+        .map((c) => {
+          const isOwner = (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner';
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
+              <div>
+                <div class="text-sm font-bold text-white">
+                  ${escapeHtml(c.name)}
+                  <span class="ml-2 text-[11px] px-2 py-0.5 rounded uppercase ${
+                    isOwner
+                      ? 'bg-amber-500/20 text-amber-300'
+                      : c.role === 'co_owner'
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : 'bg-slate-800 text-slate-300'
+                  }">${escapeHtml(c.role)}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(c.email || '')}</div>
               </div>
-              <div class="text-xs text-slate-400">${escapeHtml(c.email || '')}</div>
-            </div>
-            ${
-              !isOwner && canManageRoles
-                ? `<div class="flex items-center gap-1.5">
-                    <button type="button" onclick="toggleCoachRole('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
-                      ${c.role === 'co_owner' ? 'Set Coach' : 'Set Co-Owner'}
-                    </button>
-                    <button type="button" onclick="deleteCoach('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
-                      Delete
-                    </button>
-                  </div>`
-                : ''
-            }
-          </div>
-        `;
-      }).join('');
+              ${
+                !isOwner && canManageRoles
+                  ? `<div class="flex items-center gap-1.5">
+                      <button type="button" onclick="toggleCoachRole('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
+                        ${c.role === 'co_owner' ? 'Coachに戻す' : 'Co-Ownerにする'}
+                      </button>
+                      <button type="button" onclick="deleteCoach('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                        Delete
+                      </button>
+                    </div>`
+                  : ''
+              }
+            </div>`;
+        })
+        .join('');
     }
 
     async function handleResetAllData() {
       if (!isCurrentUserOwner()) {
-        alert('Only the owner can reset all data.');
+        alert('全データ初期化はオーナーのみ実行できます。');
         return;
       }
       const ok = await showCustomConfirm({
         actionType: 'delete',
-        title: 'Reset All Data',
-        message: 'Reset local schedules and non-owner coaches?'
+        title: '全データの初期化',
+        message: '会員・出席・売上・非オーナーコーチのデータをすべて初期化しますか？'
       });
       if (!ok) return;
 
       const ownerOnly = appState.coaches.filter(
         (c) => (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner'
       );
+      appState.members = [];
+      appState.attendance = [];
+      appState.payments = [];
       appState.schedules = structuredClone(defaultState.schedules);
       appState.coaches = ownerOnly.length > 0 ? ownerOnly : structuredClone(defaultState.coaches);
       saveState();
-      renderSchedules();
-      renderCoachesList();
+      renderAllAdminData();
       document.getElementById('issuedCredentialBox').classList.add('hidden');
     }
 
@@ -1114,8 +1790,8 @@
     document.addEventListener('DOMContentLoaded', async () => {
       setLanguage(appState.lang || 'ja');
       bindDesktopLoginEnterKeys();
-      await syncCoachesFromSupabase();
-      renderAuthView();
+      await syncFromSupabase();
+      renderView();
     });
   </script>
 </body>
