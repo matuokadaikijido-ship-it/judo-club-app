@@ -1,1417 +1,1122 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JAPAN JUDO CLUB | Test Environment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAPAN JUDO CLUB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            navy: {
-              950: '#070b14',
-              900: '#0f172a',
-              800: '#1e293b',
-              700: '#334155',
-            },
-            gold: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            },
-            crimson: {
-              500: '#ef4444',
-              600: '#dc2626',
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '"Noto Sans JP"', 'sans-serif'],
-            arabic: ['"Cairo"', '"Plus Jakarta Sans"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
   <style>
     body {
       background-color: #070b14;
       color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-    }
-    [dir="rtl"] body, [dir="rtl"] {
-      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     }
     .glass-card {
-      background: rgba(30, 41, 59, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .hide-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .hide-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade {
-      animation: fadeIn 0.22s ease-out forwards;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-gold-500 selection:text-navy-950">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 glass-card border-b border-white/10">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-7 rounded-md bg-white flex items-center justify-center shadow-md shrink-0 border border-gold-400/50">
-          <span class="w-3.5 h-3.5 rounded-full bg-crimson-600 block"></span>
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-[#070b14]/95 border-b border-slate-800 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <!-- Left: Emblem + Large Brand Title (No Demo Preview) -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-7 sm:w-11 sm:h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow">
+          <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-rose-600 block"></span>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold tracking-tight text-white whitespace-nowrap truncate">
-            JAPAN JUDO CLUB
-          </h1>
-          <span class="block text-[10px] font-bold text-gold-400 leading-tight" data-i18n="testBadge">TEST ENV</span>
-        </div>
+        <h1 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white whitespace-nowrap truncate">
+          JAPAN JUDO CLUB
+        </h1>
       </div>
 
-      <!-- Right Actions -->
+      <!-- Right: Bell (only when logged in) + Language Dropdown + Guide -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Notification Bell (Visible ONLY after login) -->
-        <button id="headerBellBtn" onclick="openNotificationModal()" class="hidden relative w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-slate-200 transition">
+        <!-- Bell Notification: Visible ONLY after login -->
+        <button
+          id="headerBellBtn"
+          type="button"
+          onclick="toggleNotifications()"
+          class="hidden relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-slate-200 transition"
+          aria-label="Notifications"
+        >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
-          <span id="bellUnreadDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-crimson-500 ring-2 ring-navy-900"></span>
         </button>
 
         <!-- Language Dropdown -->
-        <div class="relative">
-          <select id="langSelect" onchange="setLanguage(this.value)" aria-label="Language"
-            class="h-9 pl-3 pr-7 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-xs sm:text-sm font-bold text-white appearance-none cursor-pointer focus:outline-none focus:border-gold-500 transition">
-            <option value="en">EN</option>
-            <option value="ja">日本語</option>
-            <option value="ar">عربي</option>
-          </select>
-          <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </div>
+        <select
+          id="langSelect"
+          onchange="setLanguage(this.value)"
+          aria-label="Language"
+          class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 font-bold text-xs sm:text-sm focus:outline-none focus:border-amber-400 cursor-pointer"
+        >
+          <option value="en">EN</option>
+          <option value="ja" selected>日本語</option>
+          <option value="ar">عربي</option>
+        </select>
 
         <!-- Info / Guide Button -->
-        <button onclick="openGuideModal()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-gold-400 transition" title="Guide">
+        <button
+          type="button"
+          onclick="openGuideModal()"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 flex items-center justify-center text-amber-400 transition"
+          aria-label="Guide"
+        >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/>
+            <circle cx="12" cy="12" r="10" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-4h.01" />
           </svg>
-        </button>
-
-        <!-- Logout Button (Visible ONLY after login) -->
-        <button id="headerLogoutBtn" onclick="logout()" class="hidden h-9 px-3 rounded-xl bg-crimson-600/20 hover:bg-crimson-600/30 border border-crimson-500/40 text-crimson-300 text-xs font-bold transition">
-          <span data-i18n="logout">Logout</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast Banner -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
-
-    <!-- ==================== AUTH / LANDING VIEW ==================== -->
-    <section id="authView" class="max-w-md mx-auto space-y-5 animate-fade">
-      <!-- Mode Switcher Tabs -->
-      <div class="grid grid-cols-2 p-1 rounded-2xl bg-navy-900 border border-white/10">
-        <button id="tabMemberLoginBtn" onclick="switchAuthTab('member')" class="py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 transition">
-          <span data-i18n="memberLoginTab">Member Login</span>
+    <!-- LOGIN VIEW -->
+    <section id="loginSection" class="max-w-md mx-auto space-y-6">
+      <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+        <button
+          id="tabMemberLogin"
+          type="button"
+          onclick="switchLoginMode('member')"
+          class="flex-1 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition"
+        >
+          Member Login
         </button>
-        <button id="tabStaffLoginBtn" onclick="switchAuthTab('staff')" class="py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition">
-          <span data-i18n="staffLoginTab">Coach / Admin</span>
+        <button
+          id="tabStaffLogin"
+          type="button"
+          onclick="switchLoginMode('staff')"
+          class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition"
+        >
+          Staff / Coach Login
         </button>
       </div>
 
-      <!-- Member Login Card -->
-      <div id="memberLoginForm" class="glass-card rounded-3xl p-6 space-y-4 shadow-xl">
+      <!-- Member Login Form (Enter key on PC >= 1024px) -->
+      <div id="memberLoginBox" class="glass-card rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-white">Member Login</h2>
         <div>
-          <h2 class="text-xl font-extrabold text-white" data-i18n="memberPortalTitle">Member Portal</h2>
-          <p class="text-xs text-slate-400 mt-1" data-i18n="memberPortalSub">Enter your registered phone number and 4-digit PIN.</p>
+          <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
+          <input
+            id="memberPhoneInput"
+            type="text"
+            placeholder="05XXXXXXXX"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
+          />
         </div>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="phoneLabel">Phone Number</label>
-            <input id="memberPhoneInput" type="tel" placeholder="0501112222"
-              class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="pinLabel">4-Digit PIN</label>
-            <input id="memberPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
-              class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 text-white placeholder-slate-500 tracking-widest focus:outline-none focus:border-gold-500" />
-          </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">4-Digit PIN</label>
+          <input
+            id="memberPinInput"
+            type="password"
+            maxlength="4"
+            placeholder="••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
+          />
         </div>
-
-        <button onclick="handleMemberLogin()" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 transition">
-          <span data-i18n="signInBtn">Sign In</span>
+        <button
+          type="button"
+          onclick="handleMemberLogin()"
+          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition"
+        >
+          Login as Member
         </button>
-
-        <div class="pt-2 border-t border-white/10 text-center">
-          <button onclick="openRegisterModal()" class="text-xs font-bold text-gold-400 hover:underline">
-            <span data-i18n="newMemberRegister">New Member? Register Here →</span>
-          </button>
-        </div>
       </div>
 
-      <!-- Staff / Admin Login Card -->
-      <div id="staffLoginForm" class="hidden glass-card rounded-3xl p-6 space-y-4 shadow-xl">
+      <!-- Staff Login Form (Enter key on PC >= 1024px) -->
+      <div id="staffLoginBox" class="hidden glass-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white">Coach & Admin Login</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">
+            Initial PIN: 0000
+          </span>
+        </div>
         <div>
-          <h2 class="text-xl font-extrabold text-white" data-i18n="staffPortalTitle">Coach & Admin Login</h2>
-          <p class="text-xs text-slate-400 mt-1" data-i18n="staffPortalSub">Owner initial login uses your registered email and PIN 0000.</p>
+          <label class="block text-xs text-slate-400 mb-1">Email</label>
+          <input
+            id="staffEmailInput"
+            type="email"
+            placeholder="matuokadaikijido@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
+          />
         </div>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="emailLabel">Email Address</label>
-            <input id="staffEmailInput" type="email" placeholder="daiki@japanjudoclub.com"
-              class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="passwordOrPinLabel">Password (or Initial PIN 0000)</label>
-            <input id="staffPasswordInput" type="password" placeholder="0000"
-              class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-          </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Password or PIN</label>
+          <input
+            id="staffSecretInput"
+            type="password"
+            placeholder="Password or 0000"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
+          />
         </div>
-
-        <button onclick="handleStaffLogin()" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 transition">
-          <span data-i18n="staffSignInBtn">Access Admin Dashboard</span>
+        <p id="staffLoginError" class="hidden text-xs text-rose-400"></p>
+        <button
+          type="button"
+          onclick="handleStaffLogin()"
+          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition"
+        >
+          Login to Admin
         </button>
       </div>
     </section>
 
-    <!-- ==================== MEMBER DASHBOARD VIEW ==================== -->
-    <section id="memberView" class="hidden max-w-2xl mx-auto space-y-5 animate-fade">
-      <div id="familySwitcherBar" class="hidden flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
-
-      <div class="glass-card rounded-3xl p-6 border border-gold-500/30 relative overflow-hidden">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <span id="memberCategoryBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-500/20 text-gold-400 border border-gold-500/30 mb-2">Adult (15+)</span>
-            <h2 id="memberDisplayName" class="text-2xl font-extrabold text-white">Member Name</h2>
-            <p id="memberBeltDisplay" class="text-xs text-slate-400 mt-0.5">White Belt</p>
+    <!-- ADMIN DASHBOARD VIEW -->
+    <section id="adminSection" class="hidden">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Sidebar -->
+        <aside class="lg:w-64 shrink-0 glass-card rounded-2xl p-3 space-y-1.5 h-fit">
+          <div class="px-3 py-2 border-b border-slate-800 mb-2">
+            <div id="currentStaffName" class="font-bold text-white text-sm">Daiki Matsuoka</div>
+            <div class="flex items-center gap-2 mt-1">
+              <span id="currentStaffRoleBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold uppercase">
+                owner
+              </span>
+              <span id="currentStaffEmail" class="text-[11px] text-slate-400 truncate"></span>
+            </div>
           </div>
-          <div class="text-right">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 block" data-i18n="remainingTickets">Remaining Sessions</span>
-            <span id="memberTicketCount" class="text-3xl font-black text-gold-400">0</span>
-          </div>
-        </div>
 
-        <div class="mt-5 p-4 rounded-2xl bg-white flex flex-col items-center justify-center">
-          <div id="memberQrCode"></div>
-          <p id="memberQrIdText" class="text-[11px] font-mono text-navy-900 mt-2 font-bold">ID: ---</p>
-        </div>
+          <button
+            type="button"
+            onclick="switchAdminTab('schedules')"
+            data-admin-tab="schedules"
+            class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950"
+          >
+            <span>Schedules</span>
+          </button>
 
-        <div class="mt-4 grid grid-cols-2 gap-2.5">
-          <button onclick="openAddFamilyModal()" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-xs font-bold text-white transition">
-            + <span data-i18n="addFamilyBtn">Add Family Member</span>
-          </button>
-          <button onclick="openChangeMemberPinModal()" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-xs font-bold text-slate-200 transition">
-            <span data-i18n="changePinBtn">Change PIN</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-3xl p-5 space-y-3">
-        <h3 class="text-base font-extrabold text-white" data-i18n="upcomingClassesTitle">Upcoming Schedule</h3>
-        <div id="memberScheduleList" class="space-y-2.5"></div>
-      </div>
-
-      <div class="glass-card rounded-3xl p-5 space-y-3">
-        <h3 class="text-base font-extrabold text-white" data-i18n="myHistoryTitle">Attendance History</h3>
-        <div id="memberHistoryList" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- ==================== ADMIN / COACH DASHBOARD VIEW ==================== -->
-    <section id="adminView" class="hidden lg:grid lg:grid-cols-12 gap-6 animate-fade pb-20 lg:pb-6">
-      <aside class="hidden lg:block lg:col-span-3 space-y-2">
-        <div class="glass-card rounded-2xl p-4 mb-3">
-          <p class="text-[11px] uppercase tracking-wider text-slate-400" data-i18n="loggedInAs">Logged in as</p>
-          <p id="adminRoleBadge" class="text-sm font-extrabold text-gold-400 mt-0.5">Owner</p>
-          <p id="adminUserName" class="text-xs text-slate-300 truncate">Daiki</p>
-        </div>
-
-        <nav class="glass-card rounded-2xl p-2 space-y-1">
-          <button onclick="switchAdminTab('checkin')" data-admin-tab="checkin" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span data-i18n="navCheckin">Check-In</span>
-          </button>
-          <button onclick="switchAdminTab('students')" data-admin-tab="students" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/5 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span data-i18n="navStudents">Students</span>
-          </button>
-          <button onclick="switchAdminTab('schedule')" data-admin-tab="schedule" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/5 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            <span data-i18n="navSchedule">Schedule</span>
-          </button>
-          <button id="navPaymentsDesktop" onclick="switchAdminTab('payments')" data-admin-tab="payments" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/5 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span data-i18n="navPayments">Payments</span>
-          </button>
-          <button onclick="switchAdminTab('settings')" data-admin-tab="settings" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/5 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <button
+            type="button"
+            onclick="switchAdminTab('settings')"
+            data-admin-tab="settings"
+            class="admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800"
+          >
+            <!-- Standard Gear Icon -->
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
             </svg>
-            <span data-i18n="navSettings">Settings</span>
+            <span>Settings</span>
           </button>
-        </nav>
-      </aside>
 
-      <div class="lg:col-span-9 space-y-5">
-        <div id="adminTabCheckin" class="space-y-4">
-          <div class="glass-card rounded-3xl p-5 space-y-4">
+          <button
+            type="button"
+            onclick="handleLogout()"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:bg-rose-950/40 mt-2"
+          >
+            <span>Logout</span>
+          </button>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="flex-1 space-y-6">
+
+          <!-- TAB 1: SCHEDULES -->
+          <div id="tabContentSchedules" class="glass-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-extrabold text-white" data-i18n="checkinTitle">Session Check-In</h2>
-                <p class="text-xs text-slate-400" data-i18n="checkinSub">Select active class and mark student attendance.</p>
+              <h2 class="text-lg font-bold text-white">Class Schedules</h2>
+              <div class="flex items-center gap-2">
+                <input
+                  id="newScheduleTitleInput"
+                  type="text"
+                  placeholder="New class title"
+                  class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
+                />
+                <button
+                  type="button"
+                  onclick="addScheduleItem()"
+                  class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-sm font-bold"
+                >
+                  + Add
+                </button>
               </div>
-              <select id="checkinSessionSelect" onchange="renderCheckinStudents()"
-                class="px-3.5 py-2 rounded-xl bg-navy-950 border border-white/15 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-gold-500"></select>
             </div>
-            <input id="checkinSearchInput" oninput="renderCheckinStudents()" type="text" placeholder="Search student name or phone..."
-              class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-            <div id="checkinStudentList" class="space-y-2.5"></div>
-          </div>
-        </div>
 
-        <div id="adminTabStudents" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold text-white" data-i18n="studentsTitle">Students Roster</h2>
-              <button id="addStudentBtn" onclick="openRegisterModal(true)" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">
-                + <span data-i18n="addStudentBtn">Add Student</span>
-              </button>
-            </div>
-            <input id="studentSearchInput" oninput="renderAdminStudents()" type="text" placeholder="Filter by name, belt, or category..."
-              class="w-full px-4 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-            <div id="adminStudentList" class="space-y-2.5"></div>
+            <div id="scheduleList" class="space-y-2.5"></div>
           </div>
-        </div>
 
-        <div id="adminTabSchedule" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold text-white" data-i18n="scheduleTitle">Class Schedule</h2>
-              <button onclick="openAddSessionModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">
-                + <span data-i18n="addClassBtn">Add Class</span>
-              </button>
-            </div>
-            <div id="adminScheduleList" class="space-y-2.5"></div>
-          </div>
-        </div>
+          <!-- TAB 2: SETTINGS -->
+          <div id="tabContentSettings" class="hidden space-y-6">
 
-        <div id="adminTabPayments" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-lg font-extrabold text-white" data-i18n="paymentsTitle">Payments & Ticket Packages</h2>
-                <p class="text-xs text-slate-400" data-i18n="paymentsSub">Record session package purchases and review logs.</p>
+            <!-- Password Change Card -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-base font-bold text-white">Change Password</h3>
+              <p class="text-xs text-slate-400">
+                Requires 8+ characters, at least 1 uppercase letter (A-Z), 1 lowercase letter (a-z), and 1 digit (0-9).
+              </p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <input
+                  id="newPasswordInput"
+                  type="password"
+                  placeholder="New password (e.g. JudoClub1)"
+                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                />
+                <input
+                  id="confirmPasswordInput"
+                  type="password"
+                  placeholder="Confirm new password"
+                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                />
               </div>
-              <button onclick="openRecordPaymentModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">
-                + <span data-i18n="recordPaymentBtn">Record Payment</span>
+              <p id="passwordChangeMsg" class="text-xs hidden"></p>
+              <button
+                type="button"
+                onclick="handleChangePassword()"
+                class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold"
+              >
+                Update Password
               </button>
             </div>
-            <div id="adminPaymentList" class="space-y-2.5"></div>
-          </div>
-        </div>
 
-        <div id="adminTabSettings" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-5 space-y-4">
-            <div>
-              <h3 class="text-base font-extrabold text-white" data-i18n="myAccountPasswordTitle">My Login Password</h3>
-              <p class="text-xs text-slate-400 mt-0.5" data-i18n="passwordPolicyHint">Must be at least 8 characters and include uppercase, lowercase, and numbers.</p>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <input id="newAdminPasswordInput" type="password" placeholder="New Password (e.g. Judo2026)"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-              <input id="confirmAdminPasswordInput" type="password" placeholder="Confirm New Password"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500" />
-            </div>
-            <button onclick="requestChangeOwnPassword()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">
-              <span data-i18n="updatePasswordBtn">Change Password</span>
-            </button>
-          </div>
-
-          <div id="coachManagementSection" class="glass-card rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-base font-extrabold text-white" data-i18n="coachesTitle">Coaches & Leadership</h3>
-                <p class="text-xs text-slate-400" data-i18n="coachesSub">Owner is fixed (1). Co-Owner is limited to 1 person.</p>
-              </div>
-              <button onclick="openAddCoachModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">
-                + <span data-i18n="addCoachBtn">Add Coach</span>
-              </button>
-            </div>
-            <div id="adminCoachList" class="space-y-2.5"></div>
-          </div>
-
-          <div id="venueAnnouncementSection" class="grid md:grid-cols-2 gap-4">
-            <div class="glass-card rounded-3xl p-5 space-y-3">
+            <!-- Add Coach & Auto-Generate Password Card -->
+            <div class="glass-card rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white" data-i18n="venuesTitle">Dojo Venues</h3>
-                <button onclick="openAddVenueModal()" class="text-xs font-bold text-gold-400 hover:underline">+ Add</button>
+                <h3 class="text-base font-bold text-white">Add Coach</h3>
+                <span class="text-xs text-slate-400">Owner: 1 fixed / Co-Owner: max 1</span>
               </div>
-              <div id="adminVenueList" class="space-y-2"></div>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <input
+                  id="coachNameInput"
+                  type="text"
+                  placeholder="Coach name (e.g. Koji)"
+                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                />
+                <input
+                  id="coachEmailInput"
+                  type="email"
+                  placeholder="coach@example.com"
+                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                />
+                <select
+                  id="coachRoleSelect"
+                  class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
+                >
+                  <option value="coach">Coach</option>
+                  <option value="co_owner">Co-Owner (Max 1)</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onclick="handleAddCoach()"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold"
+              >
+                Add Coach & Generate Password
+              </button>
+
+              <!-- Issued Credential Box -->
+              <div id="issuedCredentialBox" class="hidden p-4 rounded-xl bg-slate-950 border border-amber-500/40 space-y-1.5">
+                <div class="text-xs font-bold text-amber-400">Issued Credentials</div>
+                <div class="text-xs text-slate-200">Email: <span id="issuedEmailText" class="font-mono select-all"></span></div>
+                <div class="text-xs text-slate-200">Password: <span id="issuedPasswordText" class="font-mono text-amber-300 select-all"></span></div>
+              </div>
+
+              <!-- Coaches List -->
+              <div id="coachesList" class="space-y-2 pt-2"></div>
             </div>
 
-            <div class="glass-card rounded-3xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white" data-i18n="announcementsTitle">Announcements</h3>
-                <button onclick="openAddAnnouncementModal()" class="text-xs font-bold text-gold-400 hover:underline">+ Post</button>
-              </div>
-              <div id="adminAnnouncementList" class="space-y-2"></div>
+            <!-- Owner-Only Dangerous Actions -->
+            <div class="glass-card rounded-2xl p-5 border-rose-500/30 space-y-3">
+              <h3 class="text-base font-bold text-rose-400">Owner Only: Reset All Data</h3>
+              <p class="text-xs text-slate-400">
+                Only the sole owner (matuokadaikijido@gmail.com) can reset all data.
+              </p>
+              <button
+                type="button"
+                onclick="handleResetAllData()"
+                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold"
+              >
+                Reset All Data
+              </button>
             </div>
-          </div>
 
-          <div id="ownerDangerZone" class="hidden glass-card rounded-3xl p-5 border border-crimson-500/40 space-y-3">
-            <h3 class="text-base font-extrabold text-crimson-400" data-i18n="ownerDangerTitle">Owner Critical Controls</h3>
-            <p class="text-xs text-slate-400" data-i18n="ownerDangerSub">Restricted strictly to the primary Owner. Reset attendance logs or purge expired records.</p>
-            <button onclick="confirmResetLogs()" class="px-4 py-2.5 rounded-xl bg-crimson-600/20 hover:bg-crimson-600/30 border border-crimson-500/50 text-crimson-300 text-xs font-extrabold transition">
-              <span data-i18n="purgeLogsBtn">Reset All Attendance Logs</span>
-            </button>
           </div>
         </div>
       </div>
-
-      <!-- Mobile Bottom Navigation -->
-      <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-white/10 px-2 py-1.5 flex items-center justify-around">
-        <button onclick="switchAdminTab('checkin')" data-admin-tab="checkin" class="admin-nav-mobile flex flex-col items-center py-1 px-2 text-gold-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5" data-i18n="navCheckin">Check-In</span>
-        </button>
-        <button onclick="switchAdminTab('students')" data-admin-tab="students" class="admin-nav-mobile flex flex-col items-center py-1 px-2 text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5" data-i18n="navStudents">Students</span>
-        </button>
-        <button onclick="switchAdminTab('schedule')" data-admin-tab="schedule" class="admin-nav-mobile flex flex-col items-center py-1 px-2 text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5" data-i18n="navSchedule">Schedule</span>
-        </button>
-        <button id="navPaymentsMobile" onclick="switchAdminTab('payments')" data-admin-tab="payments" class="admin-nav-mobile flex flex-col items-center py-1 px-2 text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span class="text-[10px] font-bold mt-0.5" data-i18n="navPayments">Payments</span>
-        </button>
-        <button onclick="switchAdminTab('settings')" data-admin-tab="settings" class="admin-nav-mobile flex flex-col items-center py-1 px-2 text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-          <span class="text-[10px] font-bold mt-0.5" data-i18n="navSettings">Settings</span>
-        </button>
-      </nav>
     </section>
-
   </main>
 
-  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
-  <div id="customConfirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-white/15 shadow-2xl animate-fade">
-      <div id="ccIconBox" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center"></div>
-      <div>
-        <h3 id="ccTitle" class="text-lg font-extrabold text-white">Confirm Action</h3>
-        <p id="ccMessage" class="text-xs text-slate-300 mt-1.5 leading-relaxed">Are you sure?</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-2">
-        <button onclick="closeCustomConfirm()" class="py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 text-xs font-bold transition">
-          <span data-i18n="cancelBtn">Cancel</span>
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="customConfirmModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="max-w-sm w-full glass-card rounded-2xl p-6 text-center space-y-4">
+      <div id="ccIconBox" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center"></div>
+      <h4 id="ccTitle" class="text-base font-bold text-white"></h4>
+      <p id="ccMessage" class="text-xs text-slate-300"></p>
+      <div class="flex gap-2.5 pt-2">
+        <button
+          type="button"
+          onclick="closeCustomConfirm(false)"
+          class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold"
+        >
+          Cancel
         </button>
-        <button id="ccConfirmBtn" class="py-2.5 rounded-xl text-xs font-extrabold transition">
-          <span data-i18n="confirmBtn">Confirm</span>
+        <button
+          id="ccConfirmBtn"
+          type="button"
+          onclick="closeCustomConfirm(true)"
+          class="flex-1 py-2 rounded-xl text-sm font-bold"
+        >
+          Confirm
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== GENERIC FORM MODAL ==================== -->
-  <div id="dynamicModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 border border-white/15 shadow-2xl animate-fade max-h-[90vh] overflow-y-auto">
+  <!-- ==================== GUIDE MODAL ==================== -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="max-w-md w-full glass-card rounded-2xl p-6 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 id="dynamicModalTitle" class="text-lg font-extrabold text-white">Modal Title</h3>
-        <button onclick="closeDynamicModal()" class="w-8 h-8 rounded-lg bg-navy-800 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+        <h4 class="font-bold text-white">JAPAN JUDO CLUB Guide</h4>
+        <button type="button" onclick="closeGuideModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
-      <div id="dynamicModalBody" class="space-y-3"></div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Initial owner login uses <strong>matuokadaikijido@gmail.com</strong> and PIN <strong>0000</strong>.
+        Update your password in Settings using uppercase letters, lowercase letters, and numbers.
+      </p>
     </div>
   </div>
-  // =========================================================================
-    // SUPABASE CONFIGURATION (Optional for test env; leave blank for local demo)
-    // =========================================================================
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
-    const OWNER_PRIMARY_EMAIL = 'daiki@japanjudoclub.com';
 
-    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+  <script>
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = window.SUPABASE_URL || 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+    const OWNER_EMAIL = 'matuokadaikijido@gmail.com';
+    const INITIAL_OWNER_PIN = '0000';
 
-    // =========================================================================
-    // I18N TRANSLATIONS
-    // =========================================================================
-    const I18N = {
-      en: {
-        testBadge: 'TEST ENV',
-        logout: 'Logout',
-        memberLoginTab: 'Member Login',
-        staffLoginTab: 'Coach / Admin',
-        memberPortalTitle: 'Member Portal',
-        memberPortalSub: 'Enter your registered phone number and 4-digit PIN.',
-        phoneLabel: 'Phone Number',
-        pinLabel: '4-Digit PIN',
-        signInBtn: 'Sign In',
-        newMemberRegister: 'New Member? Register Here →',
-        staffPortalTitle: 'Coach & Admin Login',
-        staffPortalSub: 'Owner initial login uses your registered email and PIN 0000.',
-        emailLabel: 'Email Address',
-        passwordOrPinLabel: 'Password (or Initial PIN 0000)',
-        staffSignInBtn: 'Access Admin Dashboard',
-        remainingTickets: 'Remaining Sessions',
-        addFamilyBtn: 'Add Family Member',
-        changePinBtn: 'Change PIN',
-        upcomingClassesTitle: 'Upcoming Schedule',
-        myHistoryTitle: 'Attendance History',
-        loggedInAs: 'Logged in as',
-        navCheckin: 'Check-In',
-        navStudents: 'Students',
-        navSchedule: 'Schedule',
-        navPayments: 'Payments',
-        navSettings: 'Settings',
-        checkinTitle: 'Session Check-In',
-        checkinSub: 'Select active class and mark student attendance.',
-        studentsTitle: 'Students Roster',
-        addStudentBtn: 'Add Student',
-        scheduleTitle: 'Class Schedule',
-        addClassBtn: 'Add Class',
-        paymentsTitle: 'Payments & Ticket Packages',
-        paymentsSub: 'Record session package purchases and review logs.',
-        recordPaymentBtn: 'Record Payment',
-        myAccountPasswordTitle: 'My Login Password',
-        passwordPolicyHint: 'Must be at least 8 characters and include uppercase, lowercase, and numbers.',
-        updatePasswordBtn: 'Change Password',
-        coachesTitle: 'Coaches & Leadership',
-        coachesSub: 'Owner is fixed (1). Co-Owner is limited to 1 person.',
-        addCoachBtn: 'Add Coach',
-        venuesTitle: 'Dojo Venues',
-        announcementsTitle: 'Announcements',
-        ownerDangerTitle: 'Owner Critical Controls',
-        ownerDangerSub: 'Restricted strictly to the primary Owner. Reset attendance logs or purge expired records.',
-        purgeLogsBtn: 'Reset All Attendance Logs',
-        cancelBtn: 'Cancel',
-        confirmBtn: 'Confirm'
-      },
-      ja: {
-        testBadge: 'テスト環境',
-        logout: 'ログアウト',
-        memberLoginTab: '会員ログイン',
-        staffLoginTab: 'コーチ・管理画面',
-        memberPortalTitle: '会員マイページ',
-        memberPortalSub: '登録済みの電話番号と4桁のPINを入力してください。',
-        phoneLabel: '電話番号',
-        pinLabel: '4桁のPINコード',
-        signInBtn: 'ログイン',
-        newMemberRegister: '新規会員登録はこちら →',
-        staffPortalTitle: 'コーチ・管理者ログイン',
-        staffPortalSub: 'オーナー初回ログインは登録メールアドレスとPIN「0000」で入れます。',
-        emailLabel: 'メールアドレス',
-        passwordOrPinLabel: 'パスワード（初回オーナーは 0000）',
-        staffSignInBtn: '管理画面へログイン',
-        remainingTickets: '残り回数券',
-        addFamilyBtn: '家族を追加',
-        changePinBtn: 'PIN変更',
-        upcomingClassesTitle: '今後の練習スケジュール',
-        myHistoryTitle: '出席履歴',
-        loggedInAs: 'ログイン中',
-        navCheckin: '出席受付',
-        navStudents: '生徒一覧',
-        navSchedule: 'スケジュール',
-        navPayments: '会計管理',
-        navSettings: '設定',
-        checkinTitle: 'クラス出席チェックイン',
-        checkinSub: 'クラスを選択して生徒の出席を記録します。',
-        studentsTitle: '生徒名簿',
-        addStudentBtn: '生徒を追加',
-        scheduleTitle: 'クラススケジュール',
-        addClassBtn: 'クラス追加',
-        paymentsTitle: '入金・回数券管理',
-        paymentsSub: '回数券の購入記録と履歴を確認します。',
-        recordPaymentBtn: '入金を記録',
-        myAccountPasswordTitle: 'ログインパスワード変更',
-        passwordPolicyHint: '8文字以上で、英語の大文字・小文字・数字をすべて含めてください。',
-        updatePasswordBtn: 'パスワードを変更する',
-        coachesTitle: 'コーチ・運営権限管理',
-        coachesSub: 'オーナーは1名固定、共同オーナーは1名まで設定可能です。',
-        addCoachBtn: 'コーチを追加',
-        venuesTitle: '練習会場',
-        announcementsTitle: 'お知らせ管理',
-        ownerDangerTitle: 'オーナー専用・重要操作',
-        ownerDangerSub: 'オーナー（Daiki）のみ実行可能なデータ初期化・完全削除エリアです。',
-        purgeLogsBtn: '全出席履歴をリセット',
-        cancelBtn: '戻る',
-        confirmBtn: '実行する'
-      },
-      ar: {
-        testBadge: 'بيئة اختبار',
-        logout: 'تسجيل الخروج',
-        memberLoginTab: 'دخول الأعضاء',
-        staffLoginTab: 'المدربين والإدارة',
-        memberPortalTitle: 'بوابة الأعضاء',
-        memberPortalSub: 'أدخل رقم الهاتف المسجل ورمز PIN المكون من 4 أرقام.',
-        phoneLabel: 'رقم الهاتف',
-        pinLabel: 'رمز PIN (4 أرقام)',
-        signInBtn: 'تسجيل الدخول',
-        newMemberRegister: 'عضو جديد؟ سجل هنا ←',
-        staffPortalTitle: 'دخول المدربين والإدارة',
-        staffPortalSub: 'الدخول الأول للمالك باستخدام البريد المسجل ورمز 0000.',
-        emailLabel: 'البريد الإلكتروني',
-        passwordOrPinLabel: 'كلمة المرور (أو 0000 للمالك أول مرة)',
-        staffSignInBtn: 'دخول لوحة الإدارة',
-        remainingTickets: 'الحصص المتبقية',
-        addFamilyBtn: 'إضافة فرد عائلة',
-        changePinBtn: 'تغيير PIN',
-        upcomingClassesTitle: 'الجدول القادم',
-        myHistoryTitle: 'سجل الحضور',
-        loggedInAs: 'مسجل الدخول بصفة',
-        navCheckin: 'الحضور',
-        navStudents: 'الطلاب',
-        navSchedule: 'الجدول',
-        navPayments: 'المدفوعات',
-        navSettings: 'الإعدادات',
-        checkinTitle: 'تسجيل حضور الحصة',
-        checkinSub: 'اختر الحصة وسجل حضور الطلاب.',
-        studentsTitle: 'قائمة الطلاب',
-        addStudentBtn: 'إضافة طالب',
-        scheduleTitle: 'جدول الحصص',
-        addClassBtn: 'إضافة حصة',
-        paymentsTitle: 'المدفوعات والباقات',
-        paymentsSub: 'تسجيل مدفوعات الباقات ومراجعة السجل.',
-        recordPaymentBtn: 'تسجيل دفعة',
-        myAccountPasswordTitle: 'تغيير كلمة المرور',
-        passwordPolicyHint: 'يجب أن تتكون من 8 أحرف على الأقل وتشمل أحرف كبيرة وصغيرة وأرقام.',
-        updatePasswordBtn: 'تحديث كلمة المرور',
-        coachesTitle: 'المدربون والصلاحيات',
-        coachesSub: 'المالك ثابت (1). المالك المشارك محدود بشخص واحد فقط.',
-        addCoachBtn: 'إضافة مدرب',
-        venuesTitle: 'مواقع التدريب',
-        announcementsTitle: 'الإعلانات',
-        ownerDangerTitle: 'إعدادات المالك الحساسة',
-        ownerDangerSub: 'مخصص للمالك الأساسي فقط لإعادة ضبط السجلات.',
-        purgeLogsBtn: 'مسح جميع سجلات الحضور',
-        cancelBtn: 'إلغاء',
-        confirmBtn: 'تأكيد'
-      }
-    };
+    let sbClient = null;
+    if (
+      typeof window.supabase !== 'undefined' &&
+      !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
+      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
+    ) {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
 
-    // =========================================================================
-    // APPLICATION STATE (TEST DATA)
-    // =========================================================================
-    let currentLang = 'en';
-    let currentMember = null;
-    let familyMembers = [];
-    let currentStaff = null;
-    let pendingConfirmCallback = null;
-
-    let state = {
-      students: [
-        { id: 'JJC-1001', name: 'Ibrahim Alqasem', phone: '0501112222', pin: '1234', category: 'Adult (15+)', belt: 'White Belt', tickets: 8 },
-        { id: 'JJC-1002', name: 'Majid Al-Harbi', phone: '0503334444', pin: '1234', category: 'Kids (9-14)', belt: 'Yellow Belt', tickets: 4 },
-        { id: 'JJC-1003', name: 'Leon Rex', phone: '0505556666', pin: '1234', category: 'Adult (15+)', belt: 'Blue Belt', tickets: 12 }
-      ],
-      sessions: [
-        { id: 'SES-1', date: '2026-12-04', time: '16:00 - 17:00', category: 'Kids (6-8)', venue: 'Flow Granada', cancelled: false },
-        { id: 'SES-2', date: '2026-12-04', time: '17:15 - 18:30', category: 'Kids (9-14)', venue: 'Flow Granada', cancelled: false },
-        { id: 'SES-3', date: '2026-12-04', time: '18:45 - 20:15', category: 'Adult (15+)', venue: 'Flow Granada', cancelled: false }
-      ],
-      attendance: [
-        { id: 'ATT-1', sessionId: 'SES-3', studentId: 'JJC-1001', date: '2026-11-27', classTitle: 'Adult (15+) @ Flow Granada' }
-      ],
-      payments: [
-        { id: 'PAY-1', studentId: 'JJC-1001', studentName: 'Ibrahim Alqasem', sessionsAdded: 8, amount: 600, date: '2026-11-27' }
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'jjc_state_v1';
+    const defaultState = {
+      lang: 'ja',
+      currentUser: null,
+      schedules: [
+        { id: 1, title: 'Kids Judo (Ages 6-8)', status: 'active' },
+        { id: 2, title: 'Youth & Adults Randori', status: 'active' }
       ],
       coaches: [
-        { id: 'C-1', name: 'Daiki Matsuoka', email: OWNER_PRIMARY_EMAIL, role: 'owner', password: null, initialPinUsed: false, canEditStudents: true },
-        { id: 'C-2', name: 'Koji Kakamu', email: 'koji@japanjudoclub.com', role: 'co_owner', password: 'Judo2026', initialPinUsed: true, canEditStudents: true }
-      ],
-      venues: ['Flow Granada', 'Body Masters Al Sahafa', 'Green Hall'],
-      announcements: [
-        { id: 'ANN-1', title: 'Friday Judo Classes at Flow Granada', body: 'Classes start at 16:00 for Ages 6-8, 17:15 for Ages 9-14, and 18:45 for Adults.', date: '2026-12-01' }
+        {
+          id: 'owner-daiki',
+          name: 'Daiki Matsuoka',
+          email: OWNER_EMAIL,
+          role: 'owner',
+          pin: INITIAL_OWNER_PIN,
+          password: null,
+          mustChangePassword: false
+        }
       ]
     };
 
-    // =========================================================================
-    // INITIALIZATION & PC-ONLY ENTER KEY HANDLER (LOGIN FORMS ONLY)
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      setLanguage('en');
-      setupPcLoginEnterKeys();
-    });
+    let appState = loadState();
+    let confirmResolver = null;
 
-    function setupPcLoginEnterKeys() {
-      const loginInputs = [
-        { id: 'memberPhoneInput', action: handleMemberLogin },
-        { id: 'memberPinInput', action: handleMemberLogin },
-        { id: 'staffEmailInput', action: handleStaffLogin },
-        { id: 'staffPasswordInput', action: handleStaffLogin }
-      ];
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(defaultState),
+          ...parsed
+        };
+        merged.coaches = normalizeCoaches(
+          Array.isArray(parsed.coaches) && parsed.coaches.length > 0
+            ? parsed.coaches
+            : structuredClone(defaultState.coaches)
+        );
+        return merged;
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
 
-      loginInputs.forEach(({ id, action }) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && window.innerWidth >= 1024) {
-            e.preventDefault();
-            action();
+    function normalizeCoaches(list) {
+      let hasOwner = false;
+      let hasCoOwner = false;
+      const result = [];
+
+      for (const c of list) {
+        const emailLower = (c.email || '').trim().toLowerCase();
+        if (emailLower === OWNER_EMAIL || c.role === 'owner') {
+          if (!hasOwner) {
+            hasOwner = true;
+            result.push({
+              ...c,
+              email: OWNER_EMAIL,
+              role: 'owner',
+              pin: c.pin || INITIAL_OWNER_PIN
+            });
+          } else {
+            result.push({ ...c, role: 'coach' });
           }
-        });
-      });
-    }
-
-    // =========================================================================
-    // LANGUAGE, TOAST & BELL
-    // =========================================================================
-    function setLanguage(lang) {
-      currentLang = lang;
-      const select = document.getElementById('langSelect');
-      if (select) select.value = lang;
-
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-
-      const dict = I18N[lang] || I18N.en;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const div = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-600/95 border-emerald-400 text-white',
-        error: 'bg-crimson-600/95 border-crimson-400 text-white',
-        warning: 'bg-amber-500/95 border-amber-300 text-navy-950',
-        info: 'bg-navy-800/95 border-gold-500/50 text-white'
-      };
-      div.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold text-center animate-fade ${colors[type] || colors.info}`;
-      div.textContent = msg;
-      container.appendChild(div);
-      setTimeout(() => div.remove(), 3400);
-    }
-
-    function updateBellDot() {
-      const dot = document.getElementById('bellUnreadDot');
-      if (dot) dot.classList.toggle('hidden', state.announcements.length === 0);
-    }
-
-    // =========================================================================
-    // CUSTOM CONFIRM MODAL (Delete = Red Trash, Undo/Cancel = Eraser, Change = Yellow Cycle)
-    // =========================================================================
-    function showCustomConfirm({ title, message, actionType = 'change', onConfirm }) {
-      const modal = document.getElementById('customConfirmModal');
-      const iconBox = document.getElementById('ccIconBox');
-      const titleEl = document.getElementById('ccTitle');
-      const msgEl = document.getElementById('ccMessage');
-      const confirmBtn = document.getElementById('ccConfirmBtn');
-
-      titleEl.textContent = title;
-      msgEl.textContent = message;
-      pendingConfirmCallback = onConfirm;
-
-      if (actionType === 'delete') {
-        iconBox.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-crimson-500/20 text-crimson-400 border border-crimson-500/40';
-        iconBox.innerHTML = `
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>`;
-        confirmBtn.className = 'py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-extrabold transition';
-      } else if (actionType === 'undo') {
-        iconBox.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-slate-500/20 text-slate-200 border border-white/20';
-        iconBox.innerHTML = `
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.24 3.56l4.2 4.2a2 2 0 010 2.83l-8.48 8.48a2 2 0 01-1.42.59H6.34a2 2 0 01-1.41-.59l-2.37-2.37a2 2 0 010-2.83l9.85-9.85a2 2 0 012.83-.46zM8.5 19.66h11.5M6.5 11.5l6 6"/>
-          </svg>`;
-        confirmBtn.className = 'py-2.5 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-extrabold transition';
-      } else {
-        iconBox.className = 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-gold-500/20 text-gold-400 border border-gold-500/40';
-        iconBox.innerHTML = `
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>`;
-        confirmBtn.className = 'py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition';
+        } else if (c.role === 'co_owner') {
+          if (!hasCoOwner) {
+            hasCoOwner = true;
+            result.push({ ...c, role: 'co_owner' });
+          } else {
+            result.push({ ...c, role: 'coach' });
+          }
+        } else {
+          result.push({ ...c, role: 'coach' });
+        }
       }
 
-      confirmBtn.onclick = () => {
-        const cb = pendingConfirmCallback;
-        closeCustomConfirm();
-        if (cb) cb();
-      };
-
-      modal.classList.remove('hidden');
+      if (!hasOwner) {
+        result.unshift(structuredClone(defaultState.coaches[0]));
+      }
+      return result;
     }
 
-    function closeCustomConfirm() {
-      document.getElementById('customConfirmModal').classList.add('hidden');
-      pendingConfirmCallback = null;
+    function saveState() {
+      appState.coaches = normalizeCoaches(appState.coaches);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     }
 
-    // =========================================================================
-    // GENERIC MODAL HELPERS
-    // =========================================================================
-    function openDynamicModal(title, html) {
-      document.getElementById('dynamicModalTitle').textContent = title;
-      document.getElementById('dynamicModalBody').innerHTML = html;
-      document.getElementById('dynamicModal').classList.remove('hidden');
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function closeDynamicModal() {
-      document.getElementById('dynamicModal').classList.add('hidden');
+    async function syncCoachesFromSupabase() {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient
+          .from('coaches')
+          .select('id, first_name, email, role, must_change_password')
+          .order('id', { ascending: true });
+        if (error || !Array.isArray(data) || data.length === 0) return;
+
+        const localMap = new Map(
+          appState.coaches.map((c) => [(c.email || '').toLowerCase(), c])
+        );
+        const mapped = data
+          .filter((row) => row.email && row.email.trim() !== '')
+          .map((row) => {
+            const key = row.email.trim().toLowerCase();
+            const existing = localMap.get(key);
+            return {
+              id: row.id,
+              name: row.first_name || existing?.name || 'Coach',
+              email: row.email.trim(),
+              role: row.role || 'coach',
+              pin: key === OWNER_EMAIL ? INITIAL_OWNER_PIN : (existing?.pin || null),
+              password: existing?.password || null,
+              mustChangePassword: Boolean(row.must_change_password)
+            };
+          });
+
+        if (mapped.length > 0) {
+          appState.coaches = normalizeCoaches(mapped);
+          saveState();
+        }
+      } catch {
+        // Keep local state if offline or unconfigured
+      }
+    }
+
+    async function upsertCoachToSupabase(coach, generatedPassword = null) {
+      if (!sbClient) return;
+      try {
+        const payload = {
+          first_name: coach.name,
+          email: coach.email,
+          role: coach.role,
+          can_edit_students: coach.role === 'owner' || coach.role === 'co_owner',
+          must_change_password: Boolean(coach.mustChangePassword)
+        };
+        if (generatedPassword) {
+          payload.initial_password_hint = generatedPassword;
+        }
+        await sbClient
+          .from('coaches')
+          .upsert(payload, { onConflict: 'email' });
+      } catch {
+        // Ignore optional column mismatch if not present
+      }
+    }
+
+    // ==================== HEADER & LANGUAGE ====================
+    function setLanguage(lang) {
+      appState.lang = lang;
+      saveState();
+      const sel = document.getElementById('langSelect');
+      if (sel) sel.value = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    }
+
+    function updateHeaderVisibility() {
+      const bell = document.getElementById('headerBellBtn');
+      if (!bell) return;
+      if (appState.currentUser) {
+        bell.classList.remove('hidden');
+      } else {
+        bell.classList.add('hidden');
+      }
+    }
+
+    function toggleNotifications() {
+      alert('No new notifications.');
     }
 
     function openGuideModal() {
-      openDynamicModal('JAPAN JUDO CLUB Guide', `
-        <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-          <p><strong class="text-gold-400">Owner Initial Login:</strong> Use your registered email and PIN <code class="px-1.5 py-0.5 rounded bg-navy-950 text-white">0000</code>.</p>
-          <p><strong class="text-gold-400">Password Policy:</strong> At least 8 characters including uppercase, lowercase, and numbers.</p>
-          <p><strong class="text-gold-400">Roles:</strong> Owner is fixed (1). Co-Owner is limited to 1 person.</p>
-          <p><strong class="text-gold-400">Test Accounts:</strong> Member phone <code class="text-white">0501112222</code> / PIN <code class="text-white">1234</code>, or Coach <code class="text-white">koji@japanjudoclub.com</code> / <code class="text-white">Judo2026</code>.</p>
-        </div>
-      `);
+      document.getElementById('guideModal').classList.remove('hidden');
     }
 
-    function openNotificationModal() {
-      const items = state.announcements.map(a => `
-        <div class="p-3 rounded-2xl bg-navy-950/90 border border-white/10 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-gold-400">${a.title}</span>
-            <span class="text-[10px] text-slate-400">${a.date}</span>
-          </div>
-          <p class="text-xs text-slate-300">${a.body}</p>
-        </div>
-      `).join('');
-      openDynamicModal('Club Announcements', items || '<p class="text-xs text-slate-400">No announcements.</p>');
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // AUTHENTICATION (MEMBER & STAFF / OWNER INITIAL 0000 PIN)
-    // =========================================================================
-    function switchAuthTab(tab) {
-      const mBtn = document.getElementById('tabMemberLoginBtn');
-      const sBtn = document.getElementById('tabStaffLoginBtn');
-      const mForm = document.getElementById('memberLoginForm');
-      const sForm = document.getElementById('staffLoginForm');
+    // ==================== CUSTOM CONFIRM MODAL ====================
+    function showCustomConfirm({ actionType = 'change', title, message }) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        const modal = document.getElementById('customConfirmModal');
+        const iconBox = document.getElementById('ccIconBox');
+        const titleEl = document.getElementById('ccTitle');
+        const msgEl = document.getElementById('ccMessage');
+        const confirmBtn = document.getElementById('ccConfirmBtn');
 
-      if (tab === 'member') {
-        mBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 transition';
-        sBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
-        mForm.classList.remove('hidden');
-        sForm.classList.add('hidden');
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+
+        if (actionType === 'delete') {
+          iconBox.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-rose-500/20 text-rose-400';
+          iconBox.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>`;
+          confirmBtn.className = 'flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold';
+        } else if (actionType === 'undo' || actionType === 'cancel') {
+          iconBox.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-sky-500/20 text-sky-400';
+          iconBox.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10M18.364 5.636l-1.414-1.414a2 2 0 00-2.828 0L4.222 14.121a2 2 0 000 2.828l2.828 2.828a2 2 0 002.828 0l9.9-9.9a2 2 0 000-2.828zM9 11l4 4" />
+            </svg>`;
+          confirmBtn.className = 'flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold';
+        } else {
+          iconBox.className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-amber-400/20 text-amber-400';
+          iconBox.innerHTML = `
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>`;
+          confirmBtn.className = 'flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold';
+        }
+
+        modal.classList.remove('hidden');
+      });
+    }
+
+    function closeCustomConfirm(result) {
+      document.getElementById('customConfirmModal').classList.add('hidden');
+      if (confirmResolver) {
+        const resolver = confirmResolver;
+        confirmResolver = null;
+        resolver(result);
+      }
+    }
+
+    // ==================== LOGIN & ENTER KEY (PC ONLY, LOGIN ONLY) ====================
+    function isDesktopViewport() {
+      return window.innerWidth >= 1024;
+    }
+
+    function switchLoginMode(mode) {
+      const mBtn = document.getElementById('tabMemberLogin');
+      const sBtn = document.getElementById('tabStaffLogin');
+      const mBox = document.getElementById('memberLoginBox');
+      const sBox = document.getElementById('staffLoginBox');
+
+      if (mode === 'member') {
+        mBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition';
+        sBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition';
+        mBox.classList.remove('hidden');
+        sBox.classList.add('hidden');
       } else {
-        sBtn.className = 'py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 transition';
-        mBtn.className = 'py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
-        sForm.classList.remove('hidden');
-        mForm.classList.add('hidden');
+        sBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold bg-amber-500 text-slate-950 transition';
+        mBtn.className = 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white transition';
+        sBox.classList.remove('hidden');
+        mBox.classList.add('hidden');
       }
     }
 
     function handleMemberLogin() {
       const phone = document.getElementById('memberPhoneInput').value.trim();
       const pin = document.getElementById('memberPinInput').value.trim();
-
-      const matches = state.students.filter(s => s.phone === phone && s.pin === pin);
-      if (matches.length === 0) {
-        showToast('Invalid phone number or PIN.', 'error');
+      if (!phone || !pin) {
+        alert('Please enter phone number and PIN.');
         return;
       }
-
-      familyMembers = matches;
-      currentMember = matches[0];
-      enterLoggedInUI('member');
-      renderMemberDashboard();
-      showToast(`Welcome, ${currentMember.name}!`, 'success');
+      alert(`Member login: ${phone}`);
     }
 
     async function handleStaffLogin() {
       const email = document.getElementById('staffEmailInput').value.trim().toLowerCase();
-      const secret = document.getElementById('staffPasswordInput').value.trim();
+      const secret = document.getElementById('staffSecretInput').value;
+      const errEl = document.getElementById('staffLoginError');
+      errEl.classList.add('hidden');
 
-      if (!email || !secret) {
-        showToast('Please enter email and password / PIN.', 'error');
+      await syncCoachesFromSupabase();
+
+      const matchedCoach = appState.coaches.find((c) => (c.email || '').toLowerCase() === email);
+      if (!matchedCoach) {
+        errEl.textContent = 'Coach account not found.';
+        errEl.classList.remove('hidden');
         return;
       }
 
-      const coach = state.coaches.find(c => c.email.toLowerCase() === email);
+      const isOwnerInitialPin =
+        matchedCoach.email.toLowerCase() === OWNER_EMAIL &&
+        secret === INITIAL_OWNER_PIN &&
+        (!matchedCoach.password || matchedCoach.role === 'owner');
 
-      // Owner first-time login with registered email + 0000 PIN
-      if (coach && coach.role === 'owner' && !coach.initialPinUsed && secret === '0000') {
-        currentStaff = coach;
-        enterLoggedInUI('admin');
-        renderAdminDashboard();
-        showToast('Owner initial login OK. Set a strong password in Settings.', 'warning');
+      const isPasswordMatch = matchedCoach.password && secret === matchedCoach.password;
+
+      if (!isOwnerInitialPin && !isPasswordMatch) {
+        errEl.textContent = 'Invalid email or password/PIN.';
+        errEl.classList.remove('hidden');
         return;
       }
 
-      // Supabase Auth check (if configured)
-      if (sb) {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password: secret });
-        if (!error && data?.user) {
-          currentStaff = coach || { id: data.user.id, name: email.split('@')[0], email, role: 'coach', canEditStudents: false };
-          enterLoggedInUI('admin');
-          renderAdminDashboard();
-          showToast(`Logged in as ${currentStaff.name}`, 'success');
-          return;
-        }
-      }
-
-      // Coach / updated password login
-      if (coach && coach.password && coach.password === secret) {
-        currentStaff = coach;
-        enterLoggedInUI('admin');
-        renderAdminDashboard();
-        showToast(`Logged in as ${coach.name}`, 'success');
-        return;
-      }
-
-      showToast('Invalid email, PIN, or password.', 'error');
+      appState.currentUser = {
+        name: matchedCoach.name,
+        email: matchedCoach.email,
+        role: matchedCoach.email.toLowerCase() === OWNER_EMAIL ? 'owner' : matchedCoach.role
+      };
+      saveState();
+      renderAuthView();
     }
 
-    function enterLoggedInUI(mode) {
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('headerBellBtn').classList.remove('hidden');
-      document.getElementById('headerLogoutBtn').classList.remove('hidden');
-      updateBellDot();
+    function handleLogout() {
+      appState.currentUser = null;
+      saveState();
+      renderAuthView();
+    }
 
-      if (mode === 'member') {
-        document.getElementById('memberView').classList.remove('hidden');
-        document.getElementById('adminView').classList.add('hidden');
+    function renderAuthView() {
+      updateHeaderVisibility();
+      const loginSec = document.getElementById('loginSection');
+      const adminSec = document.getElementById('adminSection');
+
+      if (!appState.currentUser) {
+        loginSec.classList.remove('hidden');
+        adminSec.classList.add('hidden');
+        return;
+      }
+
+      loginSec.classList.add('hidden');
+      adminSec.classList.remove('hidden');
+
+      document.getElementById('currentStaffName').textContent = appState.currentUser.name;
+      document.getElementById('currentStaffEmail').textContent = appState.currentUser.email;
+      document.getElementById('currentStaffRoleBadge').textContent = appState.currentUser.role;
+
+      renderSchedules();
+      renderCoachesList();
+    }
+
+    // ==================== ADMIN TABS ====================
+    function switchAdminTab(tab) {
+      const schedTab = document.getElementById('tabContentSchedules');
+      const settTab = document.getElementById('tabContentSettings');
+
+      if (tab === 'schedules') {
+        schedTab.classList.remove('hidden');
+        settTab.classList.add('hidden');
       } else {
-        document.getElementById('adminView').classList.remove('hidden');
-        document.getElementById('memberView').classList.add('hidden');
+        schedTab.classList.add('hidden');
+        settTab.classList.remove('hidden');
       }
+
+      document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-admin-tab') === tab;
+        btn.className = active
+          ? 'admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950'
+          : 'admin-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800';
+      });
     }
 
-    async function logout() {
-      if (sb) {
-        try { await sb.auth.signOut(); } catch (_) {}
-      }
-      currentMember = null;
-      familyMembers = [];
-      currentStaff = null;
-
-      document.getElementById('authView').classList.remove('hidden');
-      document.getElementById('memberView').classList.add('hidden');
-      document.getElementById('adminView').classList.add('hidden');
-      document.getElementById('headerBellBtn').classList.add('hidden');
-      document.getElementById('headerLogoutBtn').classList.add('hidden');
-      showToast('Logged out.', 'info');
+    // ==================== SCHEDULES ====================
+    function addScheduleItem() {
+      const input = document.getElementById('newScheduleTitleInput');
+      const title = input.value.trim();
+      if (!title) return;
+      appState.schedules.push({ id: Date.now(), title, status: 'active' });
+      input.value = '';
+      saveState();
+      renderSchedules();
     }
 
-    // =========================================================================
-    // PASSWORD POLICY & AUTO-GENERATION (Uppercase + Lowercase + Numbers)
-    // =========================================================================
-    function isValidStrongPassword(pwd) {
-      if (!pwd || pwd.length < 8) return false;
-      return /[A-Z]/.test(pwd) && /[a-z]/.test(pwd) && /[0-9]/.test(pwd);
+    async function changeScheduleItem(id) {
+      const item = appState.schedules.find((s) => s.id === id);
+      if (!item) return;
+      const ok = await showCustomConfirm({
+        actionType: 'change',
+        title: 'Change Class Title',
+        message: `Update "${item.title}" to "${item.title} (Updated)"?`
+      });
+      if (!ok) return;
+      item.title = `${item.title} (Updated)`;
+      saveState();
+      renderSchedules();
     }
 
-    function generateCompliantPassword(length = 10) {
+    async function toggleCancelScheduleItem(id) {
+      const item = appState.schedules.find((s) => s.id === id);
+      if (!item) return;
+      const isCancelling = item.status === 'active';
+      const ok = await showCustomConfirm({
+        actionType: 'cancel',
+        title: isCancelling ? 'Cancel Class' : 'Undo Cancel',
+        message: isCancelling
+          ? `Mark "${item.title}" as cancelled?`
+          : `Restore "${item.title}" to active?`
+      });
+      if (!ok) return;
+      item.status = isCancelling ? 'cancelled' : 'active';
+      saveState();
+      renderSchedules();
+    }
+
+    async function deleteScheduleItem(id) {
+      const item = appState.schedules.find((s) => s.id === id);
+      if (!item) return;
+      const ok = await showCustomConfirm({
+        actionType: 'delete',
+        title: 'Delete Schedule',
+        message: `Permanently delete "${item.title}"?`
+      });
+      if (!ok) return;
+      appState.schedules = appState.schedules.filter((s) => s.id !== id);
+      saveState();
+      renderSchedules();
+    }
+
+    function renderSchedules() {
+      const container = document.getElementById('scheduleList');
+      if (!container) return;
+      container.innerHTML = appState.schedules.map((s) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-sm text-white">${escapeHtml(s.title)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded ${s.status === 'cancelled' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+              ${s.status}
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="changeScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
+              Change
+            </button>
+            <button type="button" onclick="toggleCancelScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-semibold hover:bg-sky-500/30">
+              ${s.status === 'cancelled' ? 'Undo Cancel' : 'Cancel'}
+            </button>
+            <button type="button" onclick="deleteScheduleItem(${s.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== PASSWORD & COACH MANAGEMENT ====================
+    function validateStrongPassword(pw) {
+      if (typeof pw !== 'string' || pw.length < 8) return false;
+      if (!/[A-Z]/.test(pw)) return false;
+      if (!/[a-z]/.test(pw)) return false;
+      if (!/[0-9]/.test(pw)) return false;
+      return true;
+    }
+
+    function generateStrongPassword(length = 10) {
       const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
       const lower = 'abcdefghijkmnopqrstuvwxyz';
-      const nums = '23456789';
-      const all = upper + lower + nums;
+      const digits = '23456789';
+      const all = upper + lower + digits;
 
-      const chars = [
+      let chars = [
         upper[Math.floor(Math.random() * upper.length)],
         lower[Math.floor(Math.random() * lower.length)],
-        nums[Math.floor(Math.random() * nums.length)]
+        digits[Math.floor(Math.random() * digits.length)]
       ];
       for (let i = chars.length; i < length; i++) {
         chars.push(all[Math.floor(Math.random() * all.length)]);
       }
-      return chars.sort(() => Math.random() - 0.5).join('');
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      return chars.join('');
     }
 
-    function requestChangeOwnPassword() {
-      const pwd1 = document.getElementById('newAdminPasswordInput').value.trim();
-      const pwd2 = document.getElementById('confirmAdminPasswordInput').value.trim();
+    async function handleChangePassword() {
+      const p1 = document.getElementById('newPasswordInput').value;
+      const p2 = document.getElementById('confirmPasswordInput').value;
+      const msg = document.getElementById('passwordChangeMsg');
+      msg.classList.remove('hidden', 'text-rose-400', 'text-emerald-400');
 
-      if (!isValidStrongPassword(pwd1)) {
-        showToast('Password must be 8+ chars with Uppercase, Lowercase, and Number.', 'error');
+      if (!validateStrongPassword(p1)) {
+        msg.textContent = 'Password must be 8+ chars with uppercase, lowercase, and numbers.';
+        msg.classList.add('text-rose-400');
         return;
       }
-      if (pwd1 !== pwd2) {
-        showToast('Passwords do not match.', 'error');
+      if (p1 !== p2) {
+        msg.textContent = 'Passwords do not match.';
+        msg.classList.add('text-rose-400');
         return;
       }
 
-      showCustomConfirm({
-        title: 'Change Login Password',
-        message: 'Save your new login password?',
+      const ok = await showCustomConfirm({
         actionType: 'change',
-        onConfirm: async () => {
-          if (sb) {
-            try { await sb.auth.updateUser({ password: pwd1 }); } catch (_) {}
-          }
-          if (currentStaff) {
-            currentStaff.password = pwd1;
-            if (currentStaff.role === 'owner') {
-              currentStaff.initialPinUsed = true;
-            }
-          }
-          document.getElementById('newAdminPasswordInput').value = '';
-          document.getElementById('confirmAdminPasswordInput').value = '';
-          showToast('Password updated!', 'success');
-        }
+        title: 'Update Password',
+        message: 'Save your new password?'
       });
-    }
+      if (!ok) return;
 
-    // =========================================================================
-    // MEMBER DASHBOARD
-    // =========================================================================
-    function renderMemberDashboard() {
-      if (!currentMember) return;
-
-      const famBar = document.getElementById('familySwitcherBar');
-      if (familyMembers.length > 1) {
-        famBar.classList.remove('hidden');
-        famBar.innerHTML = familyMembers.map(m => `
-          <button onclick="selectFamilyMember('${m.id}')"
-            class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${m.id === currentMember.id ? 'bg-gold-500 text-navy-950' : 'bg-navy-800 text-slate-300 border border-white/10'}">
-            ${m.name}
-          </button>
-        `).join('');
-      } else {
-        famBar.classList.add('hidden');
-      }
-
-      document.getElementById('memberCategoryBadge').textContent = currentMember.category;
-      document.getElementById('memberDisplayName').textContent = currentMember.name;
-      document.getElementById('memberBeltDisplay').textContent = currentMember.belt;
-      document.getElementById('memberTicketCount').textContent = currentMember.tickets;
-      document.getElementById('memberQrIdText').textContent = `ID: ${currentMember.id}`;
-
-      const qrEl = document.getElementById('memberQrCode');
-      qrEl.innerHTML = '';
-      new QRCode(qrEl, {
-        text: currentMember.id,
-        width: 148,
-        height: 148,
-        colorDark: '#070b14',
-        colorLight: '#ffffff'
-      });
-
-      document.getElementById('memberScheduleList').innerHTML = state.sessions.map(s => `
-        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-white/10 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-sm font-bold text-white">${s.category}</p>
-            <p class="text-xs text-slate-400">${s.date} • ${s.time} @${s.venue}</p>
-          </div>
-          ${s.cancelled
-            ? '<span class="px-2.5 py-1 rounded-lg bg-crimson-500/20 text-crimson-300 text-[11px] font-bold">Cancelled</span>'
-            : '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Scheduled</span>'}
-        </div>
-      `).join('');
-
-      const logs = state.attendance.filter(a => a.studentId === currentMember.id);
-      document.getElementById('memberHistoryList').innerHTML = logs.length
-        ? logs.map(l => `
-          <div class="p-3 rounded-xl bg-navy-900/80 border border-white/5 flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-200">${l.classTitle}</span>
-            <span class="text-slate-400">${l.date}</span>
-          </div>`).join('')
-        : '<p class="text-xs text-slate-500">No attendance records yet.</p>';
-    }
-
-    function selectFamilyMember(id) {
-      const found = familyMembers.find(m => m.id === id);
-      if (found) {
-        currentMember = found;
-        renderMemberDashboard();
-      }
-    }
-
-    function openRegisterModal(fromAdmin = false) {
-      openDynamicModal(fromAdmin ? 'Add Student' : 'New Member Registration', `
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Full Name</label>
-            <input id="regName" type="text" placeholder="e.g. Tariq Al-Qahtani" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Phone Number</label>
-            <input id="regPhone" type="tel" placeholder="0509998888" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">4-Digit PIN</label>
-            <input id="regPin" type="password" inputmode="numeric" maxlength="4" value="1234" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Age Category</label>
-            <select id="regCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white">
-              <option>Kids (6-8)</option>
-              <option>Kids (9-14)</option>
-              <option selected>Adult (15+)</option>
-            </select>
-          </div>
-          <button onclick="submitRegistration(${fromAdmin})" class="w-full py-3 rounded-xl bg-gold-500 text-navy-950 text-xs font-extrabold">Register</button>
-        </div>
-      `);
-    }
-
-    function submitRegistration(fromAdmin) {
-      const name = document.getElementById('regName').value.trim();
-      const phone = document.getElementById('regPhone').value.trim();
-      const pin = document.getElementById('regPin').value.trim();
-      const category = document.getElementById('regCategory').value;
-
-      if (!name || !phone || pin.length !== 4) {
-        showToast('Enter name, phone, and 4-digit PIN.', 'error');
-        return;
-      }
-
-      const newStudent = {
-        id: 'JJC-' + Math.floor(1000 + Math.random() * 9000),
-        name, phone, pin, category,
-        belt: 'White Belt',
-        tickets: 0
-      };
-      state.students.push(newStudent);
-      closeDynamicModal();
-
-      if (fromAdmin) {
-        renderAdminStudents();
-        renderCheckinStudents();
-        showToast(`Added ${name}.`, 'success');
-      } else {
-        familyMembers = state.students.filter(s => s.phone === phone && s.pin === pin);
-        currentMember = newStudent;
-        enterLoggedInUI('member');
-        renderMemberDashboard();
-        showToast('Registration complete!', 'success');
-      }
-    }
-
-    function openAddFamilyModal() {
-      if (!currentMember) return;
-      openDynamicModal('Add Family Member', `
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Family Member Name</label>
-            <input id="famName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Category</label>
-            <select id="famCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white">
-              <option>Kids (6-8)</option>
-              <option>Kids (9-14)</option>
-              <option>Adult (15+)</option>
-            </select>
-          </div>
-          <button onclick="submitAddFamily()" class="w-full py-3 rounded-xl bg-gold-500 text-navy-950 text-xs font-extrabold">Add to Family</button>
-        </div>
-      `);
-    }
-
-    function submitAddFamily() {
-      const name = document.getElementById('famName').value.trim();
-      const category = document.getElementById('famCategory').value;
-      if (!name) return;
-
-      const member = {
-        id: 'JJC-' + Math.floor(1000 + Math.random() * 9000),
-        name,
-        phone: currentMember.phone,
-        pin: currentMember.pin,
-        category,
-        belt: 'White Belt',
-        tickets: 0
-      };
-      state.students.push(member);
-      familyMembers.push(member);
-      currentMember = member;
-      closeDynamicModal();
-      renderMemberDashboard();
-      showToast(`Added ${name} to family.`, 'success');
-    }
-
-    function openChangeMemberPinModal() {
-      if (!currentMember) return;
-      openDynamicModal('Change 4-Digit PIN', `
-        <div class="space-y-3">
-          <input id="newMemberPin" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          <button onclick="submitChangeMemberPin()" class="w-full py-3 rounded-xl bg-gold-500 text-navy-950 text-xs font-extrabold">Update PIN</button>
-        </div>
-      `);
-    }
-
-    function submitChangeMemberPin() {
-      const pin = document.getElementById('newMemberPin').value.trim();
-      if (!/^\d{4}$/.test(pin)) {
-        showToast('PIN must be exactly 4 digits.', 'error');
-        return;
-      }
-      closeDynamicModal();
-      showCustomConfirm({
-        title: 'Change Member PIN',
-        message: 'Update your login PIN now?',
-        actionType: 'change',
-        onConfirm: () => {
-          currentMember.pin = pin;
-          showToast('PIN updated.', 'success');
-        }
-      });
-    }
-
-    // =========================================================================
-    // ADMIN DASHBOARD & ROLE PERMISSIONS (Owner vs Co-Owner vs Coach)
-    // =========================================================================
-    function renderAdminDashboard() {
-      if (!currentStaff) return;
-
-      const roleLabels = { owner: 'Owner (Fixed)', co_owner: 'Co-Owner', coach: 'Coach' };
-      document.getElementById('adminRoleBadge').textContent = roleLabels[currentStaff.role] || 'Coach';
-      document.getElementById('adminUserName').textContent = `${currentStaff.name} (${currentStaff.email})`;  const isOwner = currentStaff.role === 'owner'; const isLeadership = currentStaff.role === 'owner' \vert{}\vert{} currentStaff.role === 'co_owner';  document.getElementById('navPaymentsDesktop').classList.toggle('hidden', !isLeadership); document.getElementById('navPaymentsMobile').classList.toggle('hidden', !isLeadership); document.getElementById('coachManagementSection').classList.toggle('hidden', !isLeadership); document.getElementById('venueAnnouncementSection').classList.toggle('hidden', !isLeadership); document.getElementById('ownerDangerZone').classList.toggle('hidden', !isOwner);  const canEdit = isLeadership \vert{}\vert{} currentStaff.canEditStudents; document.getElementById('addStudentBtn').classList.toggle('hidden', !canEdit);  populateCheckinSessions(); renderCheckinStudents(); renderAdminStudents(); renderAdminSchedule(); renderAdminPayments(); renderAdminSettings(); }  function switchAdminTab(tab) { const tabs = ['checkin', 'students', 'schedule', 'payments', 'settings']; tabs.forEach(t => { document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
-      });
-
-      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
-        const active = btn.getAttribute('data-admin-tab') === tab;
-        btn.className = active
-          ? 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 transition'
-          : 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-white/5 transition';
-      });
-
-      document.querySelectorAll('.admin-nav-mobile').forEach(btn => {
-        const active = btn.getAttribute('data-admin-tab') === tab;
-        btn.className = active
-          ? 'admin-nav-mobile flex flex-col items-center py-1 px-2 text-gold-400'
-          : 'admin-nav-mobile flex flex-col items-center py-1 px-2 text-slate-400';
-      });
-    }
-
-    // --- CHECK-IN ---
-    function populateCheckinSessions() {
-      const sel = document.getElementById('checkinSessionSelect');
-      sel.innerHTML = state.sessions
-        .filter(s => !s.cancelled)
-        .map(s => `<option value="${s.id}">${s.date} | ${s.category} (${s.venue})</option>`)
-        .join('');
-    }
-
-    function renderCheckinStudents() {
-      const sessionId = document.getElementById('checkinSessionSelect').value;
-      const query = document.getElementById('checkinSearchInput').value.trim().toLowerCase();
-      const list = document.getElementById('checkinStudentList');
-
-      const filtered = state.students.filter(s =>
-        s.name.toLowerCase().includes(query) || s.phone.includes(query)
+      const coach = appState.coaches.find(
+        (c) => (c.email || '').toLowerCase() === appState.currentUser.email.toLowerCase()
       );
+      if (coach) {
+        coach.password = p1;
+        coach.mustChangePassword = false;
+        await upsertCoachToSupabase(coach);
+      }
 
-      list.innerHTML = filtered.map(s => {
-        const checkedIn = state.attendance.some(a => a.sessionId === sessionId && a.studentId === s.id);
+      saveState();
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('confirmPasswordInput').value = '';
+      msg.textContent = 'Password updated.';
+      msg.classList.add('text-emerald-400');
+    }
+
+    function isCurrentUserOwner() {
+      return (
+        appState.currentUser &&
+        appState.currentUser.email.toLowerCase() === OWNER_EMAIL &&
+        appState.currentUser.role === 'owner'
+      );
+    }
+
+    async function handleAddCoach() {
+      const name = document.getElementById('coachNameInput').value.trim();
+      const email = document.getElementById('coachEmailInput').value.trim().toLowerCase();
+      const requestedRole = document.getElementById('coachRoleSelect').value;
+
+      if (!name || !email) {
+        alert('Please enter coach name and email.');
+        return;
+      }
+      if (email === OWNER_EMAIL) {
+        alert('Owner email is fixed.');
+        return;
+      }
+      if (appState.coaches.some((c) => (c.email || '').toLowerCase() === email)) {
+        alert('This email is already registered.');
+        return;
+      }
+
+      const finalRole = requestedRole === 'co_owner' ? 'co_owner' : 'coach';
+      if (finalRole === 'co_owner') {
+        if (!isCurrentUserOwner()) {
+          alert('Only the owner can assign Co-Owner.');
+          return;
+        }
+        const existingCoOwners = appState.coaches.filter((c) => c.role === 'co_owner');
+        if (existingCoOwners.length >= 1) {
+          alert('Only 1 Co-Owner is allowed.');
+          return;
+        }
+      }
+
+      const generatedPassword = generateStrongPassword(10);
+      const newCoach = {
+        id: `coach-${Date.now()}`,
+        name,
+        email,
+        role: finalRole,
+        pin: null,
+        password: generatedPassword,
+        mustChangePassword: true
+      };
+
+      appState.coaches.push(newCoach);
+      saveState();
+      await upsertCoachToSupabase(newCoach, generatedPassword);
+      renderCoachesList();
+
+      document.getElementById('coachNameInput').value = '';
+      document.getElementById('coachEmailInput').value = '';
+      document.getElementById('issuedEmailText').textContent = email;
+      document.getElementById('issuedPasswordText').textContent = generatedPassword;
+      document.getElementById('issuedCredentialBox').classList.remove('hidden');
+    }
+
+    async function toggleCoachRole(coachId) {
+      if (!isCurrentUserOwner()) {
+        alert('Only the owner can change roles.');
+        return;
+      }
+      const target = appState.coaches.find((c) => String(c.id) === String(coachId));
+      if (!target || (target.email || '').toLowerCase() === OWNER_EMAIL || target.role === 'owner') {
+        alert('Owner role cannot be changed.');
+        return;
+      }
+
+      const nextRole = target.role === 'co_owner' ? 'coach' : 'co_owner';
+      if (nextRole === 'co_owner') {
+        const count = appState.coaches.filter((c) => c.role === 'co_owner').length;
+        if (count >= 1) {
+          alert('Only 1 Co-Owner is allowed.');
+          return;
+        }
+      }
+
+      const ok = await showCustomConfirm({
+        actionType: 'change',
+        title: 'Change Coach Role',
+        message: `Change ${target.name}'s role to ${nextRole}?`
+      });
+      if (!ok) return;
+
+      target.role = nextRole;
+      saveState();
+      await upsertCoachToSupabase(target);
+      renderCoachesList();
+    }
+
+    async function deleteCoach(coachId) {
+      if (!isCurrentUserOwner()) {
+        alert('Only the owner can remove coaches.');
+        return;
+      }
+      const target = appState.coaches.find((c) => String(c.id) === String(coachId));
+      if (!target) return;
+      if ((target.email || '').toLowerCase() === OWNER_EMAIL || target.role === 'owner') {
+        alert('Owner cannot be removed.');
+        return;
+      }
+
+      const ok = await showCustomConfirm({
+        actionType: 'delete',
+        title: 'Remove Coach',
+        message: `Remove ${target.name} (${target.email})?`
+      });
+      if (!ok) return;
+
+      appState.coaches = appState.coaches.filter((c) => String(c.id) !== String(coachId));
+      saveState();
+
+      if (sbClient && target.email) {
+        await sbClient.from('coaches').delete().eq('email', target.email).catch(() => {});
+      }
+      renderCoachesList();
+    }
+
+    function renderCoachesList() {
+      const list = document.getElementById('coachesList');
+      if (!list) return;
+      const canManageRoles = isCurrentUserOwner();
+
+      list.innerHTML = appState.coaches.map((c) => {
+        const isOwner = (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner';
         return `
-          <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-white/10 flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
             <div>
-              <p class="text-sm font-bold text-white">${s.name}</p>
-              <p class="text-xs text-slate-400">${s.category} • Tickets: <span class="text-gold-400 font-bold">${s.tickets}</span></p>
+              <div class="text-sm font-semibold text-white">
+                ${escapeHtml(c.name)}
+                <span class="ml-2 text-[11px] px-2 py-0.5 rounded uppercase ${
+                  isOwner
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : c.role === 'co_owner'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : 'bg-slate-800 text-slate-300'
+                }">${escapeHtml(c.role)}</span>
+              </div>
+              <div class="text-xs text-slate-400">${escapeHtml(c.email || '')}</div>
             </div>
-            ${checkedIn
-              ? `<button onclick="undoCheckin('${sessionId}', '${s.id}')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition">Undo (+1)</button>`
-              : `<button onclick="performCheckin('${sessionId}', '${s.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">Check In</button>`}
+            ${
+              !isOwner && canManageRoles
+                ? `<div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleCoachRole('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold hover:bg-amber-400/30">
+                      ${c.role === 'co_owner' ? 'Set Coach' : 'Set Co-Owner'}
+                    </button>
+                    <button type="button" onclick="deleteCoach('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold hover:bg-rose-500/30">
+                      Delete
+                    </button>
+                  </div>`
+                : ''
+            }
           </div>
         `;
       }).join('');
     }
 
-    function performCheckin(sessionId, studentId) {
-      const student = state.students.find(s => s.id === studentId);
-      const session = state.sessions.find(s => s.id === sessionId);
-      if (!student || !session) return;
-
-      if (student.tickets <= 0) {
-        showToast('No remaining tickets for this student.', 'error');
+    async function handleResetAllData() {
+      if (!isCurrentUserOwner()) {
+        alert('Only the owner can reset all data.');
         return;
       }
-      student.tickets -= 1;
-      state.attendance.unshift({
-        id: 'ATT-' + Date.now(),
-        sessionId,
-        studentId,
-        date: session.date,
-        classTitle: `${session.category} @${session.venue}`
-      });
-      renderCheckinStudents();
-      renderAdminStudents();
-      showToast(`Checked in ${student.name}!`, 'success');
-    }
-
-    function undoCheckin(sessionId, studentId) {
-      const student = state.students.find(s => s.id === studentId);
-      if (!student) return;
-
-      showCustomConfirm({
-        title: 'Undo Check-In',
-        message: `Remove attendance for ${student.name} and restore 1 ticket?`,
-        actionType: 'undo',
-        onConfirm: () => {
-          state.attendance = state.attendance.filter(a => !(a.sessionId === sessionId && a.studentId === studentId));
-          student.tickets += 1;
-          renderCheckinStudents();
-          renderAdminStudents();
-          showToast('Check-in undone (+1 ticket restored).', 'info');
-        }
-      });
-    }
-
-    // --- STUDENTS ---
-    function renderAdminStudents() {
-      const q = document.getElementById('studentSearchInput').value.trim().toLowerCase();
-      const list = document.getElementById('adminStudentList');
-      const isLeadership = currentStaff && (currentStaff.role === 'owner' || currentStaff.role === 'co_owner');
-      const canEdit = isLeadership || (currentStaff && currentStaff.canEditStudents);
-
-      const filtered = state.students.filter(s =>
-        s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || s.belt.toLowerCase().includes(q)
-      );
-
-      list.innerHTML = filtered.map(s => `
-        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-white">${s.name} <span class="text-xs font-normal text-slate-400">(${s.id})</span></p>
-            <p class="text-xs text-slate-400">${s.category} • ${s.belt} • Phone: ${s.phone}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-gold-500/15 text-gold-400 text-xs font-extrabold">${s.tickets} Tickets</span>${canEdit ? `<button onclick="openEditStudentModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-bold text-white border border-white/10">Change</button>` : ''}
-            ${isLeadership ? `<button onclick="deleteStudent('${s.id}')" class="px-3 py-1.5 rounded-lg bg-crimson-600/20 hover:bg-crimson-600/30 text-crimson-300 text-xs font-bold">Delete</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openEditStudentModal(studentId) {
-      const s = state.students.find(st => st.id === studentId);
-      if (!s) return;
-
-      openDynamicModal('Change Student Details', `
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Full Name</label>
-            <input id="editStName" type="text" value="${s.name}" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Belt Rank</label>
-            <select id="editStBelt" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white">
-              ${['White Belt', 'Yellow Belt', 'Orange Belt', 'Green Belt', 'Blue Belt', 'Brown Belt', 'Black Belt'].map(b =>
-                `<option value="${b}" ${s.belt === b ? 'selected' : ''}>${b}</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Tickets Balance</label>
-            <input id="editStTickets" type="number" value="${s.tickets}" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <button onclick="confirmEditStudent('${s.id}')" class="w-full py-3 rounded-xl bg-gold-500 text-navy-950 text-xs font-extrabold">Save Changes</button>
-        </div>
-      `);
-    }
-
-    function confirmEditStudent(studentId) {
-      const s = state.students.find(st => st.id === studentId);
-      if (!s) return;
-      const newName = document.getElementById('editStName').value.trim();
-      const newBelt = document.getElementById('editStBelt').value;
-      const newTickets = parseInt(document.getElementById('editStTickets').value, 10) || 0;
-
-      closeDynamicModal();
-      showCustomConfirm({
-        title: 'Confirm Student Changes',
-        message: `Apply updated profile and ticket balance for ${newName}?`,
-        actionType: 'change',
-        onConfirm: () => {
-          s.name = newName || s.name;
-          s.belt = newBelt;
-          s.tickets = newTickets;
-          renderAdminStudents();
-          renderCheckinStudents();
-          showToast('Student record updated.', 'success');
-        }
-      });
-    }
-
-    function deleteStudent(studentId) {
-      const s = state.students.find(st => st.id === studentId);
-      if (!s) return;
-      showCustomConfirm({
-        title: 'Delete Student',
-        message: `Permanently delete ${s.name}?`,
+      const ok = await showCustomConfirm({
         actionType: 'delete',
-        onConfirm: () => {
-          state.students = state.students.filter(st => st.id !== studentId);
-          renderAdminStudents();
-          renderCheckinStudents();
-          showToast('Student deleted.', 'info');
-        }
+        title: 'Reset All Data',
+        message: 'Reset local schedules and non-owner coaches?'
+      });
+      if (!ok) return;
+
+      const ownerOnly = appState.coaches.filter(
+        (c) => (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner'
+      );
+      appState.schedules = structuredClone(defaultState.schedules);
+      appState.coaches = ownerOnly.length > 0 ? ownerOnly : structuredClone(defaultState.coaches);
+      saveState();
+      renderSchedules();
+      renderCoachesList();
+      document.getElementById('issuedCredentialBox').classList.add('hidden');
+    }
+
+    // ==================== PC ENTER KEY (LOGIN INPUTS ONLY) ====================
+    function bindDesktopLoginEnterKeys() {
+      const loginInputIds = [
+        { id: 'memberPhoneInput', fn: handleMemberLogin },
+        { id: 'memberPinInput', fn: handleMemberLogin },
+        { id: 'staffEmailInput', fn: handleStaffLogin },
+        { id: 'staffSecretInput', fn: handleStaffLogin }
+      ];
+
+      loginInputIds.forEach(({ id, fn }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing && isDesktopViewport()) {
+            e.preventDefault();
+            fn();
+          }
+        });
       });
     }
 
-    // --- SCHEDULE ---
-    function renderAdminSchedule() {
-      const list = document.getElementById('adminScheduleList');
-      list.innerHTML = state.sessions.map(s => `
-        <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-white">${s.category} <span class="text-xs font-normal text-gold-400">@ ${s.venue}</span></p>
-            <p class="text-xs text-slate-400">${s.date} •${s.time}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openEditSessionModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-bold text-white border border-white/10">Change</button>
-            <button onclick="toggleCancelSession('${s.id}')" class="px-3 py-1.5 rounded-lg bg-slate-700/70 hover:bg-slate-600 text-xs font-bold text-slate-200">
-              ${s.cancelled ? 'Undo Cancel' : 'Cancel'}
-            </button>
-            <button onclick="deleteSession('${s.id}')" class="px-3 py-1.5 rounded-lg bg-crimson-600/20 hover:bg-crimson-600/30 text-crimson-300 text-xs font-bold">Delete</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openAddSessionModal() {
-      openDynamicModal('Add Class Session', `
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Date</label>
-            <input id="addSesDate" type="date" value="2026-12-11" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Time</label>
-            <input id="addSesTime" type="text" value="18:00 - 19:30" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Category</label>
-            <select id="addSesCat" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 text-sm text-white">
-              <option>Kids (6-8)</option>
-              <option>Kids (9-14)</option>
-              <option>Adult (15+)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Venue</label>
-            <select id="addSesVenue" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+      setLanguage(appState.lang || 'ja');
+      bindDesktopLoginEnterKeys();
+      await syncCoachesFromSupabase();
+      renderAuthView();
+    });
+  </script>
+</body>
+</html>
