@@ -27,15 +27,6 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen safe-pb">
 
-<script>
-  // =========================================================================
-  // 【本番切り替え設定】Supabaseの「Project URL」と「Publishable / anon キー」
-  // =========================================================================
-  const SUPABASE_URL = "https://zkzbyuplvjjwdtykcnbl.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_XprsD5QfNy9RKQj5TDe-vg_2ygWQUFh";
-  // =========================================================================
-</script>
-
 <!-- Top Header -->
 <header class="bg-slate-950 text-white sticky top-0 z-40 border-b border-slate-800 shadow-sm">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
@@ -203,7 +194,7 @@
             <div id="memberStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- 2. Dojo Information (Placed right below Registered Members) -->
+          <!-- 2. Dojo Information -->
           <div id="memberHomeNoticesSection" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-300/80 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -748,6 +739,7 @@
     </nav>
   </section>
 </main>
+
 <!-- ==================== MODALS & BOTTOM SHEETS ==================== -->
 
 <!-- 0. UNIVERSAL 3-LANGUAGE CUSTOM CONFIRMATION MODAL (TOP LAYER z-[70]) -->
@@ -897,7 +889,7 @@
   </div>
 </div>
 
-<!-- 4. Edit Published Schedule Bottom Sheet (With Notification Mode Selector) -->
+<!-- 4. Edit Published Schedule Bottom Sheet -->
 <div id="editScheduleModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -964,7 +956,7 @@
   </div>
 </div>
 
-<!-- 5. Edit Attendance Log Modal (Owner & Co-owner ONLY) -->
+<!-- 5. Edit Attendance Log Modal -->
 <div id="editAttendanceModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3.5 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -988,6 +980,7 @@
     <button onclick="saveEditedAttendance()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save</button>
   </div>
 </div>
+
 <!-- 6. Child / Member Detail Modal -->
 <div id="memberChildDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
@@ -1068,7 +1061,7 @@
   </div>
 </div>
 
-<!-- 10. Admin Student Detail & Edit Bottom Sheet (3-Language PIN Reset & Transfer Area) -->
+<!-- 10. Admin Student Detail & Edit Bottom Sheet -->
 <div id="studentDetailModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -1439,8 +1432,10 @@
     <div id="toastSub" class="text-xs text-slate-300">Updated</div>
   </div>
 </div>
-
 <script>
+const SUPABASE_URL = "https://zkzbyuplvjjwdtykcnbl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_XprsD5QfNy9RKQj5TDe-vg_2ygWQUFh";
+
 const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 const sb = IS_DEMO ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1642,7 +1637,7 @@ function getScheduleTypeBadgeHTML(statusType) {
   }
   return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold notranslate"><svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>CLASS</span>`;
 }
-  <script>
+
 const i18n = {
   en: {
     pwa_banner: "Add to Home Screen for quick access",
@@ -2123,7 +2118,7 @@ async function removeScheduleAnnouncementAndBell(scheduleId) {
     await sb.from('notifications').delete().eq('source_id', scheduleId);
   }
 }
-  <script>
+
 // ============================================================================
 // SCHEDULE CARD & NEW BADGE AUTO-EXPIRY
 // ============================================================================
@@ -4332,7 +4327,7 @@ async function markCashHandedOver(paymentId) {
   showToast('Completed', 'Cash handover confirmed');
 }
 
-// Settings Tab (Coaches, Owner Role Controls, Venues, Categories, Notices)
+// Settings Tab
 async function renderAdminSettings() {
   const [coaches, venues, cats, notices] = await Promise.all([getCoaches(), getVenues(), getCategories(), getNotices()]);
   const isOwnerOrCo = isOwnerOrCoOwner();
