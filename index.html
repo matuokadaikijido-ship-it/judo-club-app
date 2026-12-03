@@ -70,9 +70,9 @@
   <section id="view-login" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <div class="lg:col-span-5 space-y-4">
       <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md border border-slate-800 space-y-2">
-        <span class="inline-block px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold tracking-wider uppercase" data-i18n="dojo_checkin_tag">MEMBER PORTAL</span>
-        <h2 class="text-xl font-extrabold tracking-tight" data-i18n="welcome_title">Welcome to the Judo</h2>
-        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="welcome_sub">Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in at the dojo.</p>
+        <span class="inline-block px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold tracking-wider uppercase" data-i18n="club_checkin_tag">MEMBER PORTAL</span>
+        <h2 class="text-xl font-extrabold tracking-tight" data-i18n="welcome_title">Welcome to Japan Judo Club</h2>
+        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="welcome_sub">Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in for class.</p>
       </div>
 
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
@@ -90,12 +90,11 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
-            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
+            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
           </div>
-          <button id="memberLoginSubmitBtn" type="button" onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
+          <button id="memberLoginSubmitBtn" type="button" onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
           <p id="memberLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
         </div>
-        <p id="demoHintParent" class="text-[11px] text-slate-400 text-center" data-i18n="demo_hint_parent">Demo: Phone 0501234567 / PIN 1234</p>
       </div>
 
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-center">
@@ -114,8 +113,8 @@
         <div id="publicCoachesList" class="space-y-3"></div>
       </div>
 
-      <div class="space-y-2">
-        <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider px-1" data-i18n="dojo_notices">Dojo Information</h3>
+      <div id="publicNoticesSection" class="hidden space-y-2">
+        <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider px-1" data-i18n="club_notices">Club Information</h3>
         <div id="publicAnnouncementsList" class="space-y-2"></div>
       </div>
     </div>
@@ -171,7 +170,7 @@
               </div>
               <div>
                 <div class="font-extrabold text-base sm:text-lg" data-i18n="checkin_now_btn">Check In for Today's Class</div>
-                <div id="qrVenueDetectedLabel" class="text-xs text-emerald-100" data-i18n="checkin_now_sub">Dojo QR Verified - Tap to check in</div>
+                <div id="qrVenueDetectedLabel" class="text-xs text-emerald-100" data-i18n="checkin_now_sub">Venue QR Verified - Tap to check in</div>
               </div>
             </div>
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -185,11 +184,11 @@
             <div id="memberStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
-          <div id="memberHomeNoticesSection" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-300/80 space-y-2.5">
+          <div id="memberHomeNoticesSection" class="hidden bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-300/80 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider" data-i18n="dojo_notices">Dojo Information</h3>
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider" data-i18n="club_notices">Club Information</h3>
               </div>
               <button type="button" onclick="openNotificationModal()" class="text-xs font-bold text-amber-600" data-i18n="view_all">View All</button>
             </div>
@@ -308,7 +307,7 @@
             <span id="pcAdminRoleBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-extrabold uppercase">OWNER</span>
           </div>
           <h2 id="pcAdminUserName" class="font-bold text-base truncate mt-0.5">Coach</h2>
-          <p id="pcAdminUserEmail" class="text-xs text-slate-400 ltr-lock truncate">coach@example.com</p>
+          <p id="pcAdminUserEmail" class="text-xs text-slate-400 ltr-lock truncate"></p>
         </div>
         <nav class="flex flex-col gap-1.5">
           <button type="button" onclick="switchAdminTab('home')" id="a-side-home" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm text-left">
@@ -342,7 +341,7 @@
           <div>
             <span class="text-[10px] uppercase tracking-wider text-amber-400 font-bold" data-i18n="staff_console">Staff Console</span>
             <h2 id="mobAdminUserName" class="font-bold text-base">Coach</h2>
-            <p id="mobAdminUserEmail" class="text-xs text-slate-400 ltr-lock">coach@example.com</p>
+            <p id="mobAdminUserEmail" class="text-xs text-slate-400 ltr-lock"></p>
           </div>
           <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200" data-i18n="logout">Logout</button>
         </div>
@@ -508,10 +507,10 @@
 
             <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-bold text-amber-950">
               <input id="schedAlsoNotifyBell" type="checkbox" class="w-4 h-4 accent-slate-900 rounded" />
-              <span data-i18n="also_post_notice_cb">Also post to Dojo Notices & Bell Notification</span>
+              <span data-i18n="also_post_notice_cb">Also post to Club Notices & Bell Notification</span>
             </label>
 
-            <button id="saveSchedSubmitBtn" type="button" onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs" data-i18n="save_schedule_btn">Publish Schedule</button>
+            <button id="saveSchedSubmitBtn" type="button" onclick="addSchedule()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs transition" data-i18n="save_schedule_btn">Publish Schedule</button>
             <p id="saveSchedError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
           </div>
 
@@ -603,7 +602,7 @@
               <span class="text-[11px] text-slate-400">8+ chars, A-Z, a-z, 0-9</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="New password (e.g. JudoClub1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+              <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="New password" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
               <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Confirm new password" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
               <button id="staffChangePwBtn" type="button" onclick="handleStaffChangePassword()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold" data-i18n="update_pw_btn">Update Password</button>
             </div>
@@ -616,9 +615,9 @@
               <span class="text-[11px] font-bold text-amber-700">Owner: 1 fixed / Co-Owner: Max 1</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <input id="inviteCoachFirst" type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="First Name (e.g. Koji)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+              <input id="inviteCoachFirst" type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="First Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
               <input id="inviteCoachFamily" type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="Family Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
-              <input id="inviteCoachEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="coach@example.com" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+              <input id="inviteCoachEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
               <select id="inviteCoachRole" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                 <option value="coach">Coach</option>
                 <option value="co_owner">Co-Owner (Max 1)</option>
@@ -646,14 +645,14 @@
 
             <div id="adminNoticesCard" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_notices">Dojo Notices</h3>
+                <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_notices">Club Notices</h3>
                 <button type="button" onclick="openAddNoticeModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add Notice</button>
               </div>
               <div id="adminNoticesList" class="space-y-2"></div>
             </div>
           </div>
 
-          <div id="ownerOnlySettingsGrid" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div id="ownerOnlySettingsGrid" class="hidden grid-cols-1 xl:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
               <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -756,7 +755,7 @@
 
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
-      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
+      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
     </div>
 
     <div id="regChildrenSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
@@ -801,16 +800,16 @@
       </div>
       <div class="flex gap-2 ltr-lock" dir="ltr">
         <input id="admPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-        <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN (1234)" class="w-24 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock transition" />
+        <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-28 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock transition" />
       </div>
     </div>
 
-    <div id="admChildRowBox" class="hidden space-y-1 pt-1 border-t border-slate-100">
-      <label class="block text-[11px] font-bold text-slate-600" data-i18n="child_student_name">Participating Child's Name</label>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="admStFirst" type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="Child First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-        <input id="admStFamily" type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <div id="admChildRowBox" class="hidden space-y-2 pt-1 border-t border-slate-100">
+      <div class="flex items-center justify-between">
+        <label class="block text-[11px] font-bold text-slate-600" data-i18n="child_student_name">Participating Child's Name</label>
+        <button onclick="addAdmStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
       </div>
+      <div id="admStudentInputs" class="space-y-2"></div>
       <p class="text-[10px] text-slate-400 ltr-lock">English Only</p>
     </div>
 
@@ -849,7 +848,7 @@
     </div>
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_pin_label">New 4-Digit PIN</label>
-      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
+      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
     </div>
     <button id="sepSubmitBtn" type="button" onclick="submitSeparateAccount()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="confirm_transfer_btn">Transfer Account</button>
     <p id="sepFormError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -980,10 +979,10 @@
 <div id="venueQrModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl text-center">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 id="qrModalVenueTitle" class="font-extrabold text-base text-slate-900">Dojo Check-in QR</h3>
+      <h3 id="qrModalVenueTitle" class="font-extrabold text-base text-slate-900">Venue Check-in QR</h3>
       <button type="button" onclick="closeModal('venueQrModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <p class="text-xs text-slate-500" data-i18n="qr_print_hint">Display at the dojo entrance. Scanning unlocks the check-in button.</p>
+    <p class="text-xs text-slate-500" data-i18n="qr_print_hint">Display at the venue entrance. Scanning unlocks the check-in button.</p>
     <div class="bg-white p-4 rounded-2xl border-2 border-slate-900 inline-block mx-auto shadow-sm">
       <img id="venueQrImage" src="" alt="Check-in QR Code" class="w-52 h-52 mx-auto" />
     </div>
@@ -1064,7 +1063,7 @@
         <span id="editStPinDisplay" class="font-mono font-extrabold text-slate-900 ltr-lock"></span>
       </div>
       <div id="adminPinResetBox" class="hidden flex items-center gap-2 pt-1 border-t border-slate-200">
-        <input id="adminNewPinInput" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="new_pin_label" placeholder="New 4-Digit PIN" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-center font-mono ltr-lock transition" />
+        <input id="adminNewPinInput" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="new_pin_label" placeholder="PIN e.g. 1234" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-center font-mono ltr-lock transition" />
         <button type="button" onclick="adminResetFamilyPin()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold" data-i18n="reset_pin_btn">Reset PIN</button>
       </div>
       <button id="adminTransferChildBtn" type="button" onclick="openAdminTransferChildModal()" class="hidden w-full py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold" data-i18n="separate_account_btn">Transfer Child to Own Phone</button>
@@ -1177,7 +1176,8 @@
       <img id="payReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
       <input type="hidden" id="payScreenshotData" />
     </div>
-    <button type="button" onclick="submitPayment()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow text-xs" data-i18n="record_payment_btn">Record Payment & Add Classes</button>
+    <button id="submitPaymentBtn" type="button" onclick="submitPayment()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow text-xs" data-i18n="record_payment_btn">Record Payment & Add Classes</button>
+    <p id="submitPaymentError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
 </div>
 
@@ -1220,7 +1220,7 @@
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="backToCheckinSelect()" class="flex-1 py-3 rounded-xl bg-slate-100 font-bold text-xs text-slate-700" data-i18n="back_btn">Back</button>
-        <button type="button" onclick="submitFamilyCheckin()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold text-xs text-white shadow" data-i18n="confirm_yes_btn">Yes, Check In</button>
+        <button id="submitCheckinConfirmBtn" type="button" onclick="submitFamilyCheckin()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold text-xs text-white shadow" data-i18n="confirm_yes_btn">Yes, Check In</button>
       </div>
     </div>
   </div>
@@ -1264,11 +1264,11 @@
     <div class="space-y-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="email_label">Email</label>
-        <input id="staffEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="matuokadaikijido@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <input id="staffEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="password_label">Password / Initial PIN (0000)</label>
-        <input id="staffPassword" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Password or 0000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="password_label">Password</label>
+        <input id="staffPassword" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
       <button id="staffLoginSubmitBtn" type="button" onclick="handleStaffLogin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="staff_login_btn">Log In</button>
       <p id="staffLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1292,7 +1292,7 @@
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="adjust_reason_label">Reason (Recorded in Audit Log)</label>
       <input id="adjReason" type="text" placeholder="Reason..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
     </div>
-    <button type="button" onclick="submitManualAdjustment()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save</button>
+    <button id="saveAdjustBtn" type="button" onclick="submitManualAdjustment()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save</button>
   </div>
 </div>
 
@@ -1320,7 +1320,7 @@
       <h3 class="font-bold text-base text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</h3>
       <button type="button" onclick="closeModal('changePinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock transition" />
+    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock transition" />
     <button id="updatePinBtn" type="button" onclick="updateFamilyPin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="update_pin_btn">Update PIN</button>
     <p id="updatePinError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
@@ -1409,10 +1409,26 @@ let regAccountType = 'adult';
 let admAccountType = 'adult';
 let attFilterShowAll = false;
 let showPastSchedulesFlag = false;
+let isBusyAction = false;
 
 const urlParams = new URLSearchParams(window.location.search);
 const IS_QR_MODE = urlParams.get('checkin') === '1';
 const QR_VENUE_PARAM = urlParams.get('venue') || '';
+
+function setButtonLoading(btnId, loading, loadingLabel = 'Saving...') {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (loading) {
+    if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.classList.add('opacity-60', 'cursor-not-allowed');
+    btn.innerHTML = loadingLabel;
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+  }
+}
 
 function getLocalStaffCreds() {
   try { return JSON.parse(localStorage.getItem(LOCAL_STAFF_CREDS_KEY) || '{}'); } catch { return {}; }
@@ -1582,17 +1598,17 @@ function getScheduleTypeBadgeHTML(statusType) {
 const i18n = {
   en: {
     pwa_banner: "Add to Home Screen for quick access",
-    dojo_checkin_tag: "MEMBER PORTAL", welcome_title: "Welcome to the Judo",
-    welcome_sub: "Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in at the dojo.",
+    club_checkin_tag: "MEMBER PORTAL", welcome_title: "Welcome to Japan Judo Club",
+    welcome_sub: "Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in for class.",
     member_login: "Member / Family Login", new_member: "+ New Registration",
     phone_label: "Phone Number", pin_label: "Your 4-Digit PIN",
-    login_btn: "Log In", demo_hint_parent: "Demo: Phone 0501234567 / PIN 1234",
-    our_coaches: "Instructors & Coaching Staff", dojo_notices: "Dojo Information",
+    login_btn: "Log In",
+    our_coaches: "Instructors & Coaching Staff", club_notices: "Club Information",
     class_schedule_title: "Upcoming Class Schedule", view_all: "View All", staff_portal_link: "Coach & Staff Login",
     family_account: "Member Account", change_pin: "Change 4-Digit PIN", logout: "Logout",
     nav_home: "Home", nav_schedule: "Schedule", nav_history: "History", nav_settings: "Settings",
     nav_students: "Students", nav_finance: "Payments",
-    checkin_now_btn: "Check In for Today's Class", checkin_now_sub: "Dojo QR Verified - Tap to check in",
+    checkin_now_btn: "Check In for Today's Class", checkin_now_sub: "Venue QR Verified - Tap to check in",
     registered_members: "Registered Members (Tap for details)", add_family_member: "+ Add Family Member",
     separate_account_btn: "Transfer Child to Own Phone", separate_account_desc: "Move a member's passes & history to their own phone number",
     recent_history: "History", period_all: "All Time", period_this_month: "This Month", period_last_month: "Last Month",
@@ -1615,7 +1631,7 @@ const i18n = {
     add_schedule_title: "Register Class Schedule", start_date: "Date", repeat_weeks: "Repeat",
     start_time: "Start Time", end_time: "End Time", category_label: "Category", status_type: "Class Type",
     coach_in_charge: "Coach(es) (First Name)", note_optional: "Note (Optional)",
-    also_post_notice_cb: "Also post to Dojo Notices & Bell Notification",
+    also_post_notice_cb: "Also post to Club Notices & Bell Notification",
     save_schedule_btn: "Publish Schedule", current_schedule_list: "Upcoming Published Schedules",
     edit_sched_title: "Change Schedule", edit_notify_mode_lbl: "Notice & Bell Action",
     notify_mode_update: "Send / Update Notice & Bell (Overwrites previous)",
@@ -1626,7 +1642,7 @@ const i18n = {
     payment_ledger: "Payment & Pass Ledger", audit_log_title: "Coach Adjustment & Undo Audit History",
     staff_change_pw_title: "Change Staff Password", update_pw_btn: "Update Password", invite_coach_title: "Register Staff Account & Issue Password",
     manage_coaches: "Coaches & Profiles", manage_venues: "Training Venues & Check-in QR", new_venue_placeholder: "New venue name...",
-    select_venue_cats: "Linked Categories:", manage_categories: "Categories", manage_notices: "Dojo Notices",
+    select_venue_cats: "Linked Categories:", manage_categories: "Categories", manage_notices: "Club Notices",
     student_detail_title: "Student Details & Edit", first_name_label: "First Name", family_name_label: "Family Name",
     contact_phone_label: "Parent or Student Phone", modal_add_pass_title: "Add Class Pass / Payment", student_label: "Student",
     classes_to_add: "Classes", amount_sar: "Amount (SAR)", payment_method: "Payment Method",
@@ -1644,10 +1660,10 @@ const i18n = {
     separate_hint: "Remaining passes and full attendance history will be transferred intact to their own login.",
     select_member_label: "Select Member", new_phone_label: "Member's New Phone Number", new_pin_label: "New 4-Digit PIN", confirm_transfer_btn: "Transfer Account",
     notifications_title: "Notifications", mark_all_read: "Mark all read",
-    staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password / Initial PIN (0000)", staff_login_btn: "Log In",
+    staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password", staff_login_btn: "Log In",
     add_member_btn: "Add", update_pin_btn: "Update PIN", publish_btn: "Publish",
     child_upcoming_sched: "Upcoming Classes for This Category", child_att_dates: "Attendance History (Dates)",
-    qr_print_hint: "Display at the dojo entrance. Scanning unlocks the check-in button.",
+    qr_print_hint: "Display at the venue entrance. Scanning unlocks the check-in button.",
     checked_in_today_badge: "Checked In Today", total_attended_lbl: "Total Attended",
     remaining_lbl: "Remaining", classes_left_txt: "classes left",
     already_checked_txt: "Already checked in today (Max 1/day)", zero_pass_txt: "0 classes left - Please renew pass",
@@ -1668,17 +1684,17 @@ const i18n = {
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
-    dojo_checkin_tag: "会員ポータル", welcome_title: "Welcome to the Judo",
-    welcome_sub: "電話番号と4桁PINでログインし、スケジュールや残数確認、道場でのチェックインができます。",
+    club_checkin_tag: "会員ポータル", welcome_title: "Welcome to Japan Judo Club",
+    welcome_sub: "電話番号と4桁PINでログインし、スケジュールや残数確認、出席チェックインができます。",
     member_login: "会員・保護者ログイン", new_member: "+ 新規会員登録",
     phone_label: "電話番号", pin_label: "4桁のPINコード",
-    login_btn: "ログイン", demo_hint_parent: "デモ用: 電話 0501234567 / PIN 1234",
-    our_coaches: "指導スタッフ紹介", dojo_notices: "道場からのお知らせ",
+    login_btn: "ログイン",
+    our_coaches: "指導スタッフ紹介", club_notices: "クラブからのお知らせ",
     class_schedule_title: "クラススケジュール", view_all: "すべて見る", staff_portal_link: "コーチ・管理者ログイン",
     family_account: "会員アカウント", change_pin: "4桁PIN変更", logout: "ログアウト",
     nav_home: "ホーム", nav_schedule: "スケジュール", nav_history: "履歴", nav_settings: "設定",
     nav_students: "生徒一覧", nav_finance: "会計管理",
-    checkin_now_btn: "本日のクラスに出席する", checkin_now_sub: "道場QR確認済み - タップして出席登録",
+    checkin_now_btn: "本日のクラスに出席する", checkin_now_sub: "会場QR確認済み - タップして出席登録",
     registered_members: "登録メンバー（名前をタップで詳細・出席日確認）", add_family_member: "+ 家族を追加",
     separate_account_btn: "お子様を自分のスマホへ独立させる", separate_account_desc: "残回数や出席履歴を引き継いで別アカウントへ移行します",
     recent_history: "履歴", period_all: "全期間", period_this_month: "今月", period_last_month: "先月",
@@ -1701,7 +1717,7 @@ const i18n = {
     add_schedule_title: "クラス予定の登録", start_date: "日付", repeat_weeks: "繰り返し",
     start_time: "開始時間", end_time: "終了時間", category_label: "カテゴリー", status_type: "クラス種別",
     coach_in_charge: "担当コーチ（First Name）", note_optional: "備考（任意）",
-    also_post_notice_cb: "道場のお知らせ＆ベル通知にも掲載する",
+    also_post_notice_cb: "クラブのお知らせ＆ベル通知にも掲載する",
     save_schedule_btn: "予定を公開する", current_schedule_list: "公開中のスケジュール一覧",
     edit_sched_title: "スケジュールの変更", edit_notify_mode_lbl: "お知らせ・ベル通知の扱い",
     notify_mode_update: "お知らせ＆ベル通知を送る（誤った旧通知は自動上書き）",
@@ -1730,10 +1746,10 @@ const i18n = {
     separate_hint: "残り回数券と過去の出席履歴をすべて引き継いだまま、お子様専用のログインへ移行します。",
     select_member_label: "独立させるメンバー", new_phone_label: "お子様の新しい電話番号", new_pin_label: "新しい4桁PIN", confirm_transfer_btn: "独立アカウントへ移行する",
     notifications_title: "通知一覧", mark_all_read: "すべて既読にする",
-    staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード / 初回PIN (0000)", staff_login_btn: "ログイン",
+    staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード", staff_login_btn: "ログイン",
     add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する",
     child_upcoming_sched: "このカテゴリーの直近スケジュール", child_att_dates: "過去の出席日一覧",
-    qr_print_hint: "道場の受付に掲示してください。読み取るとこの会場固定の出席画面が開きます。",
+    qr_print_hint: "練習場所の受付に掲示してください。読み取るとこの会場固定の出席画面が開きます。",
     checked_in_today_badge: "本日出席済み", total_attended_lbl: "累計出席",
     remaining_lbl: "残り回数", classes_left_txt: "回 残り",
     already_checked_txt: "本日はすでに出席済みです（1日1回まで）", zero_pass_txt: "残数0回 - 回数券の更新をお願いします",
@@ -1754,12 +1770,12 @@ const i18n = {
   },
   ar: {
     pwa_banner: "أضف التطبيق إلى الشاشة الرئيسية",
-    dojo_checkin_tag: "بوابة الأعضاء", welcome_title: "Welcome to the Judo",
+    club_checkin_tag: "بوابة الأعضاء", welcome_title: "Welcome to Japan Judo Club",
     welcome_sub: "سجل الدخول برقم الهاتف والرمز السري لمتابعة الجدول ورصيد الحصص.",
     member_login: "دخول الأعضاء والعائلات", new_member: "+ تسجيل جديد",
     phone_label: "رقم الهاتف", pin_label: "الرمز السري (4 أرقام)",
-    login_btn: "دخول", demo_hint_parent: "تجريبي: هاتف 0501234567 / الرمز 1234",
-    our_coaches: "المدربون والطاقم الفني", dojo_notices: "معلومات وإعلانات النادي",
+    login_btn: "دخول",
+    our_coaches: "المدربون والطاقم الفني", club_notices: "معلومات وإعلانات النادي",
     class_schedule_title: "جدول الحصص التدريبية", view_all: "عرض الكل", staff_portal_link: "دخول المدربين والإدارة",
     family_account: "حساب العضو", change_pin: "تغيير الرمز السري", logout: "خروج",
     nav_home: "الرئيسية", nav_schedule: "الجدول", nav_history: "السجل", nav_settings: "الإعدادات",
@@ -1816,10 +1832,10 @@ const i18n = {
     separate_hint: "سيتم نقل الرصيد وسجل الحضور بالكامل إلى الحساب الجديد.",
     select_member_label: "اختر العضو", new_phone_label: "رقم الهاتف الجديد", new_pin_label: "الرمز السري الجديد", confirm_transfer_btn: "نقل الحساب",
     notifications_title: "الإشعارات", mark_all_read: "تحديد الكل كمقروء",
-    staff_login_title: "دخول المدربين", email_label: "البريد الإلكتروني", password_label: "كلمة المرور / الرمز الأولي (0000)", staff_login_btn: "دخول",
+    staff_login_title: "دخول المدربين", email_label: "البريد الإلكتروني", password_label: "كلمة المرور", staff_login_btn: "دخول",
     add_member_btn: "إضافة", update_pin_btn: "تحديث الرمز", publish_btn: "نشر",
     child_upcoming_sched: "الحصص القادمة لهذه الفئة", child_att_dates: "تواريخ الحضور السابقة",
-    qr_print_hint: "اعرض الرمز عند مدخل الدوجو لتفعيل زر تسجيل الحضور.",
+    qr_print_hint: "اعرض الرمز عند المدخل لتفعيل زر تسجيل الحضور.",
     checked_in_today_badge: "تم الحضور اليوم", total_attended_lbl: "إجمالي الحصص",
     remaining_lbl: "المتبقي", classes_left_txt: "حصص متبقية",
     already_checked_txt: "تم تسجيل الحضور اليوم (الحد الأقصى 1)", zero_pass_txt: "الرصيد 0 - يرجى تجديد الباقة",
@@ -1889,10 +1905,6 @@ function bindDesktopLoginEnterKeys() {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-  if (!IS_DEMO) {
-    const hint = document.getElementById('demoHintParent');
-    if (hint) hint.classList.add('hidden');
-  }
   if (localStorage.getItem('pwaBannerDismissed') === '1') {
     const pb = document.getElementById('pwaBanner');
     if (pb) pb.classList.add('hidden');
@@ -1974,7 +1986,7 @@ function renderGuides() {
   if (currentLang === 'ja') {
     gEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>0から始まる電話番号（例: 0501234567）と4桁PINでログインします。お名前は英語（A-Z）で登録してください。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 道場でのチェックイン</strong><br>道場の受付にあるQRコードをスマホで読み取ると、会場固定の出席ボタンが表示されます。</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 会場でのチェックイン</strong><br>会場の受付にあるQRコードをスマホで読み取ると、会場固定の出席ボタンが表示されます。</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 子供専用スマホへの移行</strong><br>設定の「お子様を自分のスマホへ独立させる」から残数・履歴そのまま移行できます。</div>`;
     pEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>共有アイコン &rarr;「ホーム画面に追加」&rarr;「追加」</div>
@@ -1982,7 +1994,7 @@ function renderGuides() {
   } else if (currentLang === 'ar') {
     gEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl"><strong>1. تسجيل الدخول</strong><br>سجل الدخول برقم الهاتف (مثل 0501234567) والرمز السري المكون من 4 أرقام.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. تسجيل الحضور في الدوجو</strong><br>امسح رمز QR عند المدخل لتفعيل زر تسجيل الحضور الخاص بالموقع.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. تسجيل الحضور</strong><br>امسح رمز QR عند المدخل لتفعيل زر تسجيل الحضور الخاص بالموقع.</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>3. نقل حساب الطفل</strong><br>من الإعدادات يمكنك نقل رصيد وسجل الطفل إلى هاتفه الخاص.</div>`;
     pEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>أيقونة المشاركة &rarr; <strong>"إضافة إلى الشاشة الرئيسية"</strong></div>
@@ -1990,7 +2002,7 @@ function renderGuides() {
   } else {
     gEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Enter your phone number (e.g. 0501234567) and your 4-digit PIN.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Dojo QR Check-in</strong><br>Scan the QR code at the dojo entrance to unlock check-in locked to that venue.</div>
+      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Venue QR Check-in</strong><br>Scan the QR code at the venue entrance to unlock check-in locked to that venue.</div>
       <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Transfer Child to Own Phone</strong><br>Use Settings &rarr; Transfer Child to Own Phone to move passes & history intact.</div>`;
     pEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>Share icon &rarr; <strong>"Add to Home Screen"</strong></div>
@@ -1999,19 +2011,19 @@ function renderGuides() {
 }
 
 async function getCategories() {
-  if (IS_DEMO) return demoDB.categories.filter(c => c.is_active);
-  const { data } = await sb.from('categories').select('*').eq('is_active', true).order('created_at', { ascending: true });
-  return data || [];
+  if (IS_DEMO) return demoDB.categories.filter(c => c.is_active !== false);
+  const { data } = await sb.from('categories').select('*').order('created_at', { ascending: true });
+  return (data || []).filter(c => c.is_active !== false);
 }
 async function getVenues() {
-  if (IS_DEMO) return demoDB.venues.filter(v => v.is_active);
-  const { data } = await sb.from('venues').select('*').eq('is_active', true).order('created_at', { ascending: true });
-  return data || [];
+  if (IS_DEMO) return demoDB.venues.filter(v => v.is_active !== false);
+  const { data } = await sb.from('venues').select('*').order('created_at', { ascending: true });
+  return (data || []).filter(v => v.is_active !== false);
 }
 async function getCoaches() {
   if (IS_DEMO) return demoDB.coaches.filter(c => c.is_active !== false);
-  const { data } = await sb.from('coaches').select('*').eq('is_active', true).order('sort_order', { ascending: true });
-  return data || [];
+  const { data } = await sb.from('coaches').select('*').order('sort_order', { ascending: true });
+  return (data || []).filter(c => c.is_active !== false);
 }
 async function getSchedules() {
   if (IS_DEMO) return [...demoDB.schedules].sort((a, b) => a.event_date.localeCompare(b.event_date));
@@ -2076,9 +2088,9 @@ function isScheduleNewForMember(s) {
 }
 
 function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
-  const cat = cats.find(c => c.id === s.category_id);
-  const venue = venues.find(v => v.id === s.venue_id);
-  const coachFirstNames = (s.coach_ids || []).map(cid => coaches.find(c => c.id === cid)?.first_name).filter(Boolean).join(', ');
+  const cat = cats.find(c => String(c.id) === String(s.category_id));
+  const venue = venues.find(v => String(v.id) === String(s.venue_id));
+  const coachFirstNames = (s.coach_ids || []).map(cid => coaches.find(c => String(c.id) === String(cid))?.first_name).filter(Boolean).join(', ');
   const isCancelled = s.status_type === 'cancelled';
   const isSpecial = s.status_type === 'special';
 
@@ -2102,7 +2114,7 @@ function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
 
 async function openScheduleDetailModal(schedId) {
   const [schedules, cats, venues, coaches] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches()]);
-  const s = schedules.find(x => x.id === schedId);
+  const s = schedules.find(x => String(x.id) === String(schedId));
   if (!s) return;
 
   if (currentFamily) {
@@ -2115,9 +2127,9 @@ async function openScheduleDetailModal(schedId) {
     }
   }
 
-  const cat = cats.find(c => c.id === s.category_id);
-  const venue = venues.find(v => v.id === s.venue_id);
-  const assignedCoaches = (s.coach_ids || []).map(cid => coaches.find(c => c.id === cid)).filter(Boolean);
+  const cat = cats.find(c => String(c.id) === String(s.category_id));
+  const venue = venues.find(v => String(v.id) === String(s.venue_id));
+  const assignedCoaches = (s.coach_ids || []).map(cid => coaches.find(c => String(c.id) === String(cid))).filter(Boolean);
 
   document.getElementById('sdCategoryBadge').innerHTML = `${getScheduleTypeBadgeHTML(s.status_type)} ${getCatBadgeHTML(cat)}`;
   document.getElementById('sdDateTime').textContent = `${s.event_date}  |  ${s.time_range}`;
@@ -2140,7 +2152,7 @@ async function openScheduleDetailModal(schedId) {
 
 async function openCoachProfileDetail(coachId) {
   const coaches = await getCoaches();
-  const c = coaches.find(x => x.id === coachId);
+  const c = coaches.find(x => String(x.id) === String(coachId));
   if (!c) return;
   const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
   const initials = c.first_name.slice(0, 2).toUpperCase();
@@ -2193,13 +2205,19 @@ async function renderPublicHome() {
     `;
   }).join('');
 
-  document.getElementById('publicAnnouncementsList').innerHTML = notices.map(n => `
-    <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
-      <div class="font-bold text-xs text-slate-900">${n.title}</div>
-      <div class="text-xs text-slate-600">${n.body_en}</div>
-      ${n.body_ar ? `<div class="text-xs text-slate-500 pt-1" dir="rtl">${n.body_ar}</div>` : ''}
-    </div>
-  `).join('');
+  const pubNoticesSec = document.getElementById('publicNoticesSection');
+  if (notices && notices.length > 0) {
+    pubNoticesSec.classList.remove('hidden');
+    document.getElementById('publicAnnouncementsList').innerHTML = notices.slice(0, 3).map(n => `
+      <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
+        <div class="font-bold text-xs text-slate-900">${n.title}</div>
+        <div class="text-xs text-slate-600">${n.body_en}</div>
+        ${n.body_ar ? `<div class="text-xs text-slate-500 pt-1" dir="rtl">${n.body_ar}</div>` : ''}
+      </div>
+    `).join('');
+  } else {
+    pubNoticesSec.classList.add('hidden');
+  }
 }
 
 function setRegAccountType(type) {
@@ -2235,6 +2253,7 @@ function addRegStudentRow(isFirst = false) {
 }
 
 async function registerNewFamily() {
+  if (isBusyAction) return;
   clearAllFormErrors('registerFamilyModal', 'regFormError');
   const firstEl = document.getElementById('regParentFirst');
   const famNameEl = document.getElementById('regParentFamily');
@@ -2279,30 +2298,39 @@ async function registerNewFamily() {
     if (!studentRows.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [firstEls[0]]);
   }
 
-  if (IS_DEMO) {
-    const fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
-    demoDB.families.push(fam);
-    studentRows.forEach((s, idx) => demoDB.students.push({
-      id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
-      contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
-    }));
-    currentFamily = fam;
-  } else {
-    const { data: fam, error } = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
-    if (error) return triggerFormValidationError('regSubmitBtn', 'regFormError', error.message, [phoneEl]);
-    await sb.from('students').insert(studentRows.map(s => ({
-      family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0
-    })));
-    currentFamily = fam;
-  }
+  isBusyAction = true;
+  setButtonLoading('regSubmitBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) {
+      const fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
+      demoDB.families.push(fam);
+      studentRows.forEach((s, idx) => demoDB.students.push({
+        id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
+        contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
+      }));
+      currentFamily = fam;
+    } else {
+      const { data: fam, error } = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
+      if (error) return triggerFormValidationError('regSubmitBtn', 'regFormError', error.message, [phoneEl]);
+      const { error: stErr } = await sb.from('students').insert(studentRows.map(s => ({
+        family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
+      })));
+      if (stErr) return triggerFormValidationError('regSubmitBtn', 'regFormError', stErr.message);
+      currentFamily = fam;
+    }
 
-  localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
-  closeModal('registerFamilyModal');
-  await enterMemberDashboard();
-  if (IS_QR_MODE) openFamilyCheckinModal();
+    localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
+    closeModal('registerFamilyModal');
+    await enterMemberDashboard();
+    if (IS_QR_MODE) openFamilyCheckinModal();
+  } finally {
+    setButtonLoading('regSubmitBtn', false);
+    isBusyAction = false;
+  }
 }
 
 async function handleMemberLogin() {
+  if (isBusyAction) return;
   clearAllFormErrors('view-login', 'memberLoginError');
   const phoneEl = document.getElementById('loginPhone');
   const pinEl = document.getElementById('loginPin');
@@ -2314,18 +2342,26 @@ async function handleMemberLogin() {
   if (!pin) invalid.push(pinEl);
   if (invalid.length) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_required_fields'), invalid);
 
-  let fam = null;
-  if (IS_DEMO) fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
-  else {
-    const { data } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
-    fam = data;
-  }
-  if (!fam) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_login_failed'), [phoneEl, pinEl]);
+  isBusyAction = true;
+  setButtonLoading('memberLoginSubmitBtn', true, 'Logging in...');
+  try {
+    let fam = null;
+    if (IS_DEMO) fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
+    else {
+      const { data, error } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
+      if (error) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', error.message);
+      fam = data;
+    }
+    if (!fam) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_login_failed'), [phoneEl, pinEl]);
 
-  currentFamily = fam;
-  localStorage.setItem('judoSavedFamily', JSON.stringify(fam));
-  await enterMemberDashboard();
-  if (IS_QR_MODE) openFamilyCheckinModal();
+    currentFamily = fam;
+    localStorage.setItem('judoSavedFamily', JSON.stringify(fam));
+    await enterMemberDashboard();
+    if (IS_QR_MODE) openFamilyCheckinModal();
+  } finally {
+    setButtonLoading('memberLoginSubmitBtn', false);
+    isBusyAction = false;
+  }
 }
 
 async function enterMemberDashboard() {
@@ -2381,12 +2417,12 @@ async function renderMemberDashboard() {
 
   let students = [], attLogs = [], payLogs = [];
   if (IS_DEMO) {
-    students = demoDB.students.filter(s => s.family_id === currentFamily.id && s.is_active !== false);
-    attLogs = demoDB.attendance_logs.filter(l => l.family_id === currentFamily.id);
-    payLogs = demoDB.payment_logs.filter(p => p.family_id === currentFamily.id);
+    students = demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id) && s.is_active !== false);
+    attLogs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(currentFamily.id));
+    payLogs = demoDB.payment_logs.filter(p => String(p.family_id) === String(currentFamily.id));
   } else {
-    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id).eq('is_active', true);
-    students = sRes.data || [];
+    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id);
+    students = (sRes.data || []).filter(s => s.is_active !== false);
     const aRes = await sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(50);
     attLogs = aRes.data || [];
     const pRes = await sb.from('payment_logs').select('*, students(first_name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(50);
@@ -2394,9 +2430,9 @@ async function renderMemberDashboard() {
   }
 
   document.getElementById('memberStudentsList').innerHTML = students.map(s => {
-    const checkedToday = attLogs.some(l => l.student_id === s.id && l.attended_date === today);
+    const checkedToday = attLogs.some(l => String(l.student_id) === String(s.id) && l.attended_date === today);
     const low = s.remaining_classes <= 1;
-    const cat = cats.find(c => c.id === s.category_id);
+    const cat = cats.find(c => String(c.id) === String(s.category_id));
     return `
       <div onclick="openMemberChildDetail('${s.id}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border-2 ${s.remaining_classes === 0 ? 'border-rose-400' : (low ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition flex items-center justify-between">
         <div>
@@ -2415,8 +2451,10 @@ async function renderMemberDashboard() {
       </div>`;
   }).join('');
 
+  const memberNoticesSec = document.getElementById('memberHomeNoticesSection');
   const noticesBox = document.getElementById('memberHomeAnnouncementsList');
-  if (notices.length) {
+  if (notices && notices.length > 0) {
+    memberNoticesSec.classList.remove('hidden');
     noticesBox.innerHTML = notices.slice(0, 3).map(n => `
       <div onclick="openNotificationModal()" class="cursor-pointer p-3 rounded-xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition space-y-0.5">
         <div class="font-bold text-xs text-slate-900">${n.title}</div>
@@ -2424,7 +2462,7 @@ async function renderMemberDashboard() {
         ${n.body_ar ? `<div class="text-xs text-slate-500 pt-0.5 line-clamp-1" dir="rtl">${n.body_ar}</div>` : ''}
       </div>`).join('');
   } else {
-    noticesBox.innerHTML = '<p class="text-xs text-slate-400">No announcements at this time.</p>';
+    memberNoticesSec.classList.add('hidden');
   }
 
   document.getElementById('memberHomeScheduleList').innerHTML = upcoming.slice(0, 2)
@@ -2456,7 +2494,7 @@ async function renderMemberDashboard() {
     ...payLogs.map(p => ({ student_id: p.student_id, date: (p.created_at || '').slice(0, 10), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `${p.payment_method} (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true }))
   ];
 
-  if (selectedChildId !== 'all') mergedHistory = mergedHistory.filter(h => h.student_id === selectedChildId);
+  if (selectedChildId !== 'all') mergedHistory = mergedHistory.filter(h => String(h.student_id) === String(selectedChildId));
   if (periodVal === 'this_month') mergedHistory = mergedHistory.filter(h => h.date.startsWith(thisMonthPrefix));
   if (periodVal === 'last_month') mergedHistory = mergedHistory.filter(h => h.date.startsWith(lastMonthPrefix));
   mergedHistory.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
@@ -2490,19 +2528,20 @@ async function openSeparateAccountModal(targetFamilyId = null, preselectStudentI
   const famId = targetFamilyId || currentFamily?.id;
   if (!famId) return;
   let students = [];
-  if (IS_DEMO) students = demoDB.students.filter(s => s.family_id === famId && s.is_active !== false);
+  if (IS_DEMO) students = demoDB.students.filter(s => String(s.family_id) === String(famId) && s.is_active !== false);
   else {
-    const { data } = await sb.from('students').select('*').eq('family_id', famId).eq('is_active', true);
-    students = data || [];
+    const { data } = await sb.from('students').select('*').eq('family_id', famId);
+    students = (data || []).filter(s => s.is_active !== false);
   }
   if (!students.length) return;
-  document.getElementById('sepStudentSelect').innerHTML = students.map(s => `<option value="${s.id}" ${s.id === preselectStudentId ? 'selected' : ''}>${s.first_name} (${s.remaining_classes} passes)</option>`).join('');
+  document.getElementById('sepStudentSelect').innerHTML = students.map(s => `<option value="${s.id}" ${String(s.id) === String(preselectStudentId) ? 'selected' : ''}>${s.first_name} (${s.remaining_classes} passes)</option>`).join('');
   document.getElementById('sepPhoneInput').value = '';
   document.getElementById('sepPinInput').value = '';
   openModal('separateAccountModal');
 }
 
 async function submitSeparateAccount() {
+  if (isBusyAction) return;
   clearAllFormErrors('separateAccountModal', 'sepFormError');
   const studentId = document.getElementById('sepStudentSelect').value;
   const phoneEl = document.getElementById('sepPhoneInput');
@@ -2522,31 +2561,38 @@ async function submitSeparateAccount() {
   });
   if (!ok) return;
 
-  if (IS_DEMO) {
-    const st = demoDB.students.find(x => x.id === studentId);
-    if (!st) return;
-    const newFam = { id: 'f_' + Date.now(), parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code };
-    demoDB.families.push(newFam);
-    st.family_id = newFam.id;
-    st.contact_phone = phone;
-    demoDB.attendance_logs.filter(l => l.student_id === studentId).forEach(l => l.family_id = newFam.id);
-    demoDB.payment_logs.filter(p => p.student_id === studentId).forEach(p => p.family_id = newFam.id);
-  } else {
-    const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
-    const { data: newFam, error } = await sb.from('families').insert({ parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code }).select().single();
-    if (error) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error.message, [phoneEl]);
-    await sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId);
-    await sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
-    await sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
-  }
+  isBusyAction = true;
+  setButtonLoading('sepSubmitBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) {
+      const st = demoDB.students.find(x => String(x.id) === String(studentId));
+      if (!st) return;
+      const newFam = { id: 'f_' + Date.now(), parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code };
+      demoDB.families.push(newFam);
+      st.family_id = newFam.id;
+      st.contact_phone = phone;
+      demoDB.attendance_logs.filter(l => String(l.student_id) === String(studentId)).forEach(l => l.family_id = newFam.id);
+      demoDB.payment_logs.filter(p => String(p.student_id) === String(studentId)).forEach(p => p.family_id = newFam.id);
+    } else {
+      const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
+      const { data: newFam, error } = await sb.from('families').insert({ parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code }).select().single();
+      if (error) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error.message, [phoneEl]);
+      await sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId);
+      await sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
+      await sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
+    }
 
-  closeModal('separateAccountModal');
-  if (currentFamily) await renderMemberDashboard();
-  if (currentAdmin) {
-    await refreshAdminCoreData();
-    await renderAdminDirectory();
+    closeModal('separateAccountModal');
+    if (currentFamily) await renderMemberDashboard();
+    if (currentAdmin) {
+      await refreshAdminCoreData();
+      await renderAdminDirectory();
+    }
+    showToast('Transferred', 'Account & passes moved');
+  } finally {
+    setButtonLoading('sepSubmitBtn', false);
+    isBusyAction = false;
   }
-  showToast('Transferred', 'Account & passes moved');
 }
 
 async function openMemberChildDetail(studentId) {
@@ -2555,8 +2601,8 @@ async function openMemberChildDetail(studentId) {
   let st = null, logs = [];
 
   if (IS_DEMO) {
-    st = demoDB.students.find(x => x.id === studentId);
-    logs = demoDB.attendance_logs.filter(l => l.student_id === studentId);
+    st = demoDB.students.find(x => String(x.id) === String(studentId));
+    logs = demoDB.attendance_logs.filter(l => String(l.student_id) === String(studentId));
   } else {
     const { data: sData } = await sb.from('students').select('*').eq('id', studentId).single();
     st = sData;
@@ -2565,14 +2611,14 @@ async function openMemberChildDetail(studentId) {
   }
   if (!st) return;
 
-  const cat = cats.find(c => c.id === st.category_id);
-  const venue = venues.find(v => v.id === st.venue_id);
+  const cat = cats.find(c => String(c.id) === String(st.category_id));
+  const venue = venues.find(v => String(v.id) === String(st.venue_id));
   document.getElementById('mcdFullName').textContent = `${st.first_name} ${st.family_name || ''}`.trim();
   document.getElementById('mcdBadges').innerHTML = `${getCatBadgeHTML(cat)} <span class="text-xs font-bold text-slate-500 notranslate">${venue ? venue.name : ''}</span>`;
   document.getElementById('mcdRemaining').textContent = st.remaining_classes;
   document.getElementById('mcdAttended').textContent = st.total_attended;
 
-  const catSchedules = allSchedules.filter(s => s.event_date >= today && (!st.category_id || s.category_id === st.category_id)).slice(0, 3);
+  const catSchedules = allSchedules.filter(s => s.event_date >= today && (!st.category_id || String(s.category_id) === String(st.category_id))).slice(0, 3);
   document.getElementById('mcdUpcomingSchedules').innerHTML = catSchedules.length
     ? catSchedules.map(s => renderScheduleCardHTML(s, cats, venues, coaches, false)).join('')
     : '<p class="text-xs text-slate-400">No upcoming classes for this category.</p>';
@@ -2672,7 +2718,7 @@ async function markAllNotificationsRead() {
 async function openFamilyCheckinModal() {
   const venues = await getVenues();
   const vSel = document.getElementById('memberCheckinVenue');
-  vSel.innerHTML = venues.map(v => `<option value="${v.name}" ${v.id === QR_VENUE_PARAM ? 'selected' : ''}>${v.name}</option>`).join('');
+  vSel.innerHTML = venues.map(v => `<option value="${v.name}" ${String(v.id) === String(QR_VENUE_PARAM) ? 'selected' : ''}>${v.name}</option>`).join('');
   vSel.disabled = IS_QR_MODE && !!QR_VENUE_PARAM;
 
   const today = getTodayRiyadh();
@@ -2680,17 +2726,17 @@ async function openFamilyCheckinModal() {
 
   let students = [], logs = [];
   if (IS_DEMO) {
-    students = demoDB.students.filter(s => s.family_id === currentFamily.id && s.is_active !== false);
-    logs = demoDB.attendance_logs.filter(l => l.family_id === currentFamily.id && l.attended_date === today);
+    students = demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id) && s.is_active !== false);
+    logs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(currentFamily.id) && l.attended_date === today);
   } else {
-    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id).eq('is_active', true);
-    students = sRes.data || [];
+    const sRes = await sb.from('students').select('*').eq('family_id', currentFamily.id);
+    students = (sRes.data || []).filter(s => s.is_active !== false);
     const lRes = await sb.from('attendance_logs').select('*').eq('family_id', currentFamily.id).eq('attended_date', today);
     logs = lRes.data || [];
   }
 
   document.getElementById('checkinCheckboxesList').innerHTML = students.map(s => {
-    const already = logs.some(l => l.student_id === s.id);
+    const already = logs.some(l => String(l.student_id) === String(s.id));
     const noPass = s.remaining_classes <= 0;
     const disabled = already || noPass;
     const note = already ? t('already_checked_txt') : (noPass ? t('zero_pass_txt') : `${s.remaining_classes} ${t('classes_left_txt')}`);
@@ -2728,53 +2774,61 @@ function backToCheckinSelect() {
 }
 
 async function submitFamilyCheckin() {
-  const venue_name = document.getElementById('memberCheckinVenue').value;
-  const today = getTodayRiyadh();
-  const results = [];
+  if (isBusyAction) return;
+  isBusyAction = true;
+  setButtonLoading('submitCheckinConfirmBtn', true, 'Saving...');
+  try {
+    const venue_name = document.getElementById('memberCheckinVenue').value;
+    const today = getTodayRiyadh();
+    const results = [];
 
-  for (const st of selectedCheckinStudents) {
-    const afterRem = st.rem - 1;
-    if (IS_DEMO) {
-      const target = demoDB.students.find(x => x.id === st.id);
-      if (target && target.remaining_classes > 0) {
-        target.remaining_classes = afterRem;
-        target.total_attended += 1;
-        demoDB.attendance_logs.unshift({
-          id: 'att_' + Date.now() + Math.random(), student_id: target.id, family_id: currentFamily.id,
-          student_name: target.first_name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
-        });
+    for (const st of selectedCheckinStudents) {
+      const afterRem = st.rem - 1;
+      if (IS_DEMO) {
+        const target = demoDB.students.find(x => String(x.id) === String(st.id));
+        if (target && target.remaining_classes > 0) {
+          target.remaining_classes = afterRem;
+          target.total_attended += 1;
+          demoDB.attendance_logs.unshift({
+            id: 'att_' + Date.now() + Math.random(), student_id: target.id, family_id: currentFamily.id,
+            student_name: target.first_name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
+          });
+        }
+      } else {
+        await sb.from('attendance_logs').insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' });
+        const { data: cur } = await sb.from('students').select('total_attended').eq('id', st.id).single();
+        await sb.from('students').update({ remaining_classes: afterRem, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', st.id);
       }
-    } else {
-      await sb.from('attendance_logs').insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' });
-      const { data: cur } = await sb.from('students').select('total_attended').eq('id', st.id).single();
-      await sb.from('students').update({ remaining_classes: afterRem, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', st.id);
+      results.push({ name: st.name, after: afterRem });
     }
-    results.push({ name: st.name, after: afterRem });
-  }
 
-  closeModal('familyCheckinModal');
-  if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
+    closeModal('familyCheckinModal');
+    if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
 
-  document.getElementById('giantSuccessMeta').textContent = `${today} • ${venue_name}`;
-  document.getElementById('giantStudentResults').innerHTML = results.map(r => {
-    let alertBox = '';
-    if (r.after === 0) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">0 classes left! Please renew your 10-class pass (1,500 SAR).</div>`;
-    else if (r.after === 1) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">Only 1 class remaining!</div>`;
-    return `
-      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-        <div class="flex items-center justify-between">
-          <div class="font-extrabold text-lg text-slate-900 notranslate">${r.name}</div>
-          <div class="text-right">
-            <div class="text-[11px] text-slate-500 font-bold">${t('remaining_lbl')}</div>
-            <div class="text-3xl font-black text-emerald-700 ltr-lock">${r.after}</div>
+    document.getElementById('giantSuccessMeta').textContent = `${today} • ${venue_name}`;
+    document.getElementById('giantStudentResults').innerHTML = results.map(r => {
+      let alertBox = '';
+      if (r.after === 0) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">0 classes left! Please renew your 10-class pass (1,500 SAR).</div>`;
+      else if (r.after === 1) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">Only 1 class remaining!</div>`;
+      return `
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-lg text-slate-900 notranslate">${r.name}</div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-500 font-bold">${t('remaining_lbl')}</div>
+              <div class="text-3xl font-black text-emerald-700 ltr-lock">${r.after}</div>
+            </div>
           </div>
-        </div>
-        ${alertBox}
-      </div>`;
-  }).join('');
+          ${alertBox}
+        </div>`;
+    }).join('');
 
-  openModal('giantSuccessOverlay');
-  await renderMemberDashboard();
+    openModal('giantSuccessOverlay');
+    await renderMemberDashboard();
+  } finally {
+    setButtonLoading('submitCheckinConfirmBtn', false);
+    isBusyAction = false;
+  }
 }
 
 function openAddSiblingModal() {
@@ -2785,6 +2839,7 @@ function openAddSiblingModal() {
 }
 
 async function addSibling() {
+  if (isBusyAction) return;
   clearAllFormErrors('addSiblingModal', 'addSiblingError');
   const firstEl = document.getElementById('newSiblingFirst');
   const famEl = document.getElementById('newSiblingFamily');
@@ -2795,14 +2850,24 @@ async function addSibling() {
   if (!isValidEnglishName(rawFn)) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', t('err_english_only'), [firstEl]);
   if (rawLn && !isValidEnglishName(rawLn)) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', t('err_english_only'), [famEl]);
 
-  const first_name = formatProperName(rawFn);
-  const family_name = formatProperName(rawLn) || currentFamily.parent_family_name || '';
-  const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
-  if (IS_DEMO) demoDB.students.push({ id: 's_' + Date.now(), family_id: currentFamily.id, first_name, family_name, contact_phone: currentFamily.phone, category_id: cats[0]?.id, venue_id: venues[0]?.id, remaining_classes: 0, total_attended: 0, is_active: true });
-  else await sb.from('students').insert({ family_id: currentFamily.id, first_name, family_name, contact_phone: currentFamily.phone, category_id: cats[0]?.id, venue_id: venues[0]?.id, remaining_classes: 0 });
-  closeModal('addSiblingModal');
-  await renderMemberDashboard();
-  showToast('Added', first_name);
+  isBusyAction = true;
+  setButtonLoading('addSiblingBtn', true, 'Saving...');
+  try {
+    const first_name = formatProperName(rawFn);
+    const family_name = formatProperName(rawLn) || currentFamily.parent_family_name || '';
+    const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
+    if (IS_DEMO) demoDB.students.push({ id: 's_' + Date.now(), family_id: currentFamily.id, first_name, family_name, contact_phone: currentFamily.phone, category_id: cats[0]?.id, venue_id: venues[0]?.id, remaining_classes: 0, total_attended: 0, is_active: true });
+    else {
+      const { error } = await sb.from('students').insert({ family_id: currentFamily.id, first_name, family_name, contact_phone: currentFamily.phone, category_id: cats[0]?.id, venue_id: venues[0]?.id, remaining_classes: 0, total_attended: 0, is_active: true });
+      if (error) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', error.message);
+    }
+    closeModal('addSiblingModal');
+    await renderMemberDashboard();
+    showToast('Added', first_name);
+  } finally {
+    setButtonLoading('addSiblingBtn', false);
+    isBusyAction = false;
+  }
 }
 
 function openChangePinModal() {
@@ -2812,15 +2877,28 @@ function openChangePinModal() {
 }
 
 async function updateFamilyPin() {
+  if (isBusyAction) return;
   clearAllFormErrors('changePinModal', 'updatePinError');
   const pinEl = document.getElementById('newPinInput');
   const newPin = pinEl.value.trim();
   if (!/^\d{4}$/.test(newPin)) return triggerFormValidationError('updatePinBtn', 'updatePinError', t('err_invalid_pin'), [pinEl]);
-  if (IS_DEMO) currentFamily.pin_code = newPin;
-  else { await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id); currentFamily.pin_code = newPin; }
-  localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
-  closeModal('changePinModal');
-  showToast('PIN Updated', 'Saved');
+
+  isBusyAction = true;
+  setButtonLoading('updatePinBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) currentFamily.pin_code = newPin;
+    else {
+      const { error } = await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id);
+      if (error) return triggerFormValidationError('updatePinBtn', 'updatePinError', error.message);
+      currentFamily.pin_code = newPin;
+    }
+    localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
+    closeModal('changePinModal');
+    showToast('PIN Updated', 'Saved');
+  } finally {
+    setButtonLoading('updatePinBtn', false);
+    isBusyAction = false;
+  }
 }
 
 function openEditProfileSelf() {
@@ -2832,6 +2910,7 @@ function openEditProfileSelf() {
 }
 
 async function saveSelfProfile() {
+  if (isBusyAction) return;
   clearAllFormErrors('editSelfProfileModal', 'saveSelfError');
   const firstEl = document.getElementById('selfEditFirst');
   const famEl = document.getElementById('selfEditFamily');
@@ -2847,23 +2926,31 @@ async function saveSelfProfile() {
   if (!phone) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', t('err_required_fields'), [phoneEl]);
   if (!isValidPhoneNumber(phone)) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', t('err_invalid_phone'), [phoneEl]);
 
-  const parent_first_name = formatProperName(rawFn);
-  const parent_family_name = formatProperName(rawLn);
+  isBusyAction = true;
+  setButtonLoading('saveSelfBtn', true, 'Saving...');
+  try {
+    const parent_first_name = formatProperName(rawFn);
+    const parent_family_name = formatProperName(rawLn);
 
-  if (IS_DEMO) {
-    currentFamily.parent_first_name = parent_first_name;
-    currentFamily.parent_family_name = parent_family_name;
-    currentFamily.phone = phone;
-    demoDB.students.filter(s => s.family_id === currentFamily.id).forEach(s => s.contact_phone = phone);
-  } else {
-    await sb.from('families').update({ parent_first_name, parent_family_name, phone }).eq('id', currentFamily.id);
-    await sb.from('students').update({ contact_phone: phone }).eq('family_id', currentFamily.id);
-    Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
+    if (IS_DEMO) {
+      currentFamily.parent_first_name = parent_first_name;
+      currentFamily.parent_family_name = parent_family_name;
+      currentFamily.phone = phone;
+      demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id)).forEach(s => s.contact_phone = phone);
+    } else {
+      const { error } = await sb.from('families').update({ parent_first_name, parent_family_name, phone }).eq('id', currentFamily.id);
+      if (error) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error.message);
+      await sb.from('students').update({ contact_phone: phone }).eq('family_id', currentFamily.id);
+      Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
+    }
+    localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
+    closeModal('editSelfProfileModal');
+    await renderMemberDashboard();
+    showToast('Updated', 'Contact details saved');
+  } finally {
+    setButtonLoading('saveSelfBtn', false);
+    isBusyAction = false;
   }
-  localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
-  closeModal('editSelfProfileModal');
-  await renderMemberDashboard();
-  showToast('Updated', 'Contact details saved');
 }
 
 function openStaffLoginModal() {
@@ -2874,6 +2961,7 @@ function openStaffLoginModal() {
 }
 
 async function handleStaffLogin() {
+  if (isBusyAction) return;
   clearAllFormErrors('staffLoginModal', 'staffLoginError');
   const emailEl = document.getElementById('staffEmail');
   const passEl = document.getElementById('staffPassword');
@@ -2884,52 +2972,59 @@ async function handleStaffLogin() {
   if (!password) invalid.push(passEl);
   if (invalid.length) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', t('err_required_fields'), invalid);
 
-  const localCreds = getLocalStaffCreds();
-  const savedCred = localCreds[email];
+  isBusyAction = true;
+  setButtonLoading('staffLoginSubmitBtn', true, 'Logging in...');
+  try {
+    const localCreds = getLocalStaffCreds();
+    const savedCred = localCreds[email];
 
-  if (IS_DEMO) {
-    const found = demoDB.coaches.find(c => (c.email || '').toLowerCase() === email);
-    if (!found) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Coach account not found.', [emailEl]);
-    const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
-    const isPwOk = savedCred?.password && password === savedCred.password;
-    if (!isOwnerPinOk && !isPwOk) {
-      return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password/PIN.', [emailEl, passEl]);
-    }
-    currentAdmin = {
-      ...found,
-      email,
-      role: email === OWNER_EMAIL ? 'owner' : found.role
-    };
-  } else {
-    const { data: coachRow, error: coachErr } = await sb.from('coaches').select('*').ilike('email', email).maybeSingle();
-    if (coachErr) {
-      return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', `DB Error: ${coachErr.message}`, [emailEl]);
-    }
-    if (!coachRow) {
-      return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Registered coach email not found.', [emailEl]);
-    }
-
-    const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
-    const isLocalPwOk = savedCred?.password && password === savedCred.password;
-
-    if (!isOwnerPinOk && !isLocalPwOk) {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password/PIN.', [emailEl, passEl]);
+    if (IS_DEMO) {
+      const found = demoDB.coaches.find(c => (c.email || '').toLowerCase() === email);
+      if (!found) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Coach account not found.', [emailEl]);
+      const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
+      const isPwOk = savedCred?.password && password === savedCred.password;
+      if (!isOwnerPinOk && !isPwOk) {
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
       }
+      currentAdmin = {
+        ...found,
+        email,
+        role: email === OWNER_EMAIL ? 'owner' : found.role
+      };
+    } else {
+      const { data: coachRow, error: coachErr } = await sb.from('coaches').select('*').ilike('email', email).maybeSingle();
+      if (coachErr) {
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', `DB Error: ${coachErr.message}`, [emailEl]);
+      }
+      if (!coachRow) {
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Registered coach email not found.', [emailEl]);
+      }
+
+      const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
+      const isLocalPwOk = savedCred?.password && password === savedCred.password;
+
+      if (!isOwnerPinOk && !isLocalPwOk) {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
+        }
+      }
+
+      currentAdmin = {
+        ...coachRow,
+        email: coachRow.email.toLowerCase(),
+        role: coachRow.email.toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
+        can_edit_students: coachRow.email.toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
+      };
     }
 
-    currentAdmin = {
-      ...coachRow,
-      email: coachRow.email.toLowerCase(),
-      role: coachRow.email.toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
-      can_edit_students: coachRow.email.toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
-    };
+    closeModal('staffLoginModal');
+    switchView('admin');
+    await renderAdminDashboard();
+  } finally {
+    setButtonLoading('staffLoginSubmitBtn', false);
+    isBusyAction = false;
   }
-
-  closeModal('staffLoginModal');
-  switchView('admin');
-  await renderAdminDashboard();
 }
 
 function isStrictOwner() {
@@ -2937,6 +3032,7 @@ function isStrictOwner() {
 }
 
 async function handleStaffChangePassword() {
+  if (isBusyAction) return;
   const pw1El = document.getElementById('staffNewPwInput');
   const pw2El = document.getElementById('staffConfirmPwInput');
   const msgEl = document.getElementById('staffChangePwMsg');
@@ -2970,20 +3066,27 @@ async function handleStaffChangePassword() {
   });
   if (!ok) return;
 
-  saveLocalStaffCred(currentAdmin.email, { password: pw1, role: currentAdmin.role });
-  if (!IS_DEMO) {
-    await sb.from('coaches').update({ must_change_password: false }).ilike('email', currentAdmin.email);
+  isBusyAction = true;
+  setButtonLoading('staffChangePwBtn', true, 'Saving...');
+  try {
+    saveLocalStaffCred(currentAdmin.email, { password: pw1, role: currentAdmin.role });
+    if (!IS_DEMO) {
+      await sb.from('coaches').update({ must_change_password: false }).ilike('email', currentAdmin.email);
+    }
+    pw1El.value = '';
+    pw2El.value = '';
+    msgEl.textContent = 'Password updated successfully.';
+    msgEl.className = 'text-xs font-bold text-emerald-700';
+    msgEl.classList.remove('hidden');
+    showToast('Updated', 'Staff password saved');
+  } finally {
+    setButtonLoading('staffChangePwBtn', false);
+    isBusyAction = false;
   }
-  pw1El.value = '';
-  pw2El.value = '';
-  msgEl.textContent = 'Password updated successfully.';
-  msgEl.className = 'text-xs font-bold text-emerald-700';
-  msgEl.classList.remove('hidden');
-  showToast('Updated', 'Staff password saved');
 }
 
 async function handleOwnerInviteCoach() {
-  if (!isStrictOwner()) return;
+  if (!isStrictOwner() || isBusyAction) return;
   const fnEl = document.getElementById('inviteCoachFirst');
   const lnEl = document.getElementById('inviteCoachFamily');
   const emEl = document.getElementById('inviteCoachEmail');
@@ -3027,52 +3130,59 @@ async function handleOwnerInviteCoach() {
     return;
   }
 
-  const generatedPw = generateStrongPassword(10);
-  const first_name = formatProperName(rawFn);
-  const family_name = formatProperName(rawLn);
+  isBusyAction = true;
+  setButtonLoading('inviteCoachSubmitBtn', true, 'Saving...');
+  try {
+    const generatedPw = generateStrongPassword(10);
+    const first_name = formatProperName(rawFn);
+    const family_name = formatProperName(rawLn);
 
-  if (IS_DEMO) {
-    demoDB.coaches.push({
-      id: 'c_' + Date.now(),
-      email,
-      first_name,
-      family_name,
-      role: requestedRole,
-      can_edit_students: requestedRole === 'co_owner',
-      title_rank: '',
-      career: '',
-      message: '',
-      photo_url: '',
-      sort_order: demoDB.coaches.length + 1
-    });
-  } else {
-    const { error } = await sb.from('coaches').insert({
-      first_name,
-      family_name,
-      email,
-      role: requestedRole,
-      can_edit_students: requestedRole === 'co_owner',
-      must_change_password: true,
-      is_active: true
-    });
-    if (error) {
-      errEl.textContent = error.message;
-      errEl.classList.remove('hidden');
-      return;
+    if (IS_DEMO) {
+      demoDB.coaches.push({
+        id: 'c_' + Date.now(),
+        email,
+        first_name,
+        family_name,
+        role: requestedRole,
+        can_edit_students: requestedRole === 'co_owner',
+        title_rank: '',
+        career: '',
+        message: '',
+        photo_url: '',
+        sort_order: demoDB.coaches.length + 1
+      });
+    } else {
+      const { error } = await sb.from('coaches').insert({
+        first_name,
+        family_name,
+        email,
+        role: requestedRole,
+        can_edit_students: requestedRole === 'co_owner',
+        must_change_password: true,
+        is_active: true
+      });
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
     }
+
+    saveLocalStaffCred(email, { password: generatedPw, role: requestedRole });
+    fnEl.value = '';
+    lnEl.value = '';
+    emEl.value = '';
+    document.getElementById('issuedCoachEmailText').textContent = email;
+    document.getElementById('issuedCoachPwText').textContent = generatedPw;
+    document.getElementById('issuedCoachCredentialBox').classList.remove('hidden');
+
+    await renderAdminSettings();
+    await renderAdminSchedules();
+    showToast('Created', `${first_name} (${requestedRole})`);
+  } finally {
+    setButtonLoading('inviteCoachSubmitBtn', false);
+    isBusyAction = false;
   }
-
-  saveLocalStaffCred(email, { password: generatedPw, role: requestedRole });
-  fnEl.value = '';
-  lnEl.value = '';
-  emEl.value = '';
-  document.getElementById('issuedCoachEmailText').textContent = email;
-  document.getElementById('issuedCoachPwText').textContent = generatedPw;
-  document.getElementById('issuedCoachCredentialBox').classList.remove('hidden');
-
-  await renderAdminSettings();
-  await renderAdminSchedules();
-  showToast('Created', `${first_name} (${requestedRole})`);
 }
 
 async function toggleCoachCoOwnerRole(coachId, currentRole) {
@@ -3161,11 +3271,11 @@ async function refreshAdminCoreData() {
     cachedAllFamilies = demoDB.families;
     cachedAllAttLogs = demoDB.attendance_logs;
   } else {
-    const sRes = await sb.from('students').select('*, families(parent_first_name, parent_family_name, phone, pin_code)').eq('is_active', true);
-    cachedAllStudents = (sRes.data || []).map(s => ({ ...s, phone: s.families?.phone, pin_code: s.families?.pin_code }));
+    const sRes = await sb.from('students').select('*, families(parent_first_name, parent_family_name, phone, pin_code)');
+    cachedAllStudents = (sRes.data || []).filter(s => s.is_active !== false).map(s => ({ ...s, phone: s.families?.phone, pin_code: s.families?.pin_code }));
     const fRes = await sb.from('families').select('id');
     cachedAllFamilies = fRes.data || [];
-    const lRes = await sb.from('attendance_logs').select('*, students(first_name)').order('attended_date', { ascending: false }).order('created_at', { ascending: false }).limit(300);
+    const lRes = await sb.from('attendance_logs').select('*, students(first_name)').order('attended_date', { ascending: false }).limit(300);
     cachedAllAttLogs = lRes.data || [];
   }
 
@@ -3216,17 +3326,17 @@ async function renderAdminDashboard() {
 async function syncSchedCategories() {
   const venueId = document.getElementById('schedVenue').value;
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
-  const v = venues.find(x => x.id === venueId);
-  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.includes(c.id)) : cats;
+  const v = venues.find(x => String(x.id) === String(venueId));
+  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.map(String).includes(String(c.id))) : cats;
   document.getElementById('schedCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 }
 
 async function syncEditSchedCategories(selectedCatId = null) {
   const venueId = document.getElementById('editSchedVenue').value;
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
-  const v = venues.find(x => x.id === venueId);
-  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.includes(c.id)) : cats;
-  document.getElementById('editSchedCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}" ${c.id === selectedCatId ? 'selected' : ''}>${c.name}</option>`).join('');
+  const v = venues.find(x => String(x.id) === String(venueId));
+  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.map(String).includes(String(c.id))) : cats;
+  document.getElementById('editSchedCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}" ${String(c.id) === String(selectedCatId) ? 'selected' : ''}>${c.name}</option>`).join('');
 }
 
 async function renderAdminHomeCheckin() {
@@ -3238,18 +3348,18 @@ async function renderAdminHomeCheckin() {
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
 
   const filtered = cachedAllStudents.filter(s => {
-    if (vFilter !== 'all' && s.venue_id !== vFilter) return false;
-    if (cFilter !== 'all' && s.category_id !== cFilter) return false;
-    const fam = IS_DEMO ? cachedAllFamilies.find(f => f.id === s.family_id) : s;
+    if (vFilter !== 'all' && String(s.venue_id) !== String(vFilter)) return false;
+    if (cFilter !== 'all' && String(s.category_id) !== String(cFilter)) return false;
+    const fam = IS_DEMO ? cachedAllFamilies.find(f => String(f.id) === String(s.family_id)) : s;
     const ph = s.contact_phone || fam?.phone || '';
     const full = `${s.first_name} ${s.family_name || ''}`.toLowerCase();
     return full.includes(query) || ph.toLowerCase().includes(query);
   });
 
   document.getElementById('homeQuickCheckinList').innerHTML = filtered.map(s => {
-    const cat = cats.find(c => c.id === s.category_id);
-    const venue = venues.find(v => v.id === s.venue_id);
-    const countToday = todayLogs.filter(l => l.student_id === s.id).length;
+    const cat = cats.find(c => String(c.id) === String(s.category_id));
+    const venue = venues.find(v => String(v.id) === String(s.venue_id));
+    const countToday = todayLogs.filter(l => String(l.student_id) === String(s.id)).length;
     const low = s.remaining_classes <= 1;
 
     let actionBtn = '';
@@ -3318,20 +3428,20 @@ async function renderAdminDirectory() {
   const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
 
   const filtered = cachedAllStudents.filter(s => {
-    if (vFilter !== 'all' && s.venue_id !== vFilter) return false;
-    if (cFilter !== 'all' && s.category_id !== cFilter) return false;
+    if (vFilter !== 'all' && String(s.venue_id) !== String(vFilter)) return false;
+    if (cFilter !== 'all' && String(s.category_id) !== String(cFilter)) return false;
     if (pFilter === 'low' && s.remaining_classes > 1) return false;
     if (pFilter === 'zero' && s.remaining_classes !== 0) return false;
-    const fam = IS_DEMO ? cachedAllFamilies.find(f => f.id === s.family_id) : s;
+    const fam = IS_DEMO ? cachedAllFamilies.find(f => String(f.id) === String(s.family_id)) : s;
     const ph = s.contact_phone || fam?.phone || '';
     const full = `${s.first_name} ${s.family_name || ''}`.toLowerCase();
     return full.includes(query) || ph.toLowerCase().includes(query);
   });
 
   document.getElementById('adminDirectoryList').innerHTML = filtered.map(s => {
-    const fam = IS_DEMO ? cachedAllFamilies.find(f => f.id === s.family_id) : s;
-    const cat = cats.find(c => c.id === s.category_id);
-    const venue = venues.find(v => v.id === s.venue_id);
+    const fam = IS_DEMO ? cachedAllFamilies.find(f => String(f.id) === String(s.family_id)) : s;
+    const cat = cats.find(c => String(c.id) === String(s.category_id));
+    const venue = venues.find(v => String(v.id) === String(s.venue_id));
     const low = s.remaining_classes <= 1;
 
     return `
@@ -3356,7 +3466,7 @@ async function renderAdminDirectory() {
 
 async function openEditAttendanceModal(logId) {
   if (!isOwnerOrCoOwner()) return;
-  const log = cachedAllAttLogs.find(x => x.id === logId);
+  const log = cachedAllAttLogs.find(x => String(x.id) === String(logId));
   if (!log) return;
   const venues = await getVenues();
   document.getElementById('editAttLogId').value = log.id;
@@ -3368,28 +3478,35 @@ async function openEditAttendanceModal(logId) {
 }
 
 async function saveEditedAttendance() {
-  const id = document.getElementById('editAttLogId').value;
-  const payload = {
-    attended_date: document.getElementById('editAttDate').value,
-    venue_name: document.getElementById('editAttVenue').value,
-    is_special_second_class: document.getElementById('editAttSpecial').checked
-  };
-  if (!payload.attended_date) return;
+  if (isBusyAction) return;
+  isBusyAction = true;
+  try {
+    const id = document.getElementById('editAttLogId').value;
+    const payload = {
+      attended_date: document.getElementById('editAttDate').value,
+      venue_name: document.getElementById('editAttVenue').value,
+      is_special_second_class: document.getElementById('editAttSpecial').checked
+    };
+    if (!payload.attended_date) return;
 
-  if (IS_DEMO) {
-    const idx = demoDB.attendance_logs.findIndex(x => x.id === id);
-    if (idx > -1) demoDB.attendance_logs[idx] = { ...demoDB.attendance_logs[idx], ...payload };
-  } else {
-    await sb.from('attendance_logs').update(payload).eq('id', id);
+    if (IS_DEMO) {
+      const idx = demoDB.attendance_logs.findIndex(x => String(x.id) === String(id));
+      if (idx > -1) demoDB.attendance_logs[idx] = { ...demoDB.attendance_logs[idx], ...payload };
+    } else {
+      await sb.from('attendance_logs').update(payload).eq('id', id);
+    }
+    closeModal('editAttendanceModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    renderAdminAttendanceLogs();
+    showToast('Updated', 'Attendance record updated');
+  } finally {
+    isBusyAction = false;
   }
-  closeModal('editAttendanceModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  renderAdminAttendanceLogs();
-  showToast('Updated', 'Attendance record updated');
 }
 
 async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpecialSecond) {
+  if (isBusyAction) return;
   if (currentRem <= 0) return showToast('0 Left', 'Add class pass first');
   const ok = await showCustomConfirm({
     title: t('confirm_checkin_title'),
@@ -3399,29 +3516,35 @@ async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpec
   });
   if (!ok) return;
 
-  const venues = await getVenues();
-  const vFilter = document.getElementById('homeVenueFilter').value;
-  const venue_name = (vFilter !== 'all' ? venues.find(v => v.id === vFilter)?.name : venues[0]?.name) || 'Flow Granada';
-  const today = getTodayRiyadh();
+  isBusyAction = true;
+  try {
+    const venues = await getVenues();
+    const vFilter = document.getElementById('homeVenueFilter').value;
+    const venue_name = (vFilter !== 'all' ? venues.find(v => String(v.id) === String(vFilter))?.name : venues[0]?.name) || 'Flow Granada';
+    const today = getTodayRiyadh();
 
-  if (IS_DEMO) {
-    const st = demoDB.students.find(x => x.id === studentId);
-    st.remaining_classes -= 1;
-    st.total_attended += 1;
-    demoDB.attendance_logs.unshift({
-      id: 'att_' + Date.now(), student_id: studentId, family_id: familyId, student_name: st.first_name,
-      venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
-    });
-  } else {
-    await sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email });
-    const { data: cur } = await sb.from('students').select('total_attended').eq('id', studentId).single();
-    await sb.from('students').update({ remaining_classes: currentRem - 1, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', studentId);
+    if (IS_DEMO) {
+      const st = demoDB.students.find(x => String(x.id) === String(studentId));
+      st.remaining_classes -= 1;
+      st.total_attended += 1;
+      demoDB.attendance_logs.unshift({
+        id: 'att_' + Date.now(), student_id: studentId, family_id: familyId, student_name: st.first_name,
+        venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
+      });
+    } else {
+      const { error: attErr } = await sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email });
+      if (attErr) return showToast('Error', attErr.message);
+      const { data: cur } = await sb.from('students').select('total_attended').eq('id', studentId).single();
+      await sb.from('students').update({ remaining_classes: currentRem - 1, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', studentId);
+    }
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    renderAdminAttendanceLogs();
+    await renderAdminDirectory();
+    showToast('Checked In', `${studentName} (-1 class)`);
+  } finally {
+    isBusyAction = false;
   }
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  renderAdminAttendanceLogs();
-  await renderAdminDirectory();
-  showToast('Checked In', `${studentName} (-1 class)`);
 }
 
 async function openStudentDetailModal(studentId) {
@@ -3430,8 +3553,8 @@ async function openStudentDetailModal(studentId) {
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
   let st = null, fam = null;
   if (IS_DEMO) {
-    st = demoDB.students.find(x => x.id === studentId);
-    fam = demoDB.families.find(f => f.id === st.family_id);
+    st = demoDB.students.find(x => String(x.id) === String(studentId));
+    fam = demoDB.families.find(f => String(f.id) === String(st.family_id));
   } else {
     const { data } = await sb.from('students').select('*, families(*)').eq('id', studentId).single();
     st = data; fam = data?.families;
@@ -3443,7 +3566,7 @@ async function openStudentDetailModal(studentId) {
   document.getElementById('editStFirstName').value = st.first_name;
   document.getElementById('editStFamilyName').value = st.family_name || '';
   document.getElementById('editStPhone').value = st.contact_phone || fam?.phone || '';
-  document.getElementById('editStVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${v.id === st.venue_id ? 'selected' : ''}>${v.name}</option>`).join('');
+  document.getElementById('editStVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${String(v.id) === String(st.venue_id) ? 'selected' : ''}>${v.name}</option>`).join('');
   await syncEditStudentCats(st.category_id);
 
   document.getElementById('editStStats').textContent = `${t('remaining_lbl')}: ${st.remaining_classes} | ${t('total_attended_lbl')}: ${st.total_attended}`;
@@ -3466,7 +3589,7 @@ async function adminResetFamilyPin() {
     return;
   }
   if (IS_DEMO) {
-    const fam = demoDB.families.find(f => f.id === familyId);
+    const fam = demoDB.families.find(f => String(f.id) === String(familyId));
     if (fam) fam.pin_code = newPin;
   } else {
     await sb.from('families').update({ pin_code: newPin }).eq('id', familyId);
@@ -3487,12 +3610,13 @@ function openAdminTransferChildModal() {
 async function syncEditStudentCats(selectedCatId = null) {
   const venueId = document.getElementById('editStVenue').value;
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
-  const v = venues.find(x => x.id === venueId);
-  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.includes(c.id)) : cats;
-  document.getElementById('editStCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}" ${c.id === selectedCatId ? 'selected' : ''}>${c.name}</option>`).join('');
+  const v = venues.find(x => String(x.id) === String(venueId));
+  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.map(String).includes(String(c.id))) : cats;
+  document.getElementById('editStCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}" ${String(c.id) === String(selectedCatId) ? 'selected' : ''}>${c.name}</option>`).join('');
 }
 
 async function saveStudentDetails() {
+  if (isBusyAction) return;
   clearAllFormErrors('studentDetailModal', 'saveStDetailError');
   const id = document.getElementById('editStId').value;
   const famId = document.getElementById('editStFamilyId').value;
@@ -3510,33 +3634,42 @@ async function saveStudentDetails() {
   if (!phone) return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', t('err_required_fields'), [phoneEl]);
   if (!isValidPhoneNumber(phone)) return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', t('err_invalid_phone'), [phoneEl]);
 
-  const payload = {
-    first_name: formatProperName(rawFn),
-    family_name: formatProperName(rawLn),
-    contact_phone: phone,
-    venue_id: document.getElementById('editStVenue').value,
-    category_id: document.getElementById('editStCategory').value
-  };
+  isBusyAction = true;
+  setButtonLoading('saveStDetailBtn', true, 'Saving...');
+  try {
+    const payload = {
+      first_name: formatProperName(rawFn),
+      family_name: formatProperName(rawLn),
+      contact_phone: phone,
+      venue_id: document.getElementById('editStVenue').value,
+      category_id: document.getElementById('editStCategory').value
+    };
 
-  if (IS_DEMO) {
-    const idx = demoDB.students.findIndex(x => x.id === id);
-    if (idx > -1) demoDB.students[idx] = { ...demoDB.students[idx], ...payload };
-    const fam = demoDB.families.find(f => f.id === famId);
-    if (fam) fam.phone = phone;
-    demoDB.students.filter(s => s.family_id === famId).forEach(s => s.contact_phone = phone);
-  } else {
-    await sb.from('students').update(payload).eq('id', id);
-    await sb.from('families').update({ phone }).eq('id', famId);
-    await sb.from('students').update({ contact_phone: phone }).eq('family_id', famId);
+    if (IS_DEMO) {
+      const idx = demoDB.students.findIndex(x => String(x.id) === String(id));
+      if (idx > -1) demoDB.students[idx] = { ...demoDB.students[idx], ...payload };
+      const fam = demoDB.families.find(f => String(f.id) === String(famId));
+      if (fam) fam.phone = phone;
+      demoDB.students.filter(s => String(s.family_id) === String(famId)).forEach(s => s.contact_phone = phone);
+    } else {
+      const { error } = await sb.from('students').update(payload).eq('id', id);
+      if (error) return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', error.message);
+      await sb.from('families').update({ phone }).eq('id', famId);
+      await sb.from('students').update({ contact_phone: phone }).eq('family_id', famId);
+    }
+    closeModal('studentDetailModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    await renderAdminDirectory();
+    showToast('Saved', 'Student & family contact synced');
+  } finally {
+    setButtonLoading('saveStDetailBtn', false);
+    isBusyAction = false;
   }
-  closeModal('studentDetailModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminDirectory();
-  showToast('Saved', 'Student & family contact synced');
 }
 
 async function softDeleteStudent() {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_del_student_title'),
     message: t('confirm_del_student_msg'),
@@ -3544,14 +3677,20 @@ async function softDeleteStudent() {
     actionType: 'delete'
   });
   if (!ok) return;
-  const id = document.getElementById('editStId').value;
-  if (IS_DEMO) { const st = demoDB.students.find(x => x.id === id); if (st) st.is_active = false; }
-  else await sb.from('students').update({ is_active: false }).eq('id', id);
-  closeModal('studentDetailModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminDirectory();
-  showToast('Deleted', 'Student removed');
+
+  isBusyAction = true;
+  try {
+    const id = document.getElementById('editStId').value;
+    if (IS_DEMO) { const st = demoDB.students.find(x => String(x.id) === String(id)); if (st) st.is_active = false; }
+    else await sb.from('students').update({ is_active: false }).eq('id', id);
+    closeModal('studentDetailModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    await renderAdminDirectory();
+    showToast('Deleted', 'Student removed');
+  } finally {
+    isBusyAction = false;
+  }
 }
 
 function setAdmAccountType(type) {
@@ -3562,14 +3701,26 @@ function setAdmAccountType(type) {
   document.getElementById('admAccountNameLabel').textContent = type === 'adult' ? t('member_name_label') : t('parent_name_label');
 }
 
+function addAdmStudentRow(isFirst = false) {
+  const box = document.getElementById('admStudentInputs');
+  const row = document.createElement('div');
+  row.className = 'flex items-center gap-1.5';
+  row.innerHTML = `
+    <input type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="Child First Name" class="adm-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="clearFieldError(this)" placeholder="Family Name" class="adm-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
+  `;
+  box.appendChild(row);
+}
+
 async function openAdminAddStudentModal() {
   clearAllFormErrors('adminAddStudentModal', 'admCreateStError');
   document.getElementById('admParentFirst').value = '';
   document.getElementById('admParentFamily').value = '';
   document.getElementById('admPhone').value = '';
   document.getElementById('admPin').value = '';
-  document.getElementById('admStFirst').value = '';
-  document.getElementById('admStFamily').value = '';
+  document.getElementById('admStudentInputs').innerHTML = '';
+  addAdmStudentRow(true);
   setAdmAccountType('adult');
 
   const venues = await getVenues();
@@ -3581,24 +3732,23 @@ async function openAdminAddStudentModal() {
 async function syncAdmAddCats() {
   const venueId = document.getElementById('admStVenue').value;
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
-  const v = venues.find(x => x.id === venueId);
-  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.includes(c.id)) : cats;
+  const v = venues.find(x => String(x.id) === String(venueId));
+  const allowedCats = (v && v.category_ids && v.category_ids.length) ? cats.filter(c => v.category_ids.map(String).includes(String(c.id))) : cats;
   document.getElementById('admStCategory').innerHTML = allowedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
 }
 
 async function adminCreateStudent() {
+  if (isBusyAction) return;
   clearAllFormErrors('adminAddStudentModal', 'admCreateStError');
   const pFirstEl = document.getElementById('admParentFirst');
   const pFamEl = document.getElementById('admParentFamily');
   const phoneEl = document.getElementById('admPhone');
   const pinEl = document.getElementById('admPin');
-  const cFirstEl = document.getElementById('admStFirst');
-  const cFamEl = document.getElementById('admStFamily');
 
   const rawPFirst = pFirstEl.value.trim();
   const rawPFam = pFamEl.value.trim();
   const phone = ensureLeadingZeroPhone(phoneEl.value.trim());
-  const pin_code = pinEl.value.trim() || '1234';
+  const pin_code = pinEl.value.trim();
   const venue_id = document.getElementById('admStVenue').value;
   const category_id = document.getElementById('admStCategory').value;
 
@@ -3611,47 +3761,94 @@ async function adminCreateStudent() {
 
   const parent_first_name = formatProperName(rawPFirst);
   const parent_family_name = formatProperName(rawPFam);
-  let first_name = parent_first_name;
-  let family_name = parent_family_name;
+  let studentListToCreate = [];
 
-  if (admAccountType === 'family') {
-    const rawCFirst = cFirstEl.value.trim();
-    const rawCFam = cFamEl.value.trim();
-    if (!rawCFirst) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [cFirstEl]);
-    if (!isValidEnglishName(rawCFirst)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [cFirstEl]);
-    if (rawCFam && !isValidEnglishName(rawCFam)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [cFamEl]);
-    first_name = formatProperName(rawCFirst);
-    family_name = formatProperName(rawCFam) || parent_family_name;
-  }
-
-  let linkedExisting = false;
-  if (IS_DEMO) {
-    let fam = demoDB.families.find(f => f.phone === phone);
-    if (!fam) {
-      fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
-      demoDB.families.push(fam);
-    } else {
-      linkedExisting = true;
-    }
-    demoDB.students.push({ id: 's_' + Date.now(), family_id: fam.id, first_name, family_name, contact_phone: phone, venue_id, category_id, remaining_classes: 0, total_attended: 0, is_active: true });
+  if (admAccountType === 'adult') {
+    studentListToCreate.push({ first_name: parent_first_name, family_name: parent_family_name });
   } else {
-    let { data: fam } = await sb.from('families').select('*').eq('phone', phone).maybeSingle();
-    if (!fam) {
-      const res = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
-      fam = res.data;
-    } else {
-      linkedExisting = true;
+    const firstEls = document.querySelectorAll('.adm-st-first');
+    const famEls = document.querySelectorAll('.adm-st-family');
+    for (let idx = 0; idx < firstEls.length; idx++) {
+      const rFn = firstEls[idx].value.trim();
+      const rLn = famEls[idx].value.trim();
+      if (!rFn && idx === 0) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [firstEls[idx]]);
+      if (rFn && !isValidEnglishName(rFn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [firstEls[idx]]);
+      if (rLn && !isValidEnglishName(rLn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [famEls[idx]]);
+      if (rFn) {
+        studentListToCreate.push({
+          first_name: formatProperName(rFn),
+          family_name: formatProperName(rLn) || parent_family_name
+        });
+      }
     }
-    await sb.from('students').insert({ family_id: fam.id, first_name, family_name, contact_phone: phone, venue_id, category_id, remaining_classes: 0 });
+    if (!studentListToCreate.length) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [firstEls[0]]);
   }
-  closeModal('adminAddStudentModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminDirectory();
-  showToast('Registered', linkedExisting ? `${first_name} (Linked to existing family)` : first_name);
+
+  isBusyAction = true;
+  setButtonLoading('admCreateStBtn', true, 'Saving...');
+  try {
+    let linkedExisting = false;
+    if (IS_DEMO) {
+      let fam = demoDB.families.find(f => f.phone === phone);
+      if (!fam) {
+        fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
+        demoDB.families.push(fam);
+      } else {
+        linkedExisting = true;
+      }
+      studentListToCreate.forEach((stItem, i) => {
+        demoDB.students.push({
+          id: 's_' + Date.now() + '_' + i,
+          family_id: fam.id,
+          first_name: stItem.first_name,
+          family_name: stItem.family_name,
+          contact_phone: phone,
+          venue_id: venue_id || null,
+          category_id: category_id || null,
+          remaining_classes: 0,
+          total_attended: 0,
+          is_active: true
+        });
+      });
+    } else {
+      let { data: fam, error: fErr } = await sb.from('families').select('*').eq('phone', phone).maybeSingle();
+      if (fErr) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', fErr.message);
+      if (!fam) {
+        const res = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
+        if (res.error) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', res.error.message);
+        fam = res.data;
+      } else {
+        linkedExisting = true;
+      }
+      const rows = studentListToCreate.map(stItem => ({
+        family_id: fam.id,
+        first_name: stItem.first_name,
+        family_name: stItem.family_name,
+        contact_phone: phone,
+        venue_id: venue_id || null,
+        category_id: category_id || null,
+        remaining_classes: 0,
+        total_attended: 0,
+        is_active: true
+      }));
+      const { error: sErr } = await sb.from('students').insert(rows);
+      if (sErr) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', sErr.message);
+    }
+
+    closeModal('adminAddStudentModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    await renderAdminDirectory();
+    const labelName = studentListToCreate.map(x => x.first_name).join(', ');
+    showToast('Registered', linkedExisting ? `${labelName} (Linked to family)` : labelName);
+  } finally {
+    setButtonLoading('admCreateStBtn', false);
+    isBusyAction = false;
+  }
 }
 
 async function undoAttendance(logId, studentId, studentName) {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_undo_title'),
     message: `${studentName} (+1 class)`,
@@ -3660,23 +3857,28 @@ async function undoAttendance(logId, studentId, studentName) {
   });
   if (!ok) return;
 
-  if (IS_DEMO) {
-    demoDB.attendance_logs = demoDB.attendance_logs.filter(x => x.id !== logId);
-    const st = demoDB.students.find(x => x.id === studentId);
-    if (st) { st.remaining_classes += 1; st.total_attended = Math.max(0, st.total_attended - 1); }
-    demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach', created_at: new Date().toISOString() });
-  } else {
-    await sb.from('attendance_logs').delete().eq('id', logId);
-    const { data: st } = await sb.from('students').select('remaining_classes, total_attended').eq('id', studentId).single();
-    await sb.from('students').update({ remaining_classes: (st?.remaining_classes || 0) + 1, total_attended: Math.max(0, (st?.total_attended || 0) - 1) }).eq('id', studentId);
-    await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach' });
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      demoDB.attendance_logs = demoDB.attendance_logs.filter(x => String(x.id) !== String(logId));
+      const st = demoDB.students.find(x => String(x.id) === String(studentId));
+      if (st) { st.remaining_classes += 1; st.total_attended = Math.max(0, st.total_attended - 1); }
+      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach', created_at: new Date().toISOString() });
+    } else {
+      await sb.from('attendance_logs').delete().eq('id', logId);
+      const { data: st } = await sb.from('students').select('remaining_classes, total_attended').eq('id', studentId).single();
+      await sb.from('students').update({ remaining_classes: (st?.remaining_classes || 0) + 1, total_attended: Math.max(0, (st?.total_attended || 0) - 1) }).eq('id', studentId);
+      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach' });
+    }
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    renderAdminAttendanceLogs();
+    await renderAdminDirectory();
+    if (isOwnerOrCoOwner()) await renderAdminFinance();
+    showToast('Undone', '+1 class restored');
+  } finally {
+    isBusyAction = false;
   }
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  renderAdminAttendanceLogs();
-  await renderAdminDirectory();
-  if (isOwnerOrCoOwner()) await renderAdminFinance();
-  showToast('Undone', '+1 class restored');
 }
 
 function openAdjustModal(studentId, studentName) {
@@ -3688,27 +3890,35 @@ function openAdjustModal(studentId, studentName) {
 }
 
 async function submitManualAdjustment() {
+  if (isBusyAction) return;
   const studentId = document.getElementById('adjStudentId').value;
   const studentName = document.getElementById('adjStudentName').textContent;
   const delta = parseInt(document.getElementById('adjDelta').value, 10);
   const reason = document.getElementById('adjReason').value.trim() || 'Manual adjustment';
   if (!delta) return;
 
-  if (IS_DEMO) {
-    const st = demoDB.students.find(x => x.id === studentId);
-    if (st) st.remaining_classes = Math.max(0, st.remaining_classes + delta);
-    demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason, created_at: new Date().toISOString() });
-  } else {
-    const { data: st } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
-    await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) + delta) }).eq('id', studentId);
-    await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason });
+  isBusyAction = true;
+  setButtonLoading('saveAdjustBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) {
+      const st = demoDB.students.find(x => String(x.id) === String(studentId));
+      if (st) st.remaining_classes = Math.max(0, st.remaining_classes + delta);
+      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason, created_at: new Date().toISOString() });
+    } else {
+      const { data: st } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
+      await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) + delta) }).eq('id', studentId);
+      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason });
+    }
+    closeModal('adjustClassModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    await renderAdminDirectory();
+    if (isOwnerOrCoOwner()) await renderAdminFinance();
+    showToast('Adjusted', 'Logged in Audit History');
+  } finally {
+    setButtonLoading('saveAdjustBtn', false);
+    isBusyAction = false;
   }
-  closeModal('adjustClassModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminDirectory();
-  if (isOwnerOrCoOwner()) await renderAdminFinance();
-  showToast('Adjusted', 'Logged in Audit History');
 }
 
 function togglePastSchedules() {
@@ -3718,6 +3928,7 @@ function togglePastSchedules() {
 }
 
 async function addSchedule() {
+  if (isBusyAction) return;
   clearAllFormErrors('admin-tab-schedules', 'saveSchedError');
   const dateEl = document.getElementById('schedDate');
   const startDate = dateEl.value;
@@ -3737,57 +3948,77 @@ async function addSchedule() {
   const note = document.getElementById('schedNote').value.trim();
   const alsoNotifyBell = document.getElementById('schedAlsoNotifyBell').checked;
 
-  if (!startDate || !coach_ids.length) {
-    return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), !startDate ? [dateEl] : []);
+  if (!startDate) {
+    return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), [dateEl]);
   }
 
-  const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
-  const catName = cats.find(c => c.id === category_id)?.name || 'Class';
-  const venueName = venues.find(v => v.id === venue_id)?.name || '';
-  const nowIso = new Date().toISOString();
+  isBusyAction = true;
+  setButtonLoading('saveSchedSubmitBtn', true, 'Saving...');
+  try {
+    const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
+    const catName = cats.find(c => String(c.id) === String(category_id))?.name || 'Class';
+    const venueName = venues.find(v => String(v.id) === String(venue_id))?.name || '';
+    const nowIso = new Date().toISOString();
 
-  for (let w = 0; w < repeatWeeks; w++) {
-    const d = new Date(startDate + 'T00:00:00');
-    d.setDate(d.getDate() + w * 7);
-    const event_date = d.toISOString().slice(0, 10);
+    for (let w = 0; w < repeatWeeks; w++) {
+      const d = new Date(startDate + 'T00:00:00');
+      d.setDate(d.getDate() + w * 7);
+      const event_date = d.toISOString().slice(0, 10);
 
-    if (IS_DEMO) {
-      const id = 'sc_' + Date.now() + w;
-      demoDB.schedules.push({ id, event_date, time_range, category_id, venue_id, coach_ids, status_type, note, updated_at: nowIso });
-      if (alsoNotifyBell) {
-        const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
-        const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
-        await upsertScheduleAnnouncementAndBell(id, title, body);
-      }
-    } else {
-      const { data: sc } = await sb.from('schedules').insert({ event_date, time_range, category_id, venue_id, coach_ids, status_type, note, updated_at: nowIso }).select().single();
-      if (sc && alsoNotifyBell) {
-        const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
-        const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
-        await upsertScheduleAnnouncementAndBell(sc.id, title, body);
+      if (IS_DEMO) {
+        const id = 'sc_' + Date.now() + w;
+        demoDB.schedules.push({ id, event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note, updated_at: nowIso });
+        if (alsoNotifyBell) {
+          const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
+          const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+          await upsertScheduleAnnouncementAndBell(id, title, body);
+        }
+      } else {
+        const payload = {
+          event_date,
+          time_range,
+          category_id: category_id || null,
+          venue_id: venue_id || null,
+          coach_ids,
+          status_type,
+          note
+        };
+        const { data: sc, error: scErr } = await sb.from('schedules').insert(payload).select().single();
+        if (scErr) {
+          return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', `DB Error: ${scErr.message}`);
+        }
+        if (sc && alsoNotifyBell) {
+          const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
+          const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+          await upsertScheduleAnnouncementAndBell(sc.id, title, body);
+        }
       }
     }
+    document.getElementById('schedNote').value = '';
+    document.getElementById('schedRepeat').value = '1';
+    document.getElementById('schedStatus').value = 'normal';
+    document.getElementById('schedAlsoNotifyBell').checked = false;
+    await renderAdminSchedules();
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Published', `${repeatWeeks} class(es) published`);
+  } finally {
+    setButtonLoading('saveSchedSubmitBtn', false);
+    isBusyAction = false;
   }
-  document.getElementById('schedNote').value = '';
-  document.getElementById('schedRepeat').value = '1';
-  document.getElementById('schedStatus').value = 'normal';
-  document.getElementById('schedAlsoNotifyBell').checked = false;
-  await renderAdminSchedules();
-  await renderAdminSettings();
-  showToast('Published', `${repeatWeeks} class(es) published`);
 }
 
 async function duplicateScheduleToForm(schedId) {
   const list = await getSchedules();
-  const s = list.find(x => x.id === schedId);
+  const s = list.find(x => String(x.id) === String(schedId));
   if (!s) return;
 
   const d = new Date(s.event_date + 'T00:00:00');
   d.setDate(d.getDate() + 7);
   document.getElementById('schedDate').value = d.toISOString().slice(0, 10);
-  document.getElementById('schedVenue').value = s.venue_id;
+  if (s.venue_id) document.getElementById('schedVenue').value = s.venue_id;
   await syncSchedCategories();
-  document.getElementById('schedCategory').value = s.category_id;
+  if (s.category_id) document.getElementById('schedCategory').value = s.category_id;
   document.getElementById('schedStatus').value = s.status_type === 'special' ? 'special' : 'normal';
   document.getElementById('schedNote').value = s.note || '';
 
@@ -3801,7 +4032,7 @@ async function duplicateScheduleToForm(schedId) {
     document.getElementById('endAmPm').value = match[6].toUpperCase();
   }
   document.querySelectorAll('.sched-coach-cb').forEach(cb => {
-    cb.checked = (s.coach_ids || []).includes(cb.value);
+    cb.checked = (s.coach_ids || []).map(String).includes(String(cb.value));
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   showToast('Duplicated', 'Copied to form (+7 days)');
@@ -3810,7 +4041,7 @@ async function duplicateScheduleToForm(schedId) {
 async function openEditScheduleModal(schedId) {
   clearAllFormErrors('editScheduleModal', 'saveEditSchedError');
   const [list, venues, coaches] = await Promise.all([getSchedules(), getVenues(), getCoaches()]);
-  const s = list.find(x => x.id === schedId);
+  const s = list.find(x => String(x.id) === String(schedId));
   if (!s) return;
 
   document.getElementById('editSchedId').value = s.id;
@@ -3818,12 +4049,12 @@ async function openEditScheduleModal(schedId) {
   document.getElementById('editSchedNote').value = s.note || '';
   document.getElementById('editSchedStatus').value = s.status_type === 'special' ? 'special' : 'normal';
   document.getElementById('editSchedNotifyMode').value = 'update_notice';
-  document.getElementById('editSchedVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${v.id === s.venue_id ? 'selected' : ''}>${v.name}</option>`).join('');
+  document.getElementById('editSchedVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${String(v.id) === String(s.venue_id) ? 'selected' : ''}>${v.name}</option>`).join('');
   await syncEditSchedCategories(s.category_id);
 
   document.getElementById('editSchedCoachesBox').innerHTML = coaches.map(c => `
     <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer">
-      <input type="checkbox" value="${c.id}" ${(s.coach_ids || []).includes(c.id) ? 'checked' : ''} class="edit-sched-coach-cb accent-slate-900 rounded shrink-0" />
+      <input type="checkbox" value="${c.id}" ${(s.coach_ids || []).map(String).includes(String(c.id)) ? 'checked' : ''} class="edit-sched-coach-cb accent-slate-900 rounded shrink-0" />
       <span class="truncate notranslate">${c.first_name}</span>
     </label>`).join('');
 
@@ -3840,6 +4071,7 @@ async function openEditScheduleModal(schedId) {
 }
 
 async function saveEditedSchedule() {
+  if (isBusyAction) return;
   clearAllFormErrors('editScheduleModal', 'saveEditSchedError');
   const id = document.getElementById('editSchedId').value;
   const event_date = document.getElementById('editSchedDate').value;
@@ -3858,34 +4090,45 @@ async function saveEditedSchedule() {
   const note = document.getElementById('editSchedNote').value.trim();
   const notifyMode = document.getElementById('editSchedNotifyMode').value;
 
-  if (!event_date || !coach_ids.length) return;
-  const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
-  const catName = cats.find(c => c.id === category_id)?.name || 'Class';
-  const venueName = venues.find(v => v.id === venue_id)?.name || '';
-  const nowIso = new Date().toISOString();
+  if (!event_date) return;
 
-  if (IS_DEMO) {
-    const idx = demoDB.schedules.findIndex(x => x.id === id);
-    if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id, category_id, coach_ids, note, status_type, updated_at: nowIso };
-  } else {
-    await sb.from('schedules').update({ event_date, time_range, venue_id, category_id, coach_ids, note, status_type, updated_at: nowIso }).eq('id', id);
+  isBusyAction = true;
+  setButtonLoading('saveEditSchedBtn', true, 'Saving...');
+  try {
+    const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
+    const catName = cats.find(c => String(c.id) === String(category_id))?.name || 'Class';
+    const venueName = venues.find(v => String(v.id) === String(venue_id))?.name || '';
+    const nowIso = new Date().toISOString();
+
+    if (IS_DEMO) {
+      const idx = demoDB.schedules.findIndex(x => String(x.id) === String(id));
+      if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type, updated_at: nowIso };
+    } else {
+      const { error } = await sb.from('schedules').update({ event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type }).eq('id', id);
+      if (error) return triggerFormValidationError('saveEditSchedBtn', 'saveEditSchedError', error.message);
+    }
+
+    if (notifyMode === 'clear_notice') {
+      await removeScheduleAnnouncementAndBell(id);
+    } else {
+      const title = `Schedule Changed: ${catName}`;
+      const body = `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+      await upsertScheduleAnnouncementAndBell(id, title, body);
+    }
+
+    closeModal('editScheduleModal');
+    await renderAdminSchedules();
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Saved', notifyMode === 'clear_notice' ? 'Schedule fixed & notice cleared' : 'Schedule & notice updated');
+  } finally {
+    setButtonLoading('saveEditSchedBtn', false);
+    isBusyAction = false;
   }
-
-  if (notifyMode === 'clear_notice') {
-    await removeScheduleAnnouncementAndBell(id);
-  } else {
-    const title = `Schedule Changed: ${catName}`;
-    const body = `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
-    await upsertScheduleAnnouncementAndBell(id, title, body);
-  }
-
-  closeModal('editScheduleModal');
-  await renderAdminSchedules();
-  await renderAdminSettings();
-  showToast('Saved', notifyMode === 'clear_notice' ? 'Schedule fixed & notice cleared' : 'Schedule & notice updated');
 }
 
 async function cancelScheduleWithNotify(schedId) {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_cancel_sched_title'),
     message: t('confirm_cancel_sched_msg'),
@@ -3894,26 +4137,33 @@ async function cancelScheduleWithNotify(schedId) {
   });
   if (!ok) return;
 
-  const [list, cats, venues] = await Promise.all([getSchedules(), getCategories(), getVenues()]);
-  const s = list.find(x => x.id === schedId);
-  if (!s) return;
-  const catName = cats.find(c => c.id === s.category_id)?.name || 'Class';
-  const venueName = venues.find(v => v.id === s.venue_id)?.name || '';
-  const nowIso = new Date().toISOString();
+  isBusyAction = true;
+  try {
+    const [list, cats, venues] = await Promise.all([getSchedules(), getCategories(), getVenues()]);
+    const s = list.find(x => String(x.id) === String(schedId));
+    if (!s) return;
+    const catName = cats.find(c => String(c.id) === String(s.category_id))?.name || 'Class';
+    const venueName = venues.find(v => String(v.id) === String(s.venue_id))?.name || '';
+    const nowIso = new Date().toISOString();
 
-  if (IS_DEMO) {
-    s.status_type = 'cancelled';
-    s.updated_at = nowIso;
-  } else {
-    await sb.from('schedules').update({ status_type: 'cancelled', updated_at: nowIso }).eq('id', schedId);
+    if (IS_DEMO) {
+      s.status_type = 'cancelled';
+      s.updated_at = nowIso;
+    } else {
+      await sb.from('schedules').update({ status_type: 'cancelled' }).eq('id', schedId);
+    }
+    await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
+    await renderAdminSchedules();
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Cancelled', 'Members notified');
+  } finally {
+    isBusyAction = false;
   }
-  await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
-  await renderAdminSchedules();
-  await renderAdminSettings();
-  showToast('Cancelled', 'Members notified');
 }
 
 async function undoCancelSchedule(schedId) {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_undo_cancel_title'),
     message: t('confirm_undo_cancel_msg'),
@@ -3922,20 +4172,27 @@ async function undoCancelSchedule(schedId) {
   });
   if (!ok) return;
 
-  const nowIso = new Date().toISOString();
-  if (IS_DEMO) {
-    const s = demoDB.schedules.find(x => x.id === schedId);
-    if (s) { s.status_type = 'normal'; s.updated_at = nowIso; }
-  } else {
-    await sb.from('schedules').update({ status_type: 'normal', updated_at: nowIso }).eq('id', schedId);
+  isBusyAction = true;
+  try {
+    const nowIso = new Date().toISOString();
+    if (IS_DEMO) {
+      const s = demoDB.schedules.find(x => String(x.id) === String(schedId));
+      if (s) { s.status_type = 'normal'; s.updated_at = nowIso; }
+    } else {
+      await sb.from('schedules').update({ status_type: 'normal' }).eq('id', schedId);
+    }
+    await removeScheduleAnnouncementAndBell(schedId);
+    await renderAdminSchedules();
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Restored', 'Class restored & notice removed');
+  } finally {
+    isBusyAction = false;
   }
-  await removeScheduleAnnouncementAndBell(schedId);
-  await renderAdminSchedules();
-  await renderAdminSettings();
-  showToast('Restored', 'Class restored & notice removed');
 }
 
 async function deleteScheduleSilent(id) {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_del_sched_title'),
     message: t('confirm_del_sched_msg'),
@@ -3944,15 +4201,21 @@ async function deleteScheduleSilent(id) {
   });
   if (!ok) return;
 
-  if (IS_DEMO) {
-    demoDB.schedules = demoDB.schedules.filter(s => s.id !== id);
-  } else {
-    await sb.from('schedules').delete().eq('id', id);
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      demoDB.schedules = demoDB.schedules.filter(s => String(s.id) !== String(id));
+    } else {
+      await sb.from('schedules').delete().eq('id', id);
+    }
+    await removeScheduleAnnouncementAndBell(id);
+    await renderAdminSchedules();
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Deleted', 'Entry & linked notice removed');
+  } finally {
+    isBusyAction = false;
   }
-  await removeScheduleAnnouncementAndBell(id);
-  await renderAdminSchedules();
-  await renderAdminSettings();
-  showToast('Deleted', 'Entry & linked notice removed');
 }
 
 async function renderAdminSchedules() {
@@ -3968,8 +4231,8 @@ async function renderAdminSchedules() {
 
   document.getElementById('adminSchedulesList').innerHTML = list.length
     ? list.map(s => {
-        const cat = cats.find(c => c.id === s.category_id);
-        const venue = venues.find(v => v.id === s.venue_id);
+        const cat = cats.find(c => String(c.id) === String(s.category_id));
+        const venue = venues.find(v => String(v.id) === String(s.venue_id));
         const isCancelled = s.status_type === 'cancelled';
         return `
           <div class="p-3.5 rounded-xl border ${isCancelled ? 'border-rose-300 bg-rose-50/50' : 'border-slate-200'} flex flex-wrap items-center justify-between gap-2">
@@ -3995,6 +4258,8 @@ async function renderAdminSchedules() {
 }
 
 function openPaymentModal(studentId, studentName) {
+  const errEl = document.getElementById('submitPaymentError');
+  if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
   document.getElementById('payStudentId').value = studentId;
   document.getElementById('payStudentName').textContent = studentName;
   document.getElementById('payClassesCount').value = 10;
@@ -4036,38 +4301,57 @@ function handleReceiptUpload(e) {
 }
 
 async function submitPayment() {
-  const studentId = document.getElementById('payStudentId').value;
-  const classes_added = parseInt(document.getElementById('payClassesCount').value, 10) || 10;
-  const amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
-  const payment_method = document.getElementById('payMethod').value;
-  const screenshot_url = payment_method === 'Transfer' ? document.getElementById('payScreenshotData').value : '';
-  const handover_status = (currentAdmin.role === 'owner' && payment_method === 'Cash' && amount_sar > 0) ? 'pending' : 'not_required';
-  const venues = await getVenues();
+  if (isBusyAction) return;
+  const errEl = document.getElementById('submitPaymentError');
+  if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
 
-  if (IS_DEMO) {
-    const st = demoDB.students.find(x => x.id === studentId);
-    const vName = venues.find(v => v.id === st.venue_id)?.name || 'Flow Granada';
-    st.remaining_classes += classes_added;
-    demoDB.payment_logs.unshift({
-      id: 'p_' + Date.now(), student_id: studentId, family_id: st.family_id, venue_name: vName, student_name: st.first_name,
-      classes_added, amount_sar, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
-      handover_status, created_at: new Date().toISOString()
-    });
-  } else {
-    const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
-    const vName = venues.find(v => v.id === st.venue_id)?.name || 'Flow Granada';
-    await sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId);
-    await sb.from('payment_logs').insert({
-      student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
-      received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status
-    });
+  isBusyAction = true;
+  setButtonLoading('submitPaymentBtn', true, 'Saving...');
+  try {
+    const studentId = document.getElementById('payStudentId').value;
+    const classes_added = parseInt(document.getElementById('payClassesCount').value, 10) || 10;
+    const amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
+    const payment_method = document.getElementById('payMethod').value;
+    const screenshot_url = payment_method === 'Transfer' ? document.getElementById('payScreenshotData').value : '';
+    const handover_status = (currentAdmin.role === 'owner' && payment_method === 'Cash' && amount_sar > 0) ? 'pending' : 'not_required';
+    const venues = await getVenues();
+
+    if (IS_DEMO) {
+      const st = demoDB.students.find(x => String(x.id) === String(studentId));
+      const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
+      st.remaining_classes += classes_added;
+      demoDB.payment_logs.unshift({
+        id: 'p_' + Date.now(), student_id: studentId, family_id: st.family_id, venue_name: vName, student_name: st.first_name,
+        classes_added, amount_sar, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
+        handover_status, created_at: new Date().toISOString()
+      });
+    } else {
+      const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
+      const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
+      const { error: uErr } = await sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId);
+      if (uErr) {
+        if (errEl) { errEl.textContent = uErr.message; errEl.classList.remove('hidden'); }
+        return;
+      }
+      const { error: pErr } = await sb.from('payment_logs').insert({
+        student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
+        received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status
+      });
+      if (pErr) {
+        if (errEl) { errEl.textContent = pErr.message; errEl.classList.remove('hidden'); }
+        return;
+      }
+    }
+    closeModal('paymentModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    await renderAdminDirectory();
+    await renderAdminFinance();
+    showToast('Pass Added', `+${classes_added} classes`);
+  } finally {
+    setButtonLoading('submitPaymentBtn', false);
+    isBusyAction = false;
   }
-  closeModal('paymentModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminDirectory();
-  await renderAdminFinance();
-  showToast('Pass Added', `+${classes_added} classes`);
 }
 
 let cachedPaymentLogs = [];
@@ -4203,7 +4487,7 @@ function exportFinanceCSV() {
 }
 
 function openPaymentDetailModal(paymentId) {
-  const p = cachedPaymentLogs.find(x => x.id === paymentId);
+  const p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
   if (!p) return;
   const canVoid = isOwnerOrCoOwner();
   document.getElementById('paymentDetailBody').innerHTML = `
@@ -4222,7 +4506,8 @@ function openPaymentDetailModal(paymentId) {
 }
 
 async function voidPaymentRecord(paymentId) {
-  const p = cachedPaymentLogs.find(x => x.id === paymentId);
+  if (isBusyAction) return;
+  const p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
   if (!p) return;
   const ok = await showCustomConfirm({
     title: t('confirm_void_pay_title'),
@@ -4232,27 +4517,32 @@ async function voidPaymentRecord(paymentId) {
   });
   if (!ok) return;
 
-  if (IS_DEMO) {
-    demoDB.payment_logs = demoDB.payment_logs.filter(x => x.id !== paymentId);
-    const st = demoDB.students.find(x => x.id === p.student_id);
-    if (st) st.remaining_classes = Math.max(0, st.remaining_classes - Number(p.classes_added));
-    demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR`, created_at: new Date().toISOString() });
-  } else {
-    await sb.from('payment_logs').delete().eq('id', paymentId);
-    const { data: st } = await sb.from('students').select('remaining_classes').eq('id', p.student_id).single();
-    await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id);
-    await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` });
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      demoDB.payment_logs = demoDB.payment_logs.filter(x => String(x.id) !== String(paymentId));
+      const st = demoDB.students.find(x => String(x.id) === String(p.student_id));
+      if (st) st.remaining_classes = Math.max(0, st.remaining_classes - Number(p.classes_added));
+      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR`, created_at: new Date().toISOString() });
+    } else {
+      await sb.from('payment_logs').delete().eq('id', paymentId);
+      const { data: st } = await sb.from('students').select('remaining_classes').eq('id', p.student_id).single();
+      await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id);
+      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` });
+    }
+    closeModal('paymentDetailModal');
+    await refreshAdminCoreData();
+    await renderAdminHomeCheckin();
+    await renderAdminDirectory();
+    await renderAdminFinance();
+    showToast('Cancelled', 'Payment & passes reverted');
+  } finally {
+    isBusyAction = false;
   }
-  closeModal('paymentDetailModal');
-  await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminDirectory();
-  await renderAdminFinance();
-  showToast('Cancelled', 'Payment & passes reverted');
 }
 
 async function markCashHandedOver(paymentId) {
-  if (IS_DEMO) { const item = demoDB.payment_logs.find(x => x.id === paymentId); if (item) item.handover_status = 'completed'; }
+  if (IS_DEMO) { const item = demoDB.payment_logs.find(x => String(x.id) === String(paymentId)); if (item) item.handover_status = 'completed'; }
   else await sb.from('payment_logs').update({ handover_status: 'completed', handover_completed_at: new Date().toISOString() }).eq('id', paymentId);
   await renderAdminFinance();
   showToast('Completed', 'Cash handover confirmed');
@@ -4264,7 +4554,7 @@ async function renderAdminSettings() {
   const strictOwner = isStrictOwner();
 
   document.getElementById('adminCoachesList').innerHTML = coaches.map(c => {
-    const canEdit = isOwnerOrCo || (c.email && c.email === currentAdmin.email) || (c.id === currentAdmin.id);
+    const canEdit = isOwnerOrCo || (c.email && c.email === currentAdmin.email) || (String(c.id) === String(currentAdmin.id));
     const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
     const isRowOwner = (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner';
     const roleLabel = isRowOwner ? 'OWNER' : (c.role === 'co_owner' ? 'CO-OWNER' : 'COACH');
@@ -4310,8 +4600,8 @@ async function renderAdminSettings() {
     </label>`).join('');
 
   document.getElementById('adminVenuesList').innerHTML = venues.map(v => {
-    const linkedBadges = (v.category_ids || []).map(cid => getCatBadgeHTML(cats.find(c => c.id === cid))).join(' ');
-    const unlinkedCats = cats.filter(c => !(v.category_ids || []).includes(c.id));
+    const linkedBadges = (v.category_ids || []).map(cid => getCatBadgeHTML(cats.find(c => String(c.id) === String(cid)))).join(' ');
+    const unlinkedCats = cats.filter(c => !(v.category_ids || []).map(String).includes(String(c.id)));
     const linkSelect = unlinkedCats.length
       ? `<select onchange="linkCatToVenue('${v.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold"><option value="">+ Link Cat</option>${unlinkedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>`
       : '';
@@ -4346,6 +4636,7 @@ function openVenueQrModal(venueId, venueName) {
 }
 
 async function addVenue() {
+  if (isBusyAction) return;
   const nameEl = document.getElementById('newVenueName');
   const name = nameEl.value.trim();
   const category_ids = Array.from(document.querySelectorAll('.new-venue-cat-cb:checked')).map(cb => cb.value);
@@ -4355,17 +4646,28 @@ async function addVenue() {
     btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
     return;
   }
-  if (IS_DEMO) demoDB.venues.push({ id: 'v_' + Date.now(), name, category_ids, is_active: true });
-  else await sb.from('venues').insert({ name, category_ids });
-  nameEl.value = '';
-  await renderAdminDashboard();
-  showToast('Added', name);
+
+  isBusyAction = true;
+  setButtonLoading('addVenueBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) demoDB.venues.push({ id: 'v_' + Date.now(), name, category_ids, is_active: true });
+    else {
+      const { error } = await sb.from('venues').insert({ name, category_ids, is_active: true });
+      if (error) return showToast('Error', error.message);
+    }
+    nameEl.value = '';
+    await renderAdminDashboard();
+    showToast('Added', name);
+  } finally {
+    setButtonLoading('addVenueBtn', false);
+    isBusyAction = false;
+  }
 }
 
 async function linkCatToVenue(venueId, catId) {
   if (!catId) return;
   const venues = await getVenues();
-  const v = venues.find(x => x.id === venueId);
+  const v = venues.find(x => String(x.id) === String(venueId));
   if (!v) return;
   const nextIds = Array.from(new Set([...(v.category_ids || []), catId]));
   if (IS_DEMO) v.category_ids = nextIds;
@@ -4375,6 +4677,7 @@ async function linkCatToVenue(venueId, catId) {
 }
 
 async function softDeleteVenue(venueId) {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_del_venue_title'),
     message: t('confirm_del_venue_msg'),
@@ -4383,13 +4686,19 @@ async function softDeleteVenue(venueId) {
   });
   if (!ok) return;
 
-  if (IS_DEMO) { const v = demoDB.venues.find(x => x.id === venueId); if (v) v.is_active = false; }
-  else await sb.from('venues').update({ is_active: false }).eq('id', venueId);
-  await renderAdminDashboard();
-  showToast('Deleted', 'Venue removed');
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) { const v = demoDB.venues.find(x => String(x.id) === String(venueId)); if (v) v.is_active = false; }
+    else await sb.from('venues').update({ is_active: false }).eq('id', venueId);
+    await renderAdminDashboard();
+    showToast('Deleted', 'Venue removed');
+  } finally {
+    isBusyAction = false;
+  }
 }
 
 async function addCategory() {
+  if (isBusyAction) return;
   const nameEl = document.getElementById('newCatName');
   const name = nameEl.value.trim();
   const color_key = document.getElementById('newCatColor').value;
@@ -4399,11 +4708,22 @@ async function addCategory() {
     btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
     return;
   }
-  if (IS_DEMO) demoDB.categories.push({ id: 'cat_' + Date.now(), name, color_key, is_active: true });
-  else await sb.from('categories').insert({ name, color_key });
-  nameEl.value = '';
-  await renderAdminDashboard();
-  showToast('Added', name);
+
+  isBusyAction = true;
+  setButtonLoading('addCatBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) demoDB.categories.push({ id: 'cat_' + Date.now(), name, color_key, is_active: true });
+    else {
+      const { error } = await sb.from('categories').insert({ name, color_key, is_active: true });
+      if (error) return showToast('Error', error.message);
+    }
+    nameEl.value = '';
+    await renderAdminDashboard();
+    showToast('Added', name);
+  } finally {
+    setButtonLoading('addCatBtn', false);
+    isBusyAction = false;
+  }
 }
 
 async function openCoachModalById(coachId) {
@@ -4480,6 +4800,7 @@ function applyCircularCrop() {
 }
 
 async function saveCoachProfile() {
+  if (isBusyAction) return;
   clearAllFormErrors('coachModal', 'saveCoachError');
   const firstEl = document.getElementById('editCoachFirstName');
   const famEl = document.getElementById('editCoachFamilyName');
@@ -4491,26 +4812,38 @@ async function saveCoachProfile() {
   if (!isValidEnglishName(rawFn)) return triggerFormValidationError('saveCoachBtn', 'saveCoachError', t('err_english_only'), [firstEl]);
   if (rawLn && !isValidEnglishName(rawLn)) return triggerFormValidationError('saveCoachBtn', 'saveCoachError', t('err_english_only'), [famEl]);
 
-  const payload = {
-    first_name: formatProperName(rawFn),
-    family_name: formatProperName(rawLn),
-    title_rank: document.getElementById('editCoachTitle').value.trim(),
-    career: document.getElementById('editCoachCareer').value.trim(),
-    message: document.getElementById('editCoachMessage').value.trim(),
-    photo_url: document.getElementById('editCoachPhotoUrl').value
-  };
-  if (IS_DEMO) {
-    if (id) { const idx = demoDB.coaches.findIndex(c => c.id === id); if (idx > -1) demoDB.coaches[idx] = { ...demoDB.coaches[idx], ...payload }; }
-    else demoDB.coaches.push({ id: 'c_' + Date.now(), email: `coach_${Date.now()}@local`, role: 'coach', can_edit_students: false, is_active: true, ...payload });
-  } else {
-    if (id) await sb.from('coaches').update(payload).eq('id', id);
-    else await sb.from('coaches').insert({ email: `profile_${Date.now()}@local`, role: 'coach', can_edit_students: false, ...payload });
+  isBusyAction = true;
+  setButtonLoading('saveCoachBtn', true, 'Saving...');
+  try {
+    const payload = {
+      first_name: formatProperName(rawFn),
+      family_name: formatProperName(rawLn),
+      title_rank: document.getElementById('editCoachTitle').value.trim(),
+      career: document.getElementById('editCoachCareer').value.trim(),
+      message: document.getElementById('editCoachMessage').value.trim(),
+      photo_url: document.getElementById('editCoachPhotoUrl').value
+    };
+    if (IS_DEMO) {
+      if (id) { const idx = demoDB.coaches.findIndex(c => String(c.id) === String(id)); if (idx > -1) demoDB.coaches[idx] = { ...demoDB.coaches[idx], ...payload }; }
+      else demoDB.coaches.push({ id: 'c_' + Date.now(), email: `coach_${Date.now()}@local`, role: 'coach', can_edit_students: false, is_active: true, ...payload });
+    } else {
+      if (id) {
+        const { error } = await sb.from('coaches').update(payload).eq('id', id);
+        if (error) return triggerFormValidationError('saveCoachBtn', 'saveCoachError', error.message);
+      } else {
+        const { error } = await sb.from('coaches').insert({ email: `profile_${Date.now()}@local`, role: 'coach', can_edit_students: false, ...payload });
+        if (error) return triggerFormValidationError('saveCoachBtn', 'saveCoachError', error.message);
+      }
+    }
+    closeModal('coachModal');
+    await renderAdminSettings();
+    await renderAdminSchedules();
+    await renderPublicHome();
+    showToast('Saved', 'Profile updated & synced');
+  } finally {
+    setButtonLoading('saveCoachBtn', false);
+    isBusyAction = false;
   }
-  closeModal('coachModal');
-  await renderAdminSettings();
-  await renderAdminSchedules();
-  await renderPublicHome();
-  showToast('Saved', 'Profile updated & synced');
 }
 
 function openAddNoticeModal() {
@@ -4522,6 +4855,7 @@ function openAddNoticeModal() {
 }
 
 async function addNotice() {
+  if (isBusyAction) return;
   clearAllFormErrors('addNoticeModal', 'publishNoticeError');
   const titleEl = document.getElementById('noticeTitle');
   const bodyEl = document.getElementById('noticeBodyEn');
@@ -4533,21 +4867,30 @@ async function addNotice() {
   if (!body_en) invalid.push(bodyEl);
   if (invalid.length) return triggerFormValidationError('publishNoticeBtn', 'publishNoticeError', t('err_required_fields'), invalid);
 
-  if (IS_DEMO) {
-    const id = 'a_' + Date.now();
-    demoDB.announcements.unshift({ id, linked_schedule_id: null, title, body_en, body_ar, created_at: new Date().toISOString() });
-    demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'notice', source_id: id, title, body: body_en, created_at: new Date().toISOString() });
-  } else {
-    const { data: n } = await sb.from('announcements').insert({ title, body_en, body_ar }).select().single();
-    if (n) await sb.from('notifications').insert({ source_type: 'notice', source_id: n.id, title, body: body_en });
+  isBusyAction = true;
+  setButtonLoading('publishNoticeBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) {
+      const id = 'a_' + Date.now();
+      demoDB.announcements.unshift({ id, linked_schedule_id: null, title, body_en, body_ar, created_at: new Date().toISOString() });
+      demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'notice', source_id: id, title, body: body_en, created_at: new Date().toISOString() });
+    } else {
+      const { data: n, error } = await sb.from('announcements').insert({ title, body_en, body_ar }).select().single();
+      if (error) return triggerFormValidationError('publishNoticeBtn', 'publishNoticeError', error.message);
+      if (n) await sb.from('notifications').insert({ source_type: 'notice', source_id: n.id, title, body: body_en });
+    }
+    closeModal('addNoticeModal');
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Published', 'Notice & notification sent');
+  } finally {
+    setButtonLoading('publishNoticeBtn', false);
+    isBusyAction = false;
   }
-  closeModal('addNoticeModal');
-  await renderAdminSettings();
-  await renderPublicHome();
-  showToast('Published', 'Notice & notification sent');
 }
 
 async function deleteNotice(id) {
+  if (isBusyAction) return;
   const ok = await showCustomConfirm({
     title: t('confirm_del_notice_title'),
     message: t('confirm_del_notice_msg'),
@@ -4556,22 +4899,27 @@ async function deleteNotice(id) {
   });
   if (!ok) return;
 
-  if (IS_DEMO) {
-    const target = demoDB.announcements.find(a => a.id === id);
-    const linkSchedId = target?.linked_schedule_id;
-    demoDB.announcements = demoDB.announcements.filter(a => a.id !== id);
-    demoDB.notifications = demoDB.notifications.filter(n => n.source_id !== id && (!linkSchedId || n.source_id !== linkSchedId));
-  } else {
-    const { data: target } = await sb.from('announcements').select('linked_schedule_id').eq('id', id).maybeSingle();
-    await sb.from('announcements').delete().eq('id', id);
-    await sb.from('notifications').delete().eq('source_id', id);
-    if (target?.linked_schedule_id) {
-      await sb.from('notifications').delete().eq('source_id', target.linked_schedule_id);
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      const target = demoDB.announcements.find(a => String(a.id) === String(id));
+      const linkSchedId = target?.linked_schedule_id;
+      demoDB.announcements = demoDB.announcements.filter(a => String(a.id) !== String(id));
+      demoDB.notifications = demoDB.notifications.filter(n => String(n.source_id) !== String(id) && (!linkSchedId || String(n.source_id) !== String(linkSchedId)));
+    } else {
+      const { data: target } = await sb.from('announcements').select('linked_schedule_id').eq('id', id).maybeSingle();
+      await sb.from('announcements').delete().eq('id', id);
+      await sb.from('notifications').delete().eq('source_id', id);
+      if (target?.linked_schedule_id) {
+        await sb.from('notifications').delete().eq('source_id', target.linked_schedule_id);
+      }
     }
+    await renderAdminSettings();
+    await renderPublicHome();
+    showToast('Deleted', 'Notice removed');
+  } finally {
+    isBusyAction = false;
   }
-  await renderAdminSettings();
-  await renderPublicHome();
-  showToast('Deleted', 'Notice removed');
 }
 
 function switchView(view) {
@@ -4588,11 +4936,12 @@ function logout() {
   renderPublicHome();
 }
 
-function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
+function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }
 
 function showToast(title, sub) {
   const overlay = document.getElementById('toastOverlay');
+  if (!overlay) return;
   document.getElementById('toastTitle').textContent = title;
   document.getElementById('toastSub').textContent = sub;
   overlay.classList.remove('hidden');
