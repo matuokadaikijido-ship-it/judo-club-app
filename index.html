@@ -57,7 +57,7 @@
       <div class="w-8 h-6 sm:w-11 sm:h-8 rounded-md bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0">
         <span class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-rose-600"></span>
       </div>
-      <h1 class="font-black text-sm sm:text-2xl lg:text-3xl tracking-wide sm:tracking-wider leading-tight whitespace-nowrap notranslate" dir="ltr">JAPAN JUDO CLUB</h1>
+      <h1 class="font-black text-base sm:text-2xl lg:text-3xl tracking-wide sm:tracking-wider leading-tight whitespace-nowrap notranslate" dir="ltr">JAPAN JUDO CLUB</h1>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -1443,6 +1443,12 @@ const QR_VENUE_PARAM = urlParams.get('venue') || '';
 let adminTargetFamilyForSibling = null;
 let memberCache = { cats: [], venues: [], coaches: [], schedules: [], students: [], attLogs: [] };
 
+const masterCache = { categories: null, venues: null, coaches: null };
+function clearMasterCache(key = null) {
+  if (key) masterCache[key] = null;
+  else { masterCache.categories = null; masterCache.venues = null; masterCache.coaches = null; }
+}
+
 function closeGiantSuccessAndClearQr() {
   closeModal('giantSuccessOverlay');
   IS_QR_MODE = false;
@@ -2069,20 +2075,26 @@ function renderGuides() {
   }
 }
 
-async function getCategories() {
+async function getCategories(force = false) {
   if (IS_DEMO) return demoDB.categories.filter(c => c.is_active !== false);
+  if (!force && masterCache.categories) return masterCache.categories;
   const { data } = await sb.from('categories').select('*').order('created_at', { ascending: true });
-  return (data || []).filter(c => c.is_active !== false);
+  masterCache.categories = (data || []).filter(c => c.is_active !== false);
+  return masterCache.categories;
 }
-async function getVenues() {
+async function getVenues(force = false) {
   if (IS_DEMO) return demoDB.venues.filter(v => v.is_active !== false);
+  if (!force && masterCache.venues) return masterCache.venues;
   const { data } = await sb.from('venues').select('*').order('created_at', { ascending: true });
-  return (data || []).filter(v => v.is_active !== false);
+  masterCache.venues = (data || []).filter(v => v.is_active !== false);
+  return masterCache.venues;
 }
-async function getCoaches() {
+async function getCoaches(force = false) {
   if (IS_DEMO) return demoDB.coaches.filter(c => c.is_active !== false);
+  if (!force && masterCache.coaches) return masterCache.coaches;
   const { data } = await sb.from('coaches').select('*').order('sort_order', { ascending: true });
-  return (data || []).filter(c => c.is_active !== false);
+  masterCache.coaches = (data || []).filter(c => c.is_active !== false);
+  return masterCache.coaches;
 }
 async function getSchedules() {
   if (IS_DEMO) return [...demoDB.schedules].sort((a, b) => a.event_date.localeCompare(b.event_date));
@@ -2108,10 +2120,14 @@ async function upsertScheduleAnnouncementAndBell(scheduleId, title, bodyEn) {
     demoDB.announcements.unshift({ id: annId, linked_schedule_id: scheduleId, title, body_en: bodyEn, body_ar: '', created_at: new Date().toISOString() });
     demoDB.notifications.unshift({ id: 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), source_type: 'notice', source_id: scheduleId, title, body: bodyEn, created_at: new Date().toISOString() });
   } else {
-    await sb.from('announcements').delete().eq('linked_schedule_id', scheduleId);
-    await sb.from('notifications').delete().eq('source_id', scheduleId);
-    await sb.from('announcements').insert({ linked_schedule_id: scheduleId, title, body_en: bodyEn });
-    await sb.from('notifications').insert({ source_type: 'notice', source_id: scheduleId, title, body: bodyEn });
+    await Promise.all([
+      sb.from('announcements').delete().eq('linked_schedule_id', scheduleId),
+      sb.from('notifications').delete().eq('source_id', scheduleId)
+    ]);
+    await Promise.all([
+      sb.from('announcements').insert({ linked_schedule_id: scheduleId, title, body_en: bodyEn }),
+      sb.from('notifications').insert({ source_type: 'notice', source_id: scheduleId, title, body: bodyEn })
+    ]);
   }
 }
 
@@ -2120,8 +2136,10 @@ async function removeScheduleAnnouncementAndBell(scheduleId) {
     demoDB.announcements = demoDB.announcements.filter(a => a.linked_schedule_id !== scheduleId);
     demoDB.notifications = demoDB.notifications.filter(n => n.source_id !== scheduleId);
   } else {
-    await sb.from('announcements').delete().eq('linked_schedule_id', scheduleId);
-    await sb.from('notifications').delete().eq('source_id', scheduleId);
+    await Promise.all([
+      sb.from('announcements').delete().eq('linked_schedule_id', scheduleId),
+      sb.from('notifications').delete().eq('source_id', scheduleId)
+    ]);
   }
 }
 
@@ -2646,9 +2664,11 @@ async function submitSeparateAccount() {
       const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
       const { data: newFam, error } = await sb.from('families').insert({ parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code }).select().single();
       if (error) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error.message, [phoneEl]);
-      await sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId);
-      await sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
-      await sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId);
+      await Promise.all([
+        sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId),
+        sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId),
+        sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId)
+      ]);
     }
 
     closeModal('separateAccountModal');
@@ -2863,7 +2883,7 @@ async function submitFamilyCheckin() {
     const today = getTodayRiyadh();
     const results = [];
 
-    for (const st of selectedCheckinStudents) {
+    await Promise.all(selectedCheckinStudents.map(async (st) => {
       const afterRem = st.rem - 1;
       if (IS_DEMO) {
         const target = demoDB.students.find(x => String(x.id) === String(st.id));
@@ -2876,12 +2896,14 @@ async function submitFamilyCheckin() {
           });
         }
       } else {
-        await sb.from('attendance_logs').insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' });
-        const { data: cur } = await sb.from('students').select('total_attended').eq('id', st.id).single();
+        const [, { data: cur }] = await Promise.all([
+          sb.from('attendance_logs').insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' }),
+          sb.from('students').select('total_attended').eq('id', st.id).single()
+        ]);
         await sb.from('students').update({ remaining_classes: afterRem, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', st.id);
       }
       results.push({ name: st.name, after: afterRem });
-    }
+    }));
 
     closeModal('familyCheckinModal');
     if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
@@ -2905,7 +2927,7 @@ async function submitFamilyCheckin() {
     }).join('');
 
     openModal('giantSuccessOverlay');
-    await renderMemberDashboard();
+    renderMemberDashboard();
   } finally {
     setButtonLoading('submitCheckinConfirmBtn', false);
     isBusyAction = false;
@@ -2985,8 +3007,7 @@ async function addSibling() {
     closeModal('addSiblingModal');
     if (isAdminAdd) {
       await refreshAdminCoreData();
-      await renderAdminHomeCheckin();
-      await renderAdminDirectory();
+      await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     } else {
       await renderMemberDashboard();
     }
@@ -3070,9 +3091,11 @@ async function saveSelfProfile() {
       currentFamily.phone = phone;
       demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id)).forEach(s => s.contact_phone = phone);
     } else {
-      const { error } = await sb.from('families').update({ parent_first_name, parent_family_name, phone }).eq('id', currentFamily.id);
+      const [{ error }] = await Promise.all([
+        sb.from('families').update({ parent_first_name, parent_family_name, phone }).eq('id', currentFamily.id),
+        sb.from('students').update({ contact_phone: phone }).eq('family_id', currentFamily.id)
+      ]);
       if (error) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error.message);
-      await sb.from('students').update({ contact_phone: phone }).eq('family_id', currentFamily.id);
       Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
     }
     localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
@@ -3309,6 +3332,7 @@ async function handleOwnerInviteCoach() {
       }
     }
 
+    clearMasterCache('coaches');
     saveLocalStaffCred(email, { password: generatedPw, role: requestedRole });
     fnEl.value = '';
     lnEl.value = '';
@@ -3317,8 +3341,7 @@ async function handleOwnerInviteCoach() {
     document.getElementById('issuedCoachPwText').textContent = generatedPw;
     document.getElementById('issuedCoachCredentialBox').classList.remove('hidden');
 
-    await renderAdminSettings();
-    await renderAdminSchedules();
+    await Promise.all([renderAdminSettings(), renderAdminSchedules()]);
     showToast('Created', `${first_name} (${requestedRole})`);
   } finally {
     setButtonLoading('inviteCoachSubmitBtn', false);
@@ -3335,6 +3358,7 @@ async function toggleCoachCanEditStudents(coachId, currentFlag) {
   } else {
     await sb.from('coaches').update({ can_edit_students: nextVal }).eq('id', coachId);
   }
+  clearMasterCache('coaches');
   await renderAdminSettings();
   showToast('Updated', `Can Edit Students: ${nextVal ? 'ON' : 'OFF'}`);
 }
@@ -3366,6 +3390,7 @@ async function toggleCoachCoOwnerRole(coachId, currentRole) {
   } else {
     await sb.from('coaches').update({ role: nextRole, can_edit_students: nextRole === 'co_owner' }).eq('id', coachId);
   }
+  clearMasterCache('coaches');
   await renderAdminSettings();
   showToast('Updated', `${coachName} -> ${nextRole}`);
 }
@@ -3388,9 +3413,9 @@ async function deleteStaffCoach(coachId) {
   } else {
     await sb.from('coaches').delete().eq('id', coachId);
   }
-  await renderAdminSettings();
-  await renderAdminSchedules();
-  await renderPublicHome();
+  clearMasterCache('coaches');
+  await Promise.all([renderAdminSettings(), renderAdminSchedules()]);
+  renderPublicHome();
   showToast('Deleted', `${coachName} removed`);
 }
 
@@ -3470,12 +3495,14 @@ async function renderAdminDashboard() {
   await syncSchedCategories();
 
   await refreshAdminCoreData();
-  await renderAdminHomeCheckin();
-  await renderAdminAttendanceLogs();
-  await renderAdminDirectory();
-  await renderAdminSchedules();
-  if (isOwnerOrCo) await renderAdminFinance();
-  await renderAdminSettings();
+  await Promise.all([
+    renderAdminHomeCheckin(),
+    renderAdminDirectory(),
+    renderAdminSchedules(),
+    renderAdminSettings(),
+    isOwnerOrCo ? renderAdminFinance() : Promise.resolve()
+  ]);
+  renderAdminAttendanceLogs();
 }
 
 async function syncSchedCategories() {
@@ -3687,15 +3714,16 @@ async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpec
         venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
       });
     } else {
-      const { error: attErr } = await sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email });
+      const [{ error: attErr }, { data: cur }] = await Promise.all([
+        sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email }),
+        sb.from('students').select('total_attended').eq('id', studentId).single()
+      ]);
       if (attErr) return showToast('Error', attErr.message);
-      const { data: cur } = await sb.from('students').select('total_attended').eq('id', studentId).single();
       await sb.from('students').update({ remaining_classes: currentRem - 1, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', studentId);
     }
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     renderAdminAttendanceLogs();
-    await renderAdminDirectory();
     showToast('Checked In', `${studentName} (-1 class)`);
   } finally {
     isBusyAction = false;
@@ -3711,8 +3739,14 @@ async function openStudentDetailModal(studentId) {
     st = demoDB.students.find(x => String(x.id) === String(studentId));
     fam = demoDB.families.find(f => String(f.id) === String(st.family_id));
   } else {
-    const { data } = await sb.from('students').select('*, families(*)').eq('id', studentId).single();
-    st = data; fam = data?.families;
+    const cached = cachedAllStudents.find(x => String(x.id) === String(studentId));
+    if (cached && cached.families) {
+      st = cached;
+      fam = cached.families;
+    } else {
+      const { data } = await sb.from('students').select('*, families(*)').eq('id', studentId).single();
+      st = data; fam = data?.families;
+    }
   }
   if (!st) return;
 
@@ -3814,15 +3848,16 @@ async function saveStudentDetails() {
       if (fam) fam.phone = phone;
       demoDB.students.filter(s => String(s.family_id) === String(famId)).forEach(s => s.contact_phone = phone);
     } else {
-      const { error } = await sb.from('students').update(payload).eq('id', id);
+      const [{ error }] = await Promise.all([
+        sb.from('students').update(payload).eq('id', id),
+        sb.from('families').update({ phone }).eq('id', famId),
+        sb.from('students').update({ contact_phone: phone }).eq('family_id', famId)
+      ]);
       if (error) return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', error.message);
-      await sb.from('families').update({ phone }).eq('id', famId);
-      await sb.from('students').update({ contact_phone: phone }).eq('family_id', famId);
     }
     closeModal('studentDetailModal');
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
-    await renderAdminDirectory();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     showToast('Saved', 'Student & family contact synced');
   } finally {
     setButtonLoading('saveStDetailBtn', false);
@@ -3847,8 +3882,7 @@ async function softDeleteStudent() {
     else await sb.from('students').update({ is_active: false }).eq('id', id);
     closeModal('studentDetailModal');
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
-    await renderAdminDirectory();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     showToast('Deleted', 'Student removed');
   } finally {
     isBusyAction = false;
@@ -4005,8 +4039,7 @@ async function adminCreateStudent() {
 
     closeModal('adminAddStudentModal');
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
-    await renderAdminDirectory();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     const labelName = studentListToCreate.map(x => x.first_name).join(', ');
     showToast('Registered', linkedExisting ? `${labelName} (Linked to family)` : labelName);
   } finally {
@@ -4033,17 +4066,20 @@ async function undoAttendance(logId, studentId, studentName) {
       if (st) { st.remaining_classes += 1; st.total_attended = Math.max(0, st.total_attended - 1); }
       demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach', created_at: new Date().toISOString() });
     } else {
-      await sb.from('attendance_logs').delete().eq('id', logId);
-      const { data: st } = await sb.from('students').select('remaining_classes, total_attended').eq('id', studentId).single();
-      await sb.from('students').update({ remaining_classes: (st?.remaining_classes || 0) + 1, total_attended: Math.max(0, (st?.total_attended || 0) - 1) }).eq('id', studentId);
-      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach' });
+      const [, { data: st }] = await Promise.all([
+        sb.from('attendance_logs').delete().eq('id', logId),
+        sb.from('students').select('remaining_classes, total_attended').eq('id', studentId).single()
+      ]);
+      await Promise.all([
+        sb.from('students').update({ remaining_classes: (st?.remaining_classes || 0) + 1, total_attended: Math.max(0, (st?.total_attended || 0) - 1) }).eq('id', studentId),
+        sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Undo Check-in', student_name: studentName, delta_classes: 1, reason: 'Cancelled by coach' })
+      ]);
     }
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     renderAdminAttendanceLogs();
-    await renderAdminDirectory();
-    if (isOwnerOrCoOwner()) await renderAdminFinance();
     showToast('Undone', '+1 class restored');
+    if (isOwnerOrCoOwner()) renderAdminFinance();
   } finally {
     isBusyAction = false;
   }
@@ -4074,15 +4110,16 @@ async function submitManualAdjustment() {
       demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason, created_at: new Date().toISOString() });
     } else {
       const { data: st } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
-      await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) + delta) }).eq('id', studentId);
-      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason });
+      await Promise.all([
+        sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) + delta) }).eq('id', studentId),
+        sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Manual Adjust', student_name: studentName, delta_classes: delta, reason })
+      ]);
     }
     closeModal('adjustClassModal');
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
-    await renderAdminDirectory();
-    if (isOwnerOrCoOwner()) await renderAdminFinance();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     showToast('Adjusted', 'Logged in Audit History');
+    if (isOwnerOrCoOwner()) renderAdminFinance();
   } finally {
     setButtonLoading('saveAdjustBtn', false);
     isBusyAction = false;
@@ -4167,9 +4204,9 @@ async function addSchedule() {
     document.getElementById('schedStatus').value = 'normal';
     document.getElementById('schedAlsoNotifyBell').checked = false;
     await renderAdminSchedules();
-    await renderAdminSettings();
-    await renderPublicHome();
     showToast('Published', `${repeatWeeks} class(es) published`);
+    renderAdminSettings();
+    renderPublicHome();
   } finally {
     setButtonLoading('saveSchedSubmitBtn', false);
     isBusyAction = false;
@@ -4284,9 +4321,9 @@ async function saveEditedSchedule() {
 
     closeModal('editScheduleModal');
     await renderAdminSchedules();
-    await renderAdminSettings();
-    await renderPublicHome();
     showToast('Saved', notifyMode === 'clear_notice' ? 'Schedule fixed & notice cleared' : 'Schedule & notice updated');
+    renderAdminSettings();
+    renderPublicHome();
   } finally {
     setButtonLoading('saveEditSchedBtn', false);
     isBusyAction = false;
@@ -4320,9 +4357,9 @@ async function cancelScheduleWithNotify(schedId) {
     }
     await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
     await renderAdminSchedules();
-    await renderAdminSettings();
-    await renderPublicHome();
     showToast('Cancelled', 'Members notified');
+    renderAdminSettings();
+    renderPublicHome();
   } finally {
     isBusyAction = false;
   }
@@ -4349,9 +4386,9 @@ async function undoCancelSchedule(schedId) {
     }
     await removeScheduleAnnouncementAndBell(schedId);
     await renderAdminSchedules();
-    await renderAdminSettings();
-    await renderPublicHome();
     showToast('Restored', 'Class restored & notice removed');
+    renderAdminSettings();
+    renderPublicHome();
   } finally {
     isBusyAction = false;
   }
@@ -4376,9 +4413,9 @@ async function deleteScheduleSilent(id) {
     }
     await removeScheduleAnnouncementAndBell(id);
     await renderAdminSchedules();
-    await renderAdminSettings();
-    await renderPublicHome();
     showToast('Deleted', 'Entry & linked notice removed');
+    renderAdminSettings();
+    renderPublicHome();
   } finally {
     isBusyAction = false;
   }
@@ -4509,26 +4546,23 @@ async function submitPayment() {
     } else {
       const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
       const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
-      const { error: uErr } = await sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId);
-      if (uErr) {
-        if (errEl) { errEl.textContent = uErr.message; errEl.classList.remove('hidden'); }
-        return;
-      }
-      const { error: pErr } = await sb.from('payment_logs').insert({
-        student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
-        received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status
-      });
-      if (pErr) {
-        if (errEl) { errEl.textContent = pErr.message; errEl.classList.remove('hidden'); }
+      const [{ error: uErr }, { error: pErr }] = await Promise.all([
+        sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId),
+        sb.from('payment_logs').insert({
+          student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
+          received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status
+        })
+      ]);
+      if (uErr || pErr) {
+        if (errEl) { errEl.textContent = (uErr || pErr).message; errEl.classList.remove('hidden'); }
         return;
       }
     }
     closeModal('paymentModal');
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
-    await renderAdminDirectory();
-    await renderAdminFinance();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
     showToast('Pass Added', `+${classes_added} classes`);
+    if (isOwnerOrCoOwner()) renderAdminFinance();
   } finally {
     setButtonLoading('submitPaymentBtn', false);
     isBusyAction = false;
@@ -4708,16 +4742,18 @@ async function voidPaymentRecord(paymentId) {
       if (st) st.remaining_classes = Math.max(0, st.remaining_classes - Number(p.classes_added));
       demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR`, created_at: new Date().toISOString() });
     } else {
-      await sb.from('payment_logs').delete().eq('id', paymentId);
-      const { data: st } = await sb.from('students').select('remaining_classes').eq('id', p.student_id).single();
-      await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id);
-      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` });
+      const [, { data: st }] = await Promise.all([
+        sb.from('payment_logs').delete().eq('id', paymentId),
+        sb.from('students').select('remaining_classes').eq('id', p.student_id).single()
+      ]);
+      await Promise.all([
+        sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id),
+        sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` })
+      ]);
     }
     closeModal('paymentDetailModal');
     await refreshAdminCoreData();
-    await renderAdminHomeCheckin();
-    await renderAdminDirectory();
-    await renderAdminFinance();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory(), renderAdminFinance()]);
     showToast('Cancelled', 'Payment & passes reverted');
   } finally {
     isBusyAction = false;
@@ -4841,6 +4877,7 @@ async function addVenue() {
       const { error } = await sb.from('venues').insert({ name, category_ids, is_active: true });
       if (error) return showToast('Error', error.message);
     }
+    clearMasterCache('venues');
     nameEl.value = '';
     await renderAdminDashboard();
     showToast('Added', name);
@@ -4858,6 +4895,7 @@ async function linkCatToVenue(venueId, catId) {
   const nextIds = Array.from(new Set([...(v.category_ids || []), catId]));
   if (IS_DEMO) v.category_ids = nextIds;
   else await sb.from('venues').update({ category_ids: nextIds }).eq('id', venueId);
+  clearMasterCache('venues');
   await renderAdminDashboard();
   showToast('Linked', 'Category added to venue');
 }
@@ -4876,6 +4914,7 @@ async function softDeleteVenue(venueId) {
   try {
     if (IS_DEMO) { const v = demoDB.venues.find(x => String(x.id) === String(venueId)); if (v) v.is_active = false; }
     else await sb.from('venues').update({ is_active: false }).eq('id', venueId);
+    clearMasterCache('venues');
     await renderAdminDashboard();
     showToast('Deleted', 'Venue removed');
   } finally {
@@ -4903,6 +4942,7 @@ async function addCategory() {
       const { error } = await sb.from('categories').insert({ name, color_key, is_active: true });
       if (error) return showToast('Error', error.message);
     }
+    clearMasterCache('categories');
     nameEl.value = '';
     await renderAdminDashboard();
     showToast('Added', name);
@@ -5026,10 +5066,10 @@ async function saveCoachProfile() {
         if (error) return triggerFormValidationError('saveCoachBtn', 'saveCoachError', error.message);
       }
     }
+    clearMasterCache('coaches');
     closeModal('coachModal');
-    await renderAdminSettings();
-    await renderAdminSchedules();
-    await renderPublicHome();
+    await Promise.all([renderAdminSettings(), renderAdminSchedules()]);
+    renderPublicHome();
     showToast('Saved', 'Profile updated & synced');
   } finally {
     setButtonLoading('saveCoachBtn', false);
@@ -5072,7 +5112,7 @@ async function addNotice() {
     }
     closeModal('addNoticeModal');
     await renderAdminSettings();
-    await renderPublicHome();
+    renderPublicHome();
     showToast('Published', 'Notice & notification sent');
   } finally {
     setButtonLoading('publishNoticeBtn', false);
@@ -5099,14 +5139,15 @@ async function deleteNotice(id) {
       demoDB.notifications = demoDB.notifications.filter(n => String(n.source_id) !== String(id) && (!linkSchedId || String(n.source_id) !== String(linkSchedId)));
     } else {
       const { data: target } = await sb.from('announcements').select('linked_schedule_id').eq('id', id).maybeSingle();
-      await sb.from('announcements').delete().eq('id', id);
-      await sb.from('notifications').delete().eq('source_id', id);
-      if (target?.linked_schedule_id) {
-        await sb.from('notifications').delete().eq('source_id', target.linked_schedule_id);
-      }
+      const tasks = [
+        sb.from('announcements').delete().eq('id', id),
+        sb.from('notifications').delete().eq('source_id', id)
+      ];
+      if (target?.linked_schedule_id) tasks.push(sb.from('notifications').delete().eq('source_id', target.linked_schedule_id));
+      await Promise.all(tasks);
     }
     await renderAdminSettings();
-    await renderPublicHome();
+    renderPublicHome();
     showToast('Deleted', 'Notice removed');
   } finally {
     isBusyAction = false;
