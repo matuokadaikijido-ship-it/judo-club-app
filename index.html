@@ -57,7 +57,8 @@
       <div class="w-8 h-6 sm:w-11 sm:h-8 rounded-md bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0">
         <span class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-rose-600"></span>
       </div>
-<h1 class="font-black text-[16px] sm:text-2xl lg:text-3xl tracking-tight sm:tracking-wider leading-tight whitespace-nowrap notranslate" dir="ltr">JAPAN JUDO CLUB</h1>
+      <h1 class="font-black text-[16px] sm:text-2xl lg:text-3xl tracking-tight sm:tracking-wider leading-tight whitespace-nowrap notranslate" dir="ltr">JAPAN JUDO CLUB</h1>
+    </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button id="headerBellBtn" type="button" onclick="openNotificationModal()" class="hidden relative w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-200 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
@@ -374,14 +375,6 @@
           <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200" data-i18n="logout">Logout</button>
         </div>
 
-        <div id="cashHandoverBanner" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="font-bold text-amber-900 text-sm" data-i18n="pending_cash_title">Cash Handover Pending (Owner &rarr; Co-owner)</div>
-            <span id="pendingCashTotal" class="font-extrabold text-amber-900 text-base ltr-lock">0 SAR</span>
-          </div>
-          <div id="pendingCashList" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-amber-800"></div>
-        </div>
-
         <div id="admin-tab-home" class="space-y-4">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-xl p-3.5 border border-slate-200">
@@ -557,7 +550,14 @@
         </div>
 
         <div id="admin-tab-finance" class="hidden space-y-5">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-extrabold text-lg text-slate-900" data-i18n="tab_finance">Payments</h2>
+            <button type="button" onclick="openPrepaidModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+              <span>+</span><span data-i18n="add_prepaid_btn">Pre-paid Transfer (Unregistered)</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_venue">Venue</label>
               <select id="finVenueFilter" onchange="renderAdminFinance()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"></select>
@@ -570,21 +570,13 @@
                 <option value="all">All Time</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="payment_method">Payment Method</label>
-              <select id="finMethodFilter" onchange="renderAdminFinance()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none">
-                <option value="all">All Methods</option>
-                <option value="Cash">Cash Only</option>
-                <option value="Transfer">Bank Transfer Only</option>
-              </select>
-            </div>
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
               <div class="text-[11px] text-slate-400 font-medium" data-i18n="fin_total_rev">Total Revenue</div>
               <div id="finKpiRevenue" class="text-2xl font-black text-amber-400 mt-1 ltr-lock">0 SAR</div>
-              <div id="finKpiSplit" class="text-[10px] text-slate-300 mt-1 ltr-lock">Cash: 0 | Transfer: 0</div>
+              <div class="text-[10px] text-slate-300 mt-1">Bank Transfer Only</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div class="text-[11px] text-slate-500 font-medium" data-i18n="fin_attendance_count">Check-ins (Period)</div>
@@ -597,10 +589,21 @@
               <div id="finKpiTxCount" class="text-[10px] text-slate-500 mt-1">0 transactions</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-              <div class="text-[11px] text-slate-500 font-medium" data-i18n="fin_pending_cash">Pending Handover</div>
-              <div id="finKpiPendingCash" class="text-2xl font-black text-amber-600 mt-1 ltr-lock">0 SAR</div>
-              <div class="text-[10px] text-slate-500 mt-1">Owner &rarr; Co-owner</div>
+              <div class="text-[11px] text-slate-500 font-medium" data-i18n="fin_pending_prepaid">Unclaimed Pre-paid</div>
+              <div id="finKpiPendingPrepaid" class="text-2xl font-black text-amber-600 mt-1 ltr-lock">0</div>
+              <div class="text-[10px] text-slate-500 mt-1" data-i18n="fin_pending_prepaid_sub">Waiting for registration</div>
             </div>
+          </div>
+
+          <div id="pendingPrepaidSection" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-amber-950 text-sm" data-i18n="pending_prepaid_title">Unclaimed Pre-paid Passes</h3>
+                <p class="text-[11px] text-amber-800" data-i18n="pending_prepaid_sub">Auto-assigned on registration, or tap "Link" to assign manually if name spelling differs.</p>
+              </div>
+              <span id="pendingPrepaidBadge" class="px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold shrink-0">0</span>
+            </div>
+            <div id="pendingPrepaidList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
           </div>
 
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
@@ -1169,13 +1172,16 @@
 <div id="paymentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <h3 class="font-bold text-base text-slate-900" data-i18n="modal_add_pass_title">Add Class Pass / Payment</h3>
+      <h3 class="font-bold text-base text-slate-900" data-i18n="modal_add_pass_title">Add Class Pass / Bank Transfer</h3>
       <button type="button" onclick="closeModal('paymentModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <input type="hidden" id="payStudentId" />
-    <div class="bg-slate-50 p-3 rounded-xl">
-      <div class="text-xs text-slate-500" data-i18n="student_label">Student</div>
-      <div id="payStudentName" class="font-bold text-base text-slate-900">Student</div>
+    <div class="bg-slate-50 p-3 rounded-xl flex items-center justify-between">
+      <div>
+        <div class="text-xs text-slate-500" data-i18n="student_label">Student</div>
+        <div id="payStudentName" class="font-bold text-base text-slate-900">Student</div>
+      </div>
+      <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-extrabold">Bank Transfer</span>
     </div>
     <div class="grid grid-cols-2 gap-3">
       <div>
@@ -1187,21 +1193,72 @@
         <input id="payAmountSar" type="number" oninput="normalizeNumericInput(this)" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="payment_method">Payment Method</label>
-      <select id="payMethod" onchange="toggleTransferScreenshot()" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm">
-        <option value="Cash">Cash</option>
-        <option value="Transfer">Bank Transfer</option>
-      </select>
-    </div>
-    <div id="transferScreenshotBox" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+    <div id="transferScreenshotBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Screenshot</label>
-      <input type="file" accept="image/*" onchange="handleReceiptUpload(event)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <input id="payReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
       <img id="payReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
       <input type="hidden" id="payScreenshotData" />
     </div>
     <button id="submitPaymentBtn" type="button" onclick="submitPayment()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow text-xs" data-i18n="record_payment_btn">Record Payment & Add Classes</button>
     <p id="submitPaymentError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+  </div>
+</div>
+
+<div id="prepaidPaymentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="prepaid_modal_title">Register Pre-paid Transfer</h3>
+      <button type="button" onclick="closeModal('prepaidPaymentModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="prepaid_modal_hint">Enter participant full name(s) for unregistered members. Passes will be credited automatically when they register (even on separate devices).</p>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold text-slate-700" data-i18n="prepaid_participants_label">Participant(s) Full Name</label>
+        <button type="button" onclick="addPrepaidStudentRow()" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
+      </div>
+      <div id="prepaidStudentInputs" class="space-y-2"></div>
+      <p class="text-[10px] text-slate-400 ltr-lock">English Only (First & Family Name)</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="classes_per_person">Classes / Person</label>
+        <input id="prepaidClassesEach" type="number" oninput="normalizeNumericInput(this)" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="total_amount_sar">Total Amount (SAR)</label>
+        <input id="prepaidTotalAmount" type="number" oninput="normalizeNumericInput(this)" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
+      <select id="prepaidVenueSelect" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+    </div>
+
+    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+      <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Screenshot</label>
+      <input id="prepaidReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <img id="prepaidReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
+      <input type="hidden" id="prepaidScreenshotData" />
+    </div>
+
+    <button id="submitPrepaidBtn" type="button" onclick="submitPrepaidPayment()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow text-xs transition" data-i18n="save_prepaid_btn">Record Pre-paid Transfer</button>
+    <p id="prepaidFormError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+  </div>
+</div>
+
+<div id="linkPrepaidModal" class="hidden fixed inset-0 bg-slate-950/80 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="link_prepaid_title">Assign Pre-paid Pass to Student</h3>
+      <button type="button" onclick="closeModal('linkPrepaidModal')" class="text-slate-400 text-xl">&times;</button>
+    </div>
+    <input type="hidden" id="linkPrepaidPassId" />
+    <div id="linkPrepaidTargetInfo" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-bold text-amber-950"></div>
+    <input id="linkPrepaidSearch" type="text" oninput="renderLinkPrepaidStudentOptions()" data-i18n-placeholder="search_placeholder" placeholder="Search registered student..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:border-slate-900" />
+    <div id="linkPrepaidStudentsList" class="overflow-y-auto space-y-2 flex-1 max-h-64 pr-1"></div>
   </div>
 </div>
 
@@ -1447,6 +1504,55 @@ function clearMasterCache(key = null) {
   else { masterCache.categories = null; masterCache.venues = null; masterCache.coaches = null; }
 }
 
+function normalizeNameForMatch(first, family) {
+  return `${first || ''}${family || ''}`.toLowerCase().replace(/[^a-z]/g, '');
+}
+
+async function claimPrepaidPassesForStudents(createdStudents) {
+  if (!createdStudents || !createdStudents.length) return 0;
+  let totalClaimedClasses = 0;
+
+  for (const st of createdStudents) {
+    const norm = normalizeNameForMatch(st.first_name, st.family_name);
+    if (!norm) continue;
+
+    if (IS_DEMO) {
+      const matches = demoDB.prepaid_passes.filter(p => p.status === 'pending' && p.normalized_name === norm);
+      if (matches.length) {
+        const addCount = matches.reduce((acc, m) => acc + Number(m.classes_count || 0), 0);
+        st.remaining_classes = Number(st.remaining_classes || 0) + addCount;
+        matches.forEach(m => {
+          m.status = 'claimed';
+          m.claimed_student_id = st.id;
+          m.claimed_at = new Date().toISOString();
+        });
+        totalClaimedClasses += addCount;
+      }
+    } else {
+      const { data: matches } = await sb
+        .from('prepaid_passes')
+        .select('*')
+        .eq('normalized_name', norm)
+        .eq('status', 'pending');
+
+      if (matches && matches.length) {
+        const addCount = matches.reduce((acc, m) => acc + Number(m.classes_count || 0), 0);
+        const newRem = Number(st.remaining_classes || 0) + addCount;
+        await sb.from('students').update({ remaining_classes: newRem }).eq('id', st.id);
+        st.remaining_classes = newRem;
+
+        const matchIds = matches.map(m => m.id);
+        await sb.from('prepaid_passes')
+          .update({ status: 'claimed', claimed_student_id: st.id, claimed_at: new Date().toISOString() })
+          .in('id', matchIds);
+
+        totalClaimedClasses += addCount;
+      }
+    }
+  }
+  return totalClaimedClasses;
+}
+
 function closeGiantSuccessAndClearQr() {
   closeModal('giantSuccessOverlay');
   IS_QR_MODE = false;
@@ -1516,9 +1622,7 @@ function enforceEnglishOnlyInput(el) {
   if (!el) return;
   clearFieldError(el);
   const cleaned = el.value.replace(/[^A-Za-z\s'-]/g, '');
-  if (el.value !== cleaned) {
-    el.value = cleaned;
-  }
+  if (el.value !== cleaned) el.value = cleaned;
 }
 
 function normalizeNumericInput(el) {
@@ -1652,8 +1756,7 @@ const i18n = {
     club_checkin_tag: "MEMBER PORTAL", welcome_title: "Welcome to Japan Judo Club",
     welcome_sub: "Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in for class.",
     member_login: "Member / Family Login", new_member: "+ New Registration",
-    phone_label: "Phone Number", pin_label: "Your 4-Digit PIN",
-    login_btn: "Log In",
+    phone_label: "Phone Number", pin_label: "Your 4-Digit PIN", login_btn: "Log In",
     our_coaches: "Instructors & Coaching Staff", club_notices: "Club Information",
     class_schedule_title: "Upcoming Class Schedule", view_all: "View All", staff_portal_link: "Staff",
     family_account: "Member Account", change_pin: "Change 4-Digit PIN", logout: "Logout",
@@ -1672,7 +1775,6 @@ const i18n = {
     open_calendar: "Open Calendar", close_calendar: "Close Calendar", show_all_dates: "Show All Dates",
     how_to_use_title: "How to Use", pwa_guide_title: "Add to Home Screen", close_btn: "Close",
     staff_console: "Staff Console", tab_admin_home: "Home (Check-in)", tab_students: "Students List", tab_schedules: "Schedule", tab_finance: "Payments", tab_settings: "Settings",
-    pending_cash_title: "Cash Handover Pending (Owner -> Co-owner)",
     quick_checkin_desk: "Quick Check-In & Pass Desk",
     filter_venue: "Venue", filter_category: "Category", filter_pass_status: "Pass Status", status_all: "All", status_low: "≤ 1 Left", status_zero: "0 Left",
     filter_period: "Period", search_label: "Search",
@@ -1689,14 +1791,23 @@ const i18n = {
     notify_mode_update: "Send / Update Notice & Bell (Overwrites previous)",
     notify_mode_clear: "Revert Mistake (Delete Notice & Bell silently)",
     edit_att_title: "Edit Attendance Record", special_2nd_flag: "Special 2nd Class of the Day",
-    fin_total_rev: "Total Revenue", fin_attendance_count: "Check-ins (Period)", fin_passes_sold: "Passes Issued", fin_pending_cash: "Pending Handover",
+    fin_total_rev: "Total Revenue", fin_attendance_count: "Check-ins (Period)", fin_passes_sold: "Passes Issued",
+    fin_pending_prepaid: "Unclaimed Pre-paid", fin_pending_prepaid_sub: "Waiting for registration",
+    add_prepaid_btn: "Pre-paid Transfer (Unregistered)",
+    pending_prepaid_title: "Unclaimed Pre-paid Passes",
+    pending_prepaid_sub: "Auto-assigned on registration, or tap \"Link\" to assign manually if name spelling differs.",
+    prepaid_modal_title: "Register Pre-paid Transfer",
+    prepaid_modal_hint: "Enter participant full name(s) for unregistered members. Passes will be credited automatically when they register (even on separate devices).",
+    prepaid_participants_label: "Participant(s) Full Name", classes_per_person: "Classes / Person",
+    total_amount_sar: "Total Amount (SAR)", save_prepaid_btn: "Record Pre-paid Transfer",
+    link_prepaid_title: "Assign Pre-paid Pass to Student",
     fin_venue_breakdown: "Venue Breakdown (Revenue & Check-ins)",
     payment_ledger: "Payment & Pass Ledger", audit_log_title: "Coach Adjustment & Undo Audit History",
     staff_change_pw_title: "Change Staff Password", update_pw_btn: "Update Password", invite_coach_title: "Register Staff Account & Issue Password",
     manage_coaches: "Coaches & Profiles", manage_venues: "Training Venues & Check-in QR", new_venue_placeholder: "New venue name...",
     select_venue_cats: "Linked Categories:", manage_categories: "Categories", manage_notices: "Club Notices",
     student_detail_title: "Student Details & Edit", first_name_label: "First Name", family_name_label: "Family Name",
-    contact_phone_label: "Parent or Student Phone", modal_add_pass_title: "Add Class Pass / Payment", student_label: "Student",
+    contact_phone_label: "Parent or Student Phone", modal_add_pass_title: "Add Class Pass / Bank Transfer", student_label: "Student",
     classes_to_add: "Classes", amount_sar: "Amount (SAR)", payment_method: "Payment Method",
     upload_receipt_label: "Bank Transfer Screenshot", payment_detail_title: "Payment Details",
     record_payment_btn: "Record Payment & Add Classes",
@@ -1739,8 +1850,7 @@ const i18n = {
     club_checkin_tag: "会員ポータル", welcome_title: "Welcome to Japan Judo Club",
     welcome_sub: "電話番号と4桁PINでログインし、スケジュールや残数確認、出席チェックインができます。",
     member_login: "会員・保護者ログイン", new_member: "+ 新規会員登録",
-    phone_label: "電話番号", pin_label: "4桁のPINコード",
-    login_btn: "ログイン",
+    phone_label: "電話番号", pin_label: "4桁のPINコード", login_btn: "ログイン",
     our_coaches: "指導スタッフ紹介", club_notices: "クラブからのお知らせ",
     class_schedule_title: "クラススケジュール", view_all: "すべて見る", staff_portal_link: "スタッフ",
     family_account: "会員アカウント", change_pin: "4桁PIN変更", logout: "ログアウト",
@@ -1759,7 +1869,6 @@ const i18n = {
     open_calendar: "カレンダーを開く", close_calendar: "カレンダーを閉じる", show_all_dates: "すべての日付を表示",
     how_to_use_title: "使い方ガイド", pwa_guide_title: "ホーム画面への追加方法", close_btn: "閉じる",
     staff_console: "管理画面", tab_admin_home: "ホーム（出席・ログ）", tab_students: "生徒一覧", tab_schedules: "スケジュール", tab_finance: "会計管理", tab_settings: "設定",
-    pending_cash_title: "現金受け渡し待ち（Owner → Co-owner）",
     quick_checkin_desk: "本日の出席・回数券受付",
     filter_venue: "練習場所", filter_category: "カテゴリー", filter_pass_status: "残数状態", status_all: "すべて", status_low: "1回以下", status_zero: "0回",
     filter_period: "対象期間", search_label: "検索",
@@ -1776,14 +1885,23 @@ const i18n = {
     notify_mode_update: "お知らせ＆ベル通知を送る（誤った旧通知は自動上書き）",
     notify_mode_clear: "ミス修正（お知らせ＆ベル通知を消去して予定のみ直す）",
     edit_att_title: "出席記録の修正（Owner / Co-owner限定）", special_2nd_flag: "本日の2クラス目（特例）",
-    fin_total_rev: "期間内 合計入金額", fin_attendance_count: "期間内 延べ出席数", fin_passes_sold: "発行回数券数", fin_pending_cash: "現金受け渡し待ち",
+    fin_total_rev: "期間内 合計入金額", fin_attendance_count: "期間内 延べ出席数", fin_passes_sold: "発行回数券数",
+    fin_pending_prepaid: "未受取の事前入金", fin_pending_prepaid_sub: "本人の登録待ち",
+    add_prepaid_btn: "事前入金登録（未登録者）",
+    pending_prepaid_title: "未受取の事前入金リスト",
+    pending_prepaid_sub: "本人が新規登録すると自動で付与されます。スペル違いの時は「紐づけ」から1タップで付与できます。",
+    prepaid_modal_title: "事前入金の登録（未登録メンバー）",
+    prepaid_modal_hint: "振込済みの未登録者のフルネームを入力します。複数人まとめて登録しても、別々のスマホで登録しても自動で1人ずつ付与されます。",
+    prepaid_participants_label: "参加者のフルネーム（複数可）", classes_per_person: "1人あたり回数",
+    total_amount_sar: "振込合計金額 (SAR)", save_prepaid_btn: "事前入金を記録する",
+    link_prepaid_title: "登録済み生徒へ手動で紐づけ",
     fin_venue_breakdown: "練習場所別の売上・出席人数内訳",
     payment_ledger: "入金・回数券履歴（行をタップで詳細・スクショ確認）", audit_log_title: "コーチによる出席取消・回数調整の監査履歴",
     staff_change_pw_title: "スタッフパスワード変更", update_pw_btn: "パスワードを更新", invite_coach_title: "コーチアカウント発行・初期パスワード生成",
     manage_coaches: "コーチ設定・プロフィール", manage_venues: "練習場所の設定 ＆ チェックインQR", new_venue_placeholder: "新しい練習場所名...",
     select_venue_cats: "実施するカテゴリー：", manage_categories: "カテゴリーの設定", manage_notices: "お知らせ設定",
     student_detail_title: "生徒詳細・情報編集", first_name_label: "First Name（名）", family_name_label: "Family Name（姓）",
-    contact_phone_label: "親または本人の電話番号", modal_add_pass_title: "回数券の追加・入金登録", student_label: "対象生徒",
+    contact_phone_label: "親または本人の電話番号", modal_add_pass_title: "回数券の追加・銀行振込登録", student_label: "対象生徒",
     classes_to_add: "追加回数", amount_sar: "金額 (SAR)", payment_method: "支払方法",
     upload_receipt_label: "銀行振込スクリーンショット添付", payment_detail_title: "入金詳細",
     record_payment_btn: "入金を記録して回数を追加",
@@ -1826,8 +1944,7 @@ const i18n = {
     club_checkin_tag: "بوابة الأعضاء", welcome_title: "Welcome to Japan Judo Club",
     welcome_sub: "سجل الدخول برقم الهاتف والرمز السري لمتابعة الجدول ورصيد الحصص.",
     member_login: "دخول الأعضاء والعائلات", new_member: "+ تسجيل جديد",
-    phone_label: "رقم الهاتف", pin_label: "الرمز السري (4 أرقام)",
-    login_btn: "دخول",
+    phone_label: "رقم الهاتف", pin_label: "الرمز السري (4 أرقام)", login_btn: "دخول",
     our_coaches: "المدربون والطاقم الفني", club_notices: "معلومات وإعلانات النادي",
     class_schedule_title: "جدول الحصص التدريبية", view_all: "عرض الكل", staff_portal_link: "الطاقم",
     family_account: "حساب العضو", change_pin: "تغيير الرمز السري", logout: "خروج",
@@ -1846,7 +1963,6 @@ const i18n = {
     open_calendar: "فتح التقويم", close_calendar: "إغلاق التقويم", show_all_dates: "عرض كل التواريخ",
     how_to_use_title: "دليل الاستخدام", pwa_guide_title: "الإضافة إلى الشاشة الرئيسية", close_btn: "إغلاق",
     staff_console: "لوحة الإدارة", tab_admin_home: "الرئيسية", tab_students: "قائمة الطلاب", tab_schedules: "الجدول", tab_finance: "المدفوعات", tab_settings: "الإعدادات",
-    pending_cash_title: "مبالغ نقدية بانتظار التسليم",
     quick_checkin_desk: "تسجيل الحضور والباقات",
     filter_venue: "الموقع", filter_category: "الفئة", filter_pass_status: "الرصيد", status_all: "الكل", status_low: "≤ 1", status_zero: "0",
     filter_period: "الفترة", search_label: "بحث",
@@ -1863,14 +1979,23 @@ const i18n = {
     notify_mode_update: "إرسال / تحديث الإعلان والجرس (يستبدل السابق)",
     notify_mode_clear: "تصحيح خطأ (حذف الإعلان والجرس بصمت)",
     edit_att_title: "تعديل سجل الحضور", special_2nd_flag: "حصة ثانية استثنائية",
-    fin_total_rev: "إجمالي الإيرادات", fin_attendance_count: "عدد الحضور", fin_passes_sold: "الحصص المضافة", fin_pending_cash: "نقد بانتظار التسليم",
+    fin_total_rev: "إجمالي الإيرادات", fin_attendance_count: "عدد الحضور", fin_passes_sold: "الحصص المضافة",
+    fin_pending_prepaid: "مدفوعات مسبقة غير مستلمة", fin_pending_prepaid_sub: "بانتظار التسجيل",
+    add_prepaid_btn: "تحويل مسبق (غير مسجل)",
+    pending_prepaid_title: "الحصص المدفوعة مسبقاً (بانتظار التسجيل)",
+    pending_prepaid_sub: "تُضاف تلقائياً عند التسجيل، أو اضغط \"ربط\" لإضافتها يدوياً.",
+    prepaid_modal_title: "تسجيل تحويل بنكي مسبق",
+    prepaid_modal_hint: "أدخل الاسم الكامل للمشاركين غير المسجلين. ستُضاف الحصص تلقائياً عند تسجيلهم.",
+    prepaid_participants_label: "الاسم الكامل للمشارك(ين)", classes_per_person: "الحصص لكل شخص",
+    total_amount_sar: "المبلغ الإجمالي (ريال)", save_prepaid_btn: "حفظ التحويل المسبق",
+    link_prepaid_title: "ربط الحصص بطالب مسجل",
     fin_venue_breakdown: "تفاصيل الإيرادات والحضور حسب الموقع",
     payment_ledger: "سجل المدفوعات", audit_log_title: "سجل تعديلات المدربين",
     staff_change_pw_title: "تغيير كلمة مرور المدرب", update_pw_btn: "تحديث كلمة المرور", invite_coach_title: "إضافة حساب مدرب وإصدار كلمة مرور",
     manage_coaches: "إعدادات المدربين", manage_venues: "المواقع ورمز QR", new_venue_placeholder: "اسم الموقع...",
     select_venue_cats: "الفئات المرتبطة:", manage_categories: "إعدادات الفئات", manage_notices: "الإعلانات",
     student_detail_title: "تفاصيل وتعديل الطالب", first_name_label: "الاسم الأول", family_name_label: "اسم العائلة",
-    contact_phone_label: "رقم الهاتف", modal_add_pass_title: "إضافة باقة حصص / دفعة", student_label: "الطالب",
+    contact_phone_label: "رقم الهاتف", modal_add_pass_title: "إضافة باقة حصص / تحويل بنكي", student_label: "الطالب",
     classes_to_add: "الحصص", amount_sar: "المبلغ (ريال)", payment_method: "طريقة الدفع",
     upload_receipt_label: "صورة إيصال التحويل البنكي", payment_detail_title: "تفاصيل الدفعة",
     record_payment_btn: "تسجيل الدفعة وإضافة الحصص",
@@ -1928,7 +2053,7 @@ const demoDB = {
   ],
   coaches: [
     {
-      id: '1be3e248-d621-4a6a-bb68-a24273500850', email: 'matuokadaikijido@gmail.com', first_name: 'Daiki', family_name: 'Matsuoka', role: 'owner', can_edit_students: true,
+      id: '1be3e248-d621-4a6a-bb68-a24273500850', email: OWNER_EMAIL, first_name: 'Daiki', family_name: 'Matsuoka', role: 'owner', can_edit_students: true,
       title_rank: 'Kodokan Judo 4th Dan | Development Coach, Saudi Olympic & Paralympic Committee (SOPC)',
       career: '• Japanese National Medallist with 4 years as Performance Analyst for the Japan National Judo Team\n• 5 years of judo coaching experience, including 3 years at the university level in Japan\n• Master’s degree in Sports and Health Sciences',
       message: '', photo_url: '', sort_order: 1
@@ -1939,6 +2064,7 @@ const demoDB = {
   students: [],
   attendance_logs: [],
   payment_logs: [],
+  prepaid_passes: [],
   announcements: [],
   notifications: [],
   audit_logs: []
@@ -2378,27 +2504,36 @@ async function registerNewFamily() {
   isBusyAction = true;
   setButtonLoading('regSubmitBtn', true, 'Saving...');
   try {
+    let createdStudents = [];
     if (IS_DEMO) {
       const fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
       demoDB.families.push(fam);
-      studentRows.forEach((s, idx) => demoDB.students.push({
-        id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
-        contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
-      }));
+      createdStudents = studentRows.map((s, idx) => {
+        const stObj = {
+          id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
+          contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
+        };
+        demoDB.students.push(stObj);
+        return stObj;
+      });
       currentFamily = fam;
     } else {
       const { data: fam, error } = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
       if (error) return triggerFormValidationError('regSubmitBtn', 'regFormError', error.message, [phoneEl]);
-      const { error: stErr } = await sb.from('students').insert(studentRows.map(s => ({
+      const { data: insertedSt, error: stErr } = await sb.from('students').insert(studentRows.map(s => ({
         family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
-      })));
+      }))).select();
       if (stErr) return triggerFormValidationError('regSubmitBtn', 'regFormError', stErr.message);
+      createdStudents = insertedSt || [];
       currentFamily = fam;
     }
+
+    const claimedCount = await claimPrepaidPassesForStudents(createdStudents);
 
     localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
     closeModal('registerFamilyModal');
     await enterMemberDashboard();
+    if (claimedCount > 0) showToast('Pre-paid Pass Applied!', `+${claimedCount} classes credited`);
     if (IS_QR_MODE) openFamilyCheckinModal();
   } finally {
     setButtonLoading('regSubmitBtn', false);
@@ -2492,11 +2627,13 @@ async function renderMemberDashboard() {
   document.getElementById('m-side-sched-new').classList.toggle('hidden', !hasAnyNewSched);
   document.getElementById('m-bot-sched-new').classList.toggle('hidden', !hasAnyNewSched);
 
-  let students = [], attLogs = [], payLogs = [];
+  let students = [], attLogs = [], payLogs = [], claimedPrepaid = [];
   if (IS_DEMO) {
     students = demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id) && s.is_active !== false);
     attLogs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(currentFamily.id));
     payLogs = demoDB.payment_logs.filter(p => String(p.family_id) === String(currentFamily.id));
+    const stIds = students.map(s => String(s.id));
+    claimedPrepaid = demoDB.prepaid_passes.filter(pp => pp.status === 'claimed' && stIds.includes(String(pp.claimed_student_id)));
   } else {
     const [sRes, aRes, pRes] = await Promise.all([
       sb.from('students').select('*').eq('family_id', currentFamily.id),
@@ -2506,6 +2643,10 @@ async function renderMemberDashboard() {
     students = (sRes.data || []).filter(s => s.is_active !== false);
     attLogs = aRes.data || [];
     payLogs = pRes.data || [];
+    if (students.length) {
+      const { data: ppData } = await sb.from('prepaid_passes').select('*').eq('status', 'claimed').in('claimed_student_id', students.map(s => s.id));
+      claimedPrepaid = ppData || [];
+    }
   }
 
   memberCache = { cats, venues, coaches, schedules: allSchedules, students, attLogs };
@@ -2572,7 +2713,11 @@ async function renderMemberDashboard() {
 
   let mergedHistory = [
     ...attLogs.map(l => ({ student_id: l.student_id, date: l.attended_date, ts: l.created_at || l.attended_date, name: l.student_name || l.students?.first_name || '', detail: l.venue_name, delta: '-1', isPlus: false })),
-    ...payLogs.map(p => ({ student_id: p.student_id, date: (p.created_at || '').slice(0, 10), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `${p.payment_method} (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true }))
+    ...payLogs.map(p => ({ student_id: p.student_id, date: (p.created_at || '').slice(0, 10), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `Bank Transfer (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true })),
+    ...claimedPrepaid.map(pp => {
+      const stObj = students.find(s => String(s.id) === String(pp.claimed_student_id));
+      return { student_id: pp.claimed_student_id, date: (pp.claimed_at || pp.created_at || '').slice(0, 10), ts: pp.claimed_at || pp.created_at, name: stObj?.first_name || pp.first_name, detail: 'Pre-paid Transfer', delta: `+${pp.classes_count}`, isPlus: true };
+    })
   ];
 
   if (selectedChildId !== 'all') mergedHistory = mergedHistory.filter(h => String(h.student_id) === String(selectedChildId));
@@ -2982,30 +3127,36 @@ async function addSibling() {
     const targetVenueId = (isAdminAdd && adminTargetFamilyForSibling.venueId) ? adminTargetFamilyForSibling.venueId : venues[0]?.id;
     const targetCatId = (isAdminAdd && adminTargetFamilyForSibling.categoryId) ? adminTargetFamilyForSibling.categoryId : cats[0]?.id;
 
+    let createdSt = null;
     if (IS_DEMO) {
-      demoDB.students.push({
+      createdSt = {
         id: 's_' + Date.now(), family_id: targetFamilyId, first_name, family_name,
         contact_phone: targetPhone, category_id: targetCatId, venue_id: targetVenueId,
         remaining_classes: 0, total_attended: 0, is_active: true
-      });
+      };
+      demoDB.students.push(createdSt);
     } else {
-      const { error } = await sb.from('students').insert({
+      const { data, error } = await sb.from('students').insert({
         family_id: targetFamilyId, first_name, family_name,
         contact_phone: targetPhone, category_id: targetCatId, venue_id: targetVenueId,
         remaining_classes: 0, total_attended: 0, is_active: true
-      });
+      }).select().single();
       if (error) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', error.message);
+      createdSt = data;
     }
+
+    const claimedCount = createdSt ? await claimPrepaidPassesForStudents([createdSt]) : 0;
 
     adminTargetFamilyForSibling = null;
     closeModal('addSiblingModal');
     if (isAdminAdd) {
       await refreshAdminCoreData();
       await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
+      if (isOwnerOrCoOwner()) renderAdminFinance();
     } else {
       await renderMemberDashboard();
     }
-    showToast('Added', first_name);
+    showToast(claimedCount > 0 ? 'Pre-paid Pass Applied!' : 'Added', claimedCount > 0 ? `${first_name} (+${claimedCount} classes)` : first_name);
   } finally {
     setButtonLoading('addSiblingBtn', false);
     isBusyAction = false;
@@ -3101,8 +3252,7 @@ async function saveSelfProfile() {
     isBusyAction = false;
   }
 }
-
-function openStaffLoginModal() {
+  function openStaffLoginModal() {
   clearAllFormErrors('staffLoginModal', 'staffLoginError');
   document.getElementById('staffEmail').value = '';
   document.getElementById('staffPassword').value = '';
@@ -3135,28 +3285,18 @@ async function handleStaffLogin() {
       if (!isOwnerPinOk && !isPwOk) {
         return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
       }
-      currentAdmin = {
-        ...found,
-        email,
-        role: email === OWNER_EMAIL ? 'owner' : found.role
-      };
+      currentAdmin = { ...found, email, role: email === OWNER_EMAIL ? 'owner' : found.role };
     } else {
       const { data: coachRow, error: coachErr } = await sb.from('coaches').select('*').ilike('email', email).maybeSingle();
-      if (coachErr) {
-        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', `DB Error: ${coachErr.message}`, [emailEl]);
-      }
-      if (!coachRow) {
-        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Registered coach email not found.', [emailEl]);
-      }
+      if (coachErr) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', `DB Error: ${coachErr.message}`, [emailEl]);
+      if (!coachRow) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Registered coach email not found.', [emailEl]);
 
       const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
       const isLocalPwOk = savedCred?.password && password === savedCred.password;
 
       if (!isOwnerPinOk && !isLocalPwOk) {
         const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
-        }
+        if (error) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
       }
 
       currentAdmin = {
@@ -3219,9 +3359,7 @@ async function handleStaffChangePassword() {
   setButtonLoading('staffChangePwBtn', true, 'Saving...');
   try {
     saveLocalStaffCred(currentAdmin.email, { password: pw1, role: currentAdmin.role });
-    if (!IS_DEMO) {
-      await sb.from('coaches').update({ must_change_password: false }).ilike('email', currentAdmin.email);
-    }
+    if (!IS_DEMO) await sb.from('coaches').update({ must_change_password: false }).ilike('email', currentAdmin.email);
     pw1El.value = '';
     pw2El.value = '';
     msgEl.textContent = 'Password updated successfully.';
@@ -3256,37 +3394,13 @@ async function handleOwnerInviteCoach() {
     errEl.classList.remove('hidden');
     return;
   }
-  if (!isValidEnglishName(rawFn)) {
-    fnEl.classList.add('input-error');
-    errEl.textContent = t('err_english_only');
-    errEl.classList.remove('hidden');
-    return;
-  }
-  if (!isValidEnglishName(rawLn)) {
-    lnEl.classList.add('input-error');
-    errEl.textContent = t('err_english_only');
-    errEl.classList.remove('hidden');
-    return;
-  }
-  if (email === OWNER_EMAIL) {
-    emEl.classList.add('input-error');
-    errEl.textContent = 'Owner email is fixed.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+  if (!isValidEnglishName(rawFn)) { fnEl.classList.add('input-error'); errEl.textContent = t('err_english_only'); errEl.classList.remove('hidden'); return; }
+  if (!isValidEnglishName(rawLn)) { lnEl.classList.add('input-error'); errEl.textContent = t('err_english_only'); errEl.classList.remove('hidden'); return; }
+  if (email === OWNER_EMAIL) { emEl.classList.add('input-error'); errEl.textContent = 'Owner email is fixed.'; errEl.classList.remove('hidden'); return; }
 
   const existingCoaches = await getCoaches();
-  if (existingCoaches.some(c => (c.email || '').toLowerCase() === email)) {
-    emEl.classList.add('input-error');
-    errEl.textContent = 'This email is already registered.';
-    errEl.classList.remove('hidden');
-    return;
-  }
-  if (requestedRole === 'co_owner' && existingCoaches.some(c => c.role === 'co_owner')) {
-    errEl.textContent = 'Only 1 Co-Owner is allowed.';
-    errEl.classList.remove('hidden');
-    return;
-  }
+  if (existingCoaches.some(c => (c.email || '').toLowerCase() === email)) { emEl.classList.add('input-error'); errEl.textContent = 'This email is already registered.'; errEl.classList.remove('hidden'); return; }
+  if (requestedRole === 'co_owner' && existingCoaches.some(c => c.role === 'co_owner')) { errEl.textContent = 'Only 1 Co-Owner is allowed.'; errEl.classList.remove('hidden'); return; }
 
   isBusyAction = true;
   setButtonLoading('inviteCoachSubmitBtn', true, 'Saving...');
@@ -3297,40 +3411,19 @@ async function handleOwnerInviteCoach() {
 
     if (IS_DEMO) {
       demoDB.coaches.push({
-        id: 'c_' + Date.now(),
-        email,
-        first_name,
-        family_name,
-        role: requestedRole,
-        can_edit_students: requestedRole === 'co_owner',
-        title_rank: '',
-        career: '',
-        message: '',
-        photo_url: '',
-        sort_order: demoDB.coaches.length + 1
+        id: 'c_' + Date.now(), email, first_name, family_name, role: requestedRole,
+        can_edit_students: requestedRole === 'co_owner', title_rank: '', career: '', message: '', photo_url: '', sort_order: demoDB.coaches.length + 1
       });
     } else {
       const { error } = await sb.from('coaches').insert({
-        first_name,
-        family_name,
-        email,
-        role: requestedRole,
-        can_edit_students: requestedRole === 'co_owner',
-        must_change_password: true,
-        is_active: true
+        first_name, family_name, email, role: requestedRole, can_edit_students: requestedRole === 'co_owner', must_change_password: true, is_active: true
       });
-      if (error) {
-        errEl.textContent = error.message;
-        errEl.classList.remove('hidden');
-        return;
-      }
+      if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
     }
 
     clearMasterCache('coaches');
     saveLocalStaffCred(email, { password: generatedPw, role: requestedRole });
-    fnEl.value = '';
-    lnEl.value = '';
-    emEl.value = '';
+    fnEl.value = ''; lnEl.value = ''; emEl.value = '';
     document.getElementById('issuedCoachEmailText').textContent = email;
     document.getElementById('issuedCoachPwText').textContent = generatedPw;
     document.getElementById('issuedCoachCredentialBox').classList.remove('hidden');
@@ -3363,24 +3456,13 @@ async function toggleCoachCoOwnerRole(coachId, currentRole) {
   const target = coaches.find(x => String(x.id) === String(coachId));
   const coachName = target?.first_name || 'Coach';
   const nextRole = currentRole === 'co_owner' ? 'coach' : 'co_owner';
-  if (nextRole === 'co_owner' && coaches.some(c => c.role === 'co_owner')) {
-    showToast('Limit Reached', 'Only 1 Co-Owner is allowed');
-    return;
-  }
-  const ok = await showCustomConfirm({
-    title: 'Change Staff Role',
-    message: `Set ${coachName} as ${nextRole}?`,
-    confirmLabel: t('confirm_btn'),
-    actionType: 'change'
-  });
+  if (nextRole === 'co_owner' && coaches.some(c => c.role === 'co_owner')) return showToast('Limit Reached', 'Only 1 Co-Owner is allowed');
+  const ok = await showCustomConfirm({ title: 'Change Staff Role', message: `Set ${coachName} as ${nextRole}?`, confirmLabel: t('confirm_btn'), actionType: 'change' });
   if (!ok) return;
 
   if (IS_DEMO) {
     const c = demoDB.coaches.find(x => String(x.id) === String(coachId));
-    if (c) {
-      c.role = nextRole;
-      c.can_edit_students = nextRole === 'co_owner';
-    }
+    if (c) { c.role = nextRole; c.can_edit_students = nextRole === 'co_owner'; }
   } else {
     await sb.from('coaches').update({ role: nextRole, can_edit_students: nextRole === 'co_owner' }).eq('id', coachId);
   }
@@ -3394,19 +3476,11 @@ async function deleteStaffCoach(coachId) {
   const coaches = await getCoaches();
   const target = coaches.find(x => String(x.id) === String(coachId));
   const coachName = target?.first_name || 'Coach';
-  const ok = await showCustomConfirm({
-    title: 'Delete Coach',
-    message: `Remove ${coachName}?`,
-    confirmLabel: 'Delete',
-    actionType: 'delete'
-  });
+  const ok = await showCustomConfirm({ title: 'Delete Coach', message: `Remove ${coachName}?`, confirmLabel: 'Delete', actionType: 'delete' });
   if (!ok) return;
 
-  if (IS_DEMO) {
-    demoDB.coaches = demoDB.coaches.filter(x => String(x.id) !== String(coachId));
-  } else {
-    await sb.from('coaches').delete().eq('id', coachId);
-  }
+  if (IS_DEMO) demoDB.coaches = demoDB.coaches.filter(x => String(x.id) !== String(coachId));
+  else await sb.from('coaches').delete().eq('id', coachId);
   clearMasterCache('coaches');
   await Promise.all([renderAdminSettings(), renderAdminSchedules()]);
   renderPublicHome();
@@ -3734,10 +3808,8 @@ async function openStudentDetailModal(studentId) {
     fam = demoDB.families.find(f => String(f.id) === String(st.family_id));
   } else {
     const cached = cachedAllStudents.find(x => String(x.id) === String(studentId));
-    if (cached && cached.families) {
-      st = cached;
-      fam = cached.families;
-    } else {
+    if (cached && cached.families) { st = cached; fam = cached.families; }
+    else {
       const { data } = await sb.from('students').select('*, families(*)').eq('id', studentId).single();
       st = data; fam = data?.families;
     }
@@ -3769,10 +3841,7 @@ async function adminResetFamilyPin() {
   const familyId = document.getElementById('editStFamilyId').value;
   const pinEl = document.getElementById('adminNewPinInput');
   const newPin = pinEl.value.trim();
-  if (!/^\d{4}$/.test(newPin)) {
-    pinEl.classList.add('input-error');
-    return;
-  }
+  if (!/^\d{4}$/.test(newPin)) { pinEl.classList.add('input-error'); return; }
   if (IS_DEMO) {
     const fam = demoDB.families.find(f => String(f.id) === String(familyId));
     if (fam) fam.pin_code = newPin;
@@ -3861,12 +3930,7 @@ async function saveStudentDetails() {
 
 async function softDeleteStudent() {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_del_student_title'),
-    message: t('confirm_del_student_msg'),
-    confirmLabel: 'Delete',
-    actionType: 'delete'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_del_student_title'), message: t('confirm_del_student_msg'), confirmLabel: 'Delete', actionType: 'delete' });
   if (!ok) return;
 
   isBusyAction = true;
@@ -3970,12 +4034,7 @@ async function adminCreateStudent() {
       if (rFn && !rLn) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [famEls[idx]]);
       if (rFn && !isValidEnglishName(rFn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [firstEls[idx]]);
       if (rLn && !isValidEnglishName(rLn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [famEls[idx]]);
-      if (rFn) {
-        studentListToCreate.push({
-          first_name: formatProperName(rFn),
-          family_name: formatProperName(rLn)
-        });
-      }
+      if (rFn) studentListToCreate.push({ first_name: formatProperName(rFn), family_name: formatProperName(rLn) });
     }
     if (!studentListToCreate.length) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [firstEls[0]]);
   }
@@ -3984,27 +4043,20 @@ async function adminCreateStudent() {
   setButtonLoading('admCreateStBtn', true, 'Saving...');
   try {
     let linkedExisting = false;
+    let createdStudents = [];
     if (IS_DEMO) {
       let fam = demoDB.families.find(f => f.phone === phone);
       if (!fam) {
         fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
         demoDB.families.push(fam);
-      } else {
-        linkedExisting = true;
-      }
-      studentListToCreate.forEach((stItem, i) => {
-        demoDB.students.push({
-          id: 's_' + Date.now() + '_' + i,
-          family_id: fam.id,
-          first_name: stItem.first_name,
-          family_name: stItem.family_name,
-          contact_phone: phone,
-          venue_id: venue_id || null,
-          category_id: category_id || null,
-          remaining_classes: 0,
-          total_attended: 0,
-          is_active: true
-        });
+      } else linkedExisting = true;
+      createdStudents = studentListToCreate.map((stItem, i) => {
+        const stObj = {
+          id: 's_' + Date.now() + '_' + i, family_id: fam.id, first_name: stItem.first_name, family_name: stItem.family_name,
+          contact_phone: phone, venue_id: venue_id || null, category_id: category_id || null, remaining_classes: 0, total_attended: 0, is_active: true
+        };
+        demoDB.students.push(stObj);
+        return stObj;
       });
     } else {
       let { data: fam, error: fErr } = await sb.from('families').select('*').eq('phone', phone).maybeSingle();
@@ -4013,29 +4065,24 @@ async function adminCreateStudent() {
         const res = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
         if (res.error) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', res.error.message);
         fam = res.data;
-      } else {
-        linkedExisting = true;
-      }
+      } else linkedExisting = true;
       const rows = studentListToCreate.map(stItem => ({
-        family_id: fam.id,
-        first_name: stItem.first_name,
-        family_name: stItem.family_name,
-        contact_phone: phone,
-        venue_id: venue_id || null,
-        category_id: category_id || null,
-        remaining_classes: 0,
-        total_attended: 0,
-        is_active: true
+        family_id: fam.id, first_name: stItem.first_name, family_name: stItem.family_name, contact_phone: phone,
+        venue_id: venue_id || null, category_id: category_id || null, remaining_classes: 0, total_attended: 0, is_active: true
       }));
-      const { error: sErr } = await sb.from('students').insert(rows);
+      const { data: insertedSt, error: sErr } = await sb.from('students').insert(rows).select();
       if (sErr) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', sErr.message);
+      createdStudents = insertedSt || [];
     }
+
+    const claimedCount = await claimPrepaidPassesForStudents(createdStudents);
 
     closeModal('adminAddStudentModal');
     await refreshAdminCoreData();
     await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
+    if (isOwnerOrCoOwner()) renderAdminFinance();
     const labelName = studentListToCreate.map(x => x.first_name).join(', ');
-    showToast('Registered', linkedExisting ? `${labelName} (Linked to family)` : labelName);
+    showToast(claimedCount > 0 ? 'Pre-paid Pass Applied!' : 'Registered', claimedCount > 0 ? `${labelName} (+${claimedCount} classes)` : (linkedExisting ? `${labelName} (Linked to family)` : labelName));
   } finally {
     setButtonLoading('admCreateStBtn', false);
     isBusyAction = false;
@@ -4044,12 +4091,7 @@ async function adminCreateStudent() {
 
 async function undoAttendance(logId, studentId, studentName) {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_undo_title'),
-    message: `${studentName} (+1 class)`,
-    confirmLabel: t('confirm_btn'),
-    actionType: 'undo'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_undo_title'), message: `${studentName} (+1 class)`, confirmLabel: t('confirm_btn'), actionType: 'undo' });
   if (!ok) return;
 
   isBusyAction = true;
@@ -4149,9 +4191,7 @@ async function addSchedule() {
   const note = document.getElementById('schedNote').value.trim();
   const alsoNotifyBell = document.getElementById('schedAlsoNotifyBell').checked;
 
-  if (!startDate) {
-    return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), [dateEl]);
-  }
+  if (!startDate) return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), [dateEl]);
 
   isBusyAction = true;
   setButtonLoading('saveSchedSubmitBtn', true, 'Saving...');
@@ -4163,33 +4203,19 @@ async function addSchedule() {
 
     for (let w = 0; w < repeatWeeks; w++) {
       const event_date = addDaysToDateStr(startDate, w * 7);
-
       if (IS_DEMO) {
         const id = 'sc_' + Date.now() + w;
         demoDB.schedules.push({ id, event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note, updated_at: nowIso });
         if (alsoNotifyBell) {
-          const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
-          const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
-          await upsertScheduleAnnouncementAndBell(id, title, body);
+          await upsertScheduleAnnouncementAndBell(id, `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`, `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`);
         }
       } else {
-        const payload = {
-          event_date,
-          time_range,
-          category_id: category_id || null,
-          venue_id: venue_id || null,
-          coach_ids,
-          status_type,
-          note
-        };
-        const { data: sc, error: scErr } = await sb.from('schedules').insert(payload).select().single();
-        if (scErr) {
-          return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', `DB Error: ${scErr.message}`);
-        }
+        const { data: sc, error: scErr } = await sb.from('schedules').insert({
+          event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note
+        }).select().single();
+        if (scErr) return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', `DB Error: ${scErr.message}`);
         if (sc && alsoNotifyBell) {
-          const title = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
-          const body = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
-          await upsertScheduleAnnouncementAndBell(sc.id, title, body);
+          await upsertScheduleAnnouncementAndBell(sc.id, `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`, `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`);
         }
       }
     }
@@ -4305,13 +4331,8 @@ async function saveEditedSchedule() {
       if (error) return triggerFormValidationError('saveEditSchedBtn', 'saveEditSchedError', error.message);
     }
 
-    if (notifyMode === 'clear_notice') {
-      await removeScheduleAnnouncementAndBell(id);
-    } else {
-      const title = `Schedule Changed: ${catName}`;
-      const body = `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
-      await upsertScheduleAnnouncementAndBell(id, title, body);
-    }
+    if (notifyMode === 'clear_notice') await removeScheduleAnnouncementAndBell(id);
+    else await upsertScheduleAnnouncementAndBell(id, `Schedule Changed: ${catName}`, `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`);
 
     closeModal('editScheduleModal');
     await renderAdminSchedules();
@@ -4326,12 +4347,7 @@ async function saveEditedSchedule() {
 
 async function cancelScheduleWithNotify(schedId) {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_cancel_sched_title'),
-    message: t('confirm_cancel_sched_msg'),
-    confirmLabel: t('confirm_btn'),
-    actionType: 'cancel'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_cancel_sched_title'), message: t('confirm_cancel_sched_msg'), confirmLabel: t('confirm_btn'), actionType: 'cancel' });
   if (!ok) return;
 
   isBusyAction = true;
@@ -4343,12 +4359,8 @@ async function cancelScheduleWithNotify(schedId) {
     const venueName = venues.find(v => String(v.id) === String(s.venue_id))?.name || '';
     const nowIso = new Date().toISOString();
 
-    if (IS_DEMO) {
-      s.status_type = 'cancelled';
-      s.updated_at = nowIso;
-    } else {
-      await sb.from('schedules').update({ status_type: 'cancelled' }).eq('id', schedId);
-    }
+    if (IS_DEMO) { s.status_type = 'cancelled'; s.updated_at = nowIso; }
+    else await sb.from('schedules').update({ status_type: 'cancelled' }).eq('id', schedId);
     await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
     await renderAdminSchedules();
     showToast('Cancelled', 'Members notified');
@@ -4361,12 +4373,7 @@ async function cancelScheduleWithNotify(schedId) {
 
 async function undoCancelSchedule(schedId) {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_undo_cancel_title'),
-    message: t('confirm_undo_cancel_msg'),
-    confirmLabel: t('confirm_btn'),
-    actionType: 'undo'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_undo_cancel_title'), message: t('confirm_undo_cancel_msg'), confirmLabel: t('confirm_btn'), actionType: 'undo' });
   if (!ok) return;
 
   isBusyAction = true;
@@ -4375,9 +4382,7 @@ async function undoCancelSchedule(schedId) {
     if (IS_DEMO) {
       const s = demoDB.schedules.find(x => String(x.id) === String(schedId));
       if (s) { s.status_type = 'normal'; s.updated_at = nowIso; }
-    } else {
-      await sb.from('schedules').update({ status_type: 'normal' }).eq('id', schedId);
-    }
+    } else await sb.from('schedules').update({ status_type: 'normal' }).eq('id', schedId);
     await removeScheduleAnnouncementAndBell(schedId);
     await renderAdminSchedules();
     showToast('Restored', 'Class restored & notice removed');
@@ -4390,21 +4395,13 @@ async function undoCancelSchedule(schedId) {
 
 async function deleteScheduleSilent(id) {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_del_sched_title'),
-    message: t('confirm_del_sched_msg'),
-    confirmLabel: 'Delete',
-    actionType: 'delete'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_del_sched_title'), message: t('confirm_del_sched_msg'), confirmLabel: 'Delete', actionType: 'delete' });
   if (!ok) return;
 
   isBusyAction = true;
   try {
-    if (IS_DEMO) {
-      demoDB.schedules = demoDB.schedules.filter(s => String(s.id) !== String(id));
-    } else {
-      await sb.from('schedules').delete().eq('id', id);
-    }
+    if (IS_DEMO) demoDB.schedules = demoDB.schedules.filter(s => String(s.id) !== String(id));
+    else await sb.from('schedules').delete().eq('id', id);
     await removeScheduleAnnouncementAndBell(id);
     await renderAdminSchedules();
     showToast('Deleted', 'Entry & linked notice removed');
@@ -4476,19 +4473,14 @@ function openPaymentModal(studentId, studentName) {
   document.getElementById('payStudentName').textContent = studentName;
   document.getElementById('payClassesCount').value = 10;
   document.getElementById('payAmountSar').value = 1500;
-  document.getElementById('payMethod').value = 'Cash';
   document.getElementById('payScreenshotData').value = '';
+  const fileInp = document.getElementById('payReceiptFileInput');
+  if (fileInp) fileInp.value = '';
   document.getElementById('payReceiptPreview').classList.add('hidden');
-  document.getElementById('transferScreenshotBox').classList.add('hidden');
   openModal('paymentModal');
 }
 
-function toggleTransferScreenshot() {
-  const isTransfer = document.getElementById('payMethod').value === 'Transfer';
-  document.getElementById('transferScreenshotBox').classList.toggle('hidden', !isTransfer);
-}
-
-function handleReceiptUpload(e) {
+function handleReceiptUpload(e, hiddenInputId = 'payScreenshotData', previewImgId = 'payReceiptPreview') {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -4502,8 +4494,8 @@ function handleReceiptUpload(e) {
       canvas.height = img.height * scale;
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      document.getElementById('payScreenshotData').value = dataUrl;
-      const prev = document.getElementById('payReceiptPreview');
+      document.getElementById(hiddenInputId).value = dataUrl;
+      const prev = document.getElementById(previewImgId);
       prev.src = dataUrl;
       prev.classList.remove('hidden');
     };
@@ -4523,9 +4515,8 @@ async function submitPayment() {
     const studentId = document.getElementById('payStudentId').value;
     const classes_added = parseInt(document.getElementById('payClassesCount').value, 10) || 10;
     const amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
-    const payment_method = document.getElementById('payMethod').value;
-    const screenshot_url = payment_method === 'Transfer' ? document.getElementById('payScreenshotData').value : '';
-    const handover_status = (currentAdmin.role === 'owner' && payment_method === 'Cash' && amount_sar > 0) ? 'pending' : 'not_required';
+    const payment_method = 'Transfer';
+    const screenshot_url = document.getElementById('payScreenshotData').value || '';
     const venues = await getVenues();
 
     if (IS_DEMO) {
@@ -4535,7 +4526,7 @@ async function submitPayment() {
       demoDB.payment_logs.unshift({
         id: 'p_' + Date.now(), student_id: studentId, family_id: st.family_id, venue_name: vName, student_name: st.first_name,
         classes_added, amount_sar, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
-        handover_status, created_at: new Date().toISOString()
+        handover_status: 'not_required', created_at: new Date().toISOString()
       });
     } else {
       const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
@@ -4544,7 +4535,7 @@ async function submitPayment() {
         sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId),
         sb.from('payment_logs').insert({
           student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
-          received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status
+          received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
         })
       ]);
       if (uErr || pErr) {
@@ -4563,41 +4554,233 @@ async function submitPayment() {
   }
 }
 
+async function openPrepaidModal() {
+  clearAllFormErrors('prepaidPaymentModal', 'prepaidFormError');
+  document.getElementById('prepaidStudentInputs').innerHTML = '';
+  addPrepaidStudentRow(true);
+  document.getElementById('prepaidClassesEach').value = 10;
+  document.getElementById('prepaidTotalAmount').value = 1500;
+  document.getElementById('prepaidScreenshotData').value = '';
+  const fInp = document.getElementById('prepaidReceiptFileInput');
+  if (fInp) fInp.value = '';
+  document.getElementById('prepaidReceiptPreview').classList.add('hidden');
+  const venues = await getVenues();
+  document.getElementById('prepaidVenueSelect').innerHTML = venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+  openModal('prepaidPaymentModal');
+}
+
+function addPrepaidStudentRow(isFirst = false) {
+  const box = document.getElementById('prepaidStudentInputs');
+  const row = document.createElement('div');
+  row.className = 'flex items-center gap-1.5';
+  row.innerHTML = `
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="prepaid-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="prepaid-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove(); recalcPrepaidTotalHint();" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
+  `;
+  box.appendChild(row);
+  recalcPrepaidTotalHint();
+}
+
+function recalcPrepaidTotalHint() {
+  const count = document.querySelectorAll('.prepaid-st-first').length;
+  const totalEl = document.getElementById('prepaidTotalAmount');
+  if (totalEl) totalEl.value = count * 1500;
+}
+
+async function submitPrepaidPayment() {
+  if (isBusyAction) return;
+  clearAllFormErrors('prepaidPaymentModal', 'prepaidFormError');
+
+  const firstEls = document.querySelectorAll('.prepaid-st-first');
+  const famEls = document.querySelectorAll('.prepaid-st-family');
+  const participants = [];
+
+  for (let i = 0; i < firstEls.length; i++) {
+    const rFn = firstEls[i].value.trim();
+    const rLn = famEls[i].value.trim();
+    if (!rFn || !rLn) {
+      const missing = [];
+      if (!rFn) missing.push(firstEls[i]);
+      if (!rLn) missing.push(famEls[i]);
+      return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', t('err_required_fields'), missing);
+    }
+    if (!isValidEnglishName(rFn)) return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', t('err_english_only'), [firstEls[i]]);
+    if (!isValidEnglishName(rLn)) return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', t('err_english_only'), [famEls[i]]);
+    const first_name = formatProperName(rFn);
+    const family_name = formatProperName(rLn);
+    participants.push({ first_name, family_name, normalized_name: normalizeNameForMatch(first_name, family_name) });
+  }
+
+  const classesEach = parseInt(document.getElementById('prepaidClassesEach').value, 10) || 10;
+  const totalAmount = parseFloat(document.getElementById('prepaidTotalAmount').value) || 0;
+  const venueId = document.getElementById('prepaidVenueSelect').value;
+  const screenshot_url = document.getElementById('prepaidScreenshotData').value || '';
+  const venues = await getVenues();
+  const vName = venues.find(v => String(v.id) === String(venueId))?.name || 'Flow Granada';
+
+  const payer_summary = participants.map(p => `${p.first_name} ${p.family_name}`).join(', ');
+  const totalClasses = classesEach * participants.length;
+
+  isBusyAction = true;
+  setButtonLoading('submitPrepaidBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) {
+      const payId = 'p_' + Date.now();
+      demoDB.payment_logs.unshift({
+        id: payId, student_id: null, family_id: null, venue_name: vName, payer_summary,
+        classes_added: totalClasses, amount_sar: totalAmount, payment_method: 'Transfer', screenshot_url,
+        received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
+        handover_status: 'not_required', created_at: new Date().toISOString()
+      });
+      participants.forEach((p, idx) => {
+        demoDB.prepaid_passes.unshift({
+          id: 'pp_' + Date.now() + '_' + idx, payment_log_id: payId,
+          first_name: p.first_name, family_name: p.family_name, normalized_name: p.normalized_name,
+          classes_count: classesEach, venue_id: venueId, status: 'pending',
+          claimed_student_id: null, claimed_at: null, created_at: new Date().toISOString()
+        });
+      });
+    } else {
+      const { data: payRow, error: payErr } = await sb.from('payment_logs').insert({
+        student_id: null, family_id: null, venue_name: vName, payer_summary,
+        classes_added: totalClasses, amount_sar: totalAmount, payment_method: 'Transfer', screenshot_url,
+        received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
+      }).select().single();
+      if (payErr) return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', payErr.message);
+
+      const ppRows = participants.map(p => ({
+        payment_log_id: payRow.id, first_name: p.first_name, family_name: p.family_name,
+        normalized_name: p.normalized_name, classes_count: classesEach, venue_id: venueId, status: 'pending'
+      }));
+      const { error: ppErr } = await sb.from('prepaid_passes').insert(ppRows);
+      if (ppErr) return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', ppErr.message);
+    }
+
+    closeModal('prepaidPaymentModal');
+    await renderAdminFinance();
+    showToast('Pre-paid Recorded', `${participants.length} member(s) / ${totalAmount.toLocaleString()} SAR`);
+  } finally {
+    setButtonLoading('submitPrepaidBtn', false);
+    isBusyAction = false;
+  }
+}
+
 let cachedPaymentLogs = [];
+let cachedPrepaidPasses = [];
 let lastFilteredPaymentsForCsv = [];
+
+function openLinkPrepaidModal(passId) {
+  const pp = cachedPrepaidPasses.find(x => String(x.id) === String(passId));
+  if (!pp) return;
+  document.getElementById('linkPrepaidPassId').value = pp.id;
+  document.getElementById('linkPrepaidTargetInfo').textContent = `${pp.first_name} ${pp.family_name} (+${pp.classes_count} classes)`;
+  document.getElementById('linkPrepaidSearch').value = '';
+  renderLinkPrepaidStudentOptions();
+  openModal('linkPrepaidModal');
+}
+
+function renderLinkPrepaidStudentOptions() {
+  const q = document.getElementById('linkPrepaidSearch').value.trim().toLowerCase();
+  const list = cachedAllStudents.filter(s => {
+    const full = `${s.first_name} ${s.family_name || ''}`.toLowerCase();
+    const ph = (s.contact_phone || s.phone || '').toLowerCase();
+    return full.includes(q) || ph.includes(q);
+  }).slice(0, 30);
+
+  document.getElementById('linkPrepaidStudentsList').innerHTML = list.length
+    ? list.map(s => `
+      <div class="p-3 rounded-xl border border-slate-200 hover:border-slate-400 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-bold text-xs text-slate-900 notranslate">${s.first_name} ${s.family_name || ''}</div>
+          <div class="text-[11px] text-slate-500 ltr-lock">${s.contact_phone || s.phone || ''} &bull; ${s.remaining_classes} left</div>
+        </div>
+        <button type="button" onclick="confirmLinkPrepaidToStudent('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 notranslate">Assign</button>
+      </div>`).join('')
+    : '<p class="text-xs text-slate-400 text-center py-4">No registered students found.</p>';
+}
+
+async function confirmLinkPrepaidToStudent(studentId) {
+  if (isBusyAction) return;
+  const passId = document.getElementById('linkPrepaidPassId').value;
+  const pp = cachedPrepaidPasses.find(x => String(x.id) === String(passId));
+  const st = cachedAllStudents.find(x => String(x.id) === String(studentId));
+  if (!pp || !st) return;
+
+  const ok = await showCustomConfirm({
+    title: t('link_prepaid_title'),
+    message: `${pp.first_name} ${pp.family_name} (+${pp.classes_count}) -> ${st.first_name} ${st.family_name || ''}`,
+    confirmLabel: t('confirm_btn'),
+    actionType: 'change'
+  });
+  if (!ok) return;
+
+  isBusyAction = true;
+  try {
+    const addCount = Number(pp.classes_count || 10);
+    if (IS_DEMO) {
+      const targetSt = demoDB.students.find(x => String(x.id) === String(studentId));
+      if (targetSt) targetSt.remaining_classes += addCount;
+      pp.status = 'claimed';
+      pp.claimed_student_id = studentId;
+      pp.claimed_at = new Date().toISOString();
+    } else {
+      const { data: cur } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
+      await Promise.all([
+        sb.from('students').update({ remaining_classes: (cur?.remaining_classes || 0) + addCount }).eq('id', studentId),
+        sb.from('prepaid_passes').update({ status: 'claimed', claimed_student_id: studentId, claimed_at: new Date().toISOString() }).eq('id', passId)
+      ]);
+    }
+    closeModal('linkPrepaidModal');
+    await refreshAdminCoreData();
+    await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory(), renderAdminFinance()]);
+    showToast('Assigned', `${st.first_name} (+${addCount} classes)`);
+  } finally {
+    isBusyAction = false;
+  }
+}
 
 async function renderAdminFinance() {
   const venues = await getVenues();
   let audits = [];
   if (IS_DEMO) {
     cachedPaymentLogs = demoDB.payment_logs;
+    cachedPrepaidPasses = demoDB.prepaid_passes;
     audits = demoDB.audit_logs;
   } else {
-    const [pRes, auRes] = await Promise.all([
-      sb.from('payment_logs').select('*, students(first_name)').order('created_at', { ascending: false }).limit(200),
+    const [pRes, ppRes, auRes] = await Promise.all([
+      sb.from('payment_logs').select('*, students(first_name, family_name)').order('created_at', { ascending: false }).limit(200),
+      sb.from('prepaid_passes').select('*').order('created_at', { ascending: false }).limit(200),
       sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(30)
     ]);
-    cachedPaymentLogs = (pRes.data || []).map(p => ({ ...p, student_name: p.students?.first_name }));
+    cachedPaymentLogs = (pRes.data || []).map(p => ({
+      ...p,
+      student_name: p.students ? `${p.students.first_name} ${p.students.family_name || ''}`.trim() : (p.payer_summary || 'Pre-paid')
+    }));
+    cachedPrepaidPasses = ppRes.data || [];
     audits = auRes.data || [];
   }
 
-  const pendingCash = cachedPaymentLogs.filter(l => l.handover_status === 'pending');
-  const banner = document.getElementById('cashHandoverBanner');
-  const pendingSum = pendingCash.reduce((acc, x) => acc + Number(x.amount_sar), 0);
-  document.getElementById('finKpiPendingCash').textContent = `${pendingSum.toLocaleString()} SAR`;
-  if (pendingCash.length > 0) {
-    banner.classList.remove('hidden');
-    document.getElementById('pendingCashTotal').textContent = `${pendingSum.toLocaleString()} SAR`;
-    document.getElementById('pendingCashList').innerHTML = pendingCash.map(p => `
-      <div class="flex items-center justify-between bg-white/80 px-3 py-2 rounded-xl">
-        <span><strong>${p.student_name}</strong> (${p.amount_sar} SAR Cash)</span>
-        <button type="button" onclick="markCashHandedOver('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-[11px] notranslate">Confirm Handover</button>
+  const pendingPrepaid = cachedPrepaidPasses.filter(pp => pp.status === 'pending');
+  document.getElementById('finKpiPendingPrepaid').textContent = pendingPrepaid.length;
+  const ppSection = document.getElementById('pendingPrepaidSection');
+  if (pendingPrepaid.length > 0) {
+    ppSection.classList.remove('hidden');
+    document.getElementById('pendingPrepaidBadge').textContent = pendingPrepaid.length;
+    document.getElementById('pendingPrepaidList').innerHTML = pendingPrepaid.map(pp => `
+      <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs text-slate-900 truncate notranslate">${pp.first_name} ${pp.family_name}</div>
+          <div class="text-[11px] text-amber-800 font-semibold">+${pp.classes_count} classes &bull; ${(pp.created_at || '').slice(0, 10)}</div>
+        </div>
+        <button type="button" onclick="openLinkPrepaidModal('${pp.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 notranslate">Link</button>
       </div>`).join('');
-  } else banner.classList.add('hidden');
+  } else {
+    ppSection.classList.add('hidden');
+  }
 
   const vFilter = document.getElementById('finVenueFilter').value || 'all';
   const pFilter = document.getElementById('finPeriodFilter').value || 'this_month';
-  const mFilter = document.getElementById('finMethodFilter').value || 'all';
 
   const nowRiyadh = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }));
   const thisMonthPrefix = `${nowRiyadh.getFullYear()}-${String(nowRiyadh.getMonth() + 1).padStart(2, '0')}`;
@@ -4612,7 +4795,6 @@ async function renderAdminFinance() {
 
   const filteredPayments = cachedPaymentLogs.filter(p => {
     if (vFilter !== 'all' && (p.venue_name || 'Flow Granada') !== vFilter) return false;
-    if (mFilter !== 'all' && p.payment_method !== mFilter) return false;
     return matchPeriod((p.created_at || '').slice(0, 10));
   });
   lastFilteredPaymentsForCsv = filteredPayments;
@@ -4623,13 +4805,10 @@ async function renderAdminFinance() {
   });
 
   const totalRev = filteredPayments.reduce((acc, x) => acc + Number(x.amount_sar), 0);
-  const cashRev = filteredPayments.filter(x => x.payment_method === 'Cash').reduce((acc, x) => acc + Number(x.amount_sar), 0);
-  const transRev = filteredPayments.filter(x => x.payment_method === 'Transfer').reduce((acc, x) => acc + Number(x.amount_sar), 0);
   const totalPasses = filteredPayments.reduce((acc, x) => acc + Number(x.classes_added), 0);
   const uniqueSt = new Set(filteredAtt.map(a => a.student_id)).size;
 
   document.getElementById('finKpiRevenue').textContent = `${totalRev.toLocaleString()} SAR`;
-  document.getElementById('finKpiSplit').textContent = `Cash: ${cashRev.toLocaleString()} | Transfer: ${transRev.toLocaleString()}`;
   document.getElementById('finKpiCheckins').textContent = filteredAtt.length;
   document.getElementById('finKpiUniqueStudents').textContent = `${uniqueSt} unique students`;
   document.getElementById('finKpiPasses').textContent = totalPasses;
@@ -4651,17 +4830,25 @@ async function renderAdminFinance() {
   }).join('');
 
   document.getElementById('adminPaymentLogsList').innerHTML = filteredPayments.length
-    ? filteredPayments.map(p => `
-      <div onclick="openPaymentDetailModal('${p.id}')" class="cursor-pointer py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between">
-        <div>
-          <div class="font-bold text-slate-900 notranslate">${p.student_name || 'Student'} <span class="text-emerald-700">(+${p.classes_added})</span></div>
-          <div class="text-[11px] text-slate-500 notranslate">${p.venue_name || ''} &bull; ${p.payment_method} ${p.screenshot_url ? '• [Receipt]' : ''} &bull; ${p.received_by_name || ''}</div>
-        </div>
-        <div class="text-right">
-          <div class="font-extrabold text-slate-900 ltr-lock notranslate">${Number(p.amount_sar).toLocaleString()} SAR</div>
-          <div class="text-[10px] text-slate-400 font-mono ltr-lock">${(p.created_at || '').slice(0, 10)}</div>
-        </div>
-      </div>`).join('')
+    ? filteredPayments.map(p => {
+        const displayName = p.student_name || p.payer_summary || 'Student';
+        const isPrepaid = !p.student_id;
+        return `
+          <div onclick="openPaymentDetailModal('${p.id}')" class="cursor-pointer py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between">
+            <div class="min-w-0 pr-2">
+              <div class="font-bold text-slate-900 notranslate flex items-center gap-1.5 flex-wrap">
+                <span class="truncate">${displayName}</span>
+                <span class="text-emerald-700">(+${p.classes_added})</span>
+                ${isPrepaid ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">Pre-paid</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 notranslate">${p.venue_name || ''} &bull; Transfer ${p.screenshot_url ? '• [Receipt]' : ''} &bull; ${p.received_by_name || ''}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-extrabold text-slate-900 ltr-lock notranslate">${Number(p.amount_sar).toLocaleString()} SAR</div>
+              <div class="text-[10px] text-slate-400 font-mono ltr-lock">${(p.created_at || '').slice(0, 10)}</div>
+            </div>
+          </div>`;
+      }).join('')
     : '<p class="py-4 text-slate-400 text-center">No payments found for this filter.</p>';
 
   document.getElementById('adminAuditLogsList').innerHTML = audits.length
@@ -4675,16 +4862,15 @@ async function renderAdminFinance() {
 
 function exportFinanceCSV() {
   if (!lastFilteredPaymentsForCsv.length) return showToast('No Data', 'No payment records to export');
-  const headers = ['Date', 'Student', 'Venue', 'Classes Added', 'Amount (SAR)', 'Method', 'Recorded By', 'Handover Status'];
+  const headers = ['Date', 'Student / Participants', 'Venue', 'Classes Added', 'Amount (SAR)', 'Method', 'Recorded By'];
   const rows = lastFilteredPaymentsForCsv.map(p => [
     (p.created_at || '').slice(0, 10),
-    `"${(p.student_name || '').replace(/"/g, '""')}"`,
+    `"${(p.student_name || p.payer_summary || '').replace(/"/g, '""')}"`,
     `"${(p.venue_name || '').replace(/"/g, '""')}"`,
     p.classes_added,
     p.amount_sar,
-    p.payment_method,
-    `"${(p.received_by_name || '').replace(/"/g, '""')}"`,
-    p.handover_status
+    'Transfer',
+    `"${(p.received_by_name || '').replace(/"/g, '""')}"`
   ]);
   const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -4701,15 +4887,30 @@ function openPaymentDetailModal(paymentId) {
   const p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
   if (!p) return;
   const canVoid = isOwnerOrCoOwner();
+  const linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(p.id));
+  const breakdownHtml = linkedPrepaid.length
+    ? `<div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200 space-y-1.5">
+        <div class="font-bold text-amber-950 text-[11px]">Participant Breakdown:</div>
+        ${linkedPrepaid.map(pp => `
+          <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-100">
+            <span class="font-bold text-slate-900 notranslate">${pp.first_name} ${pp.family_name} (+${pp.classes_count})</span>
+            ${pp.status === 'claimed'
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Claimed</span>'
+              : `<button type="button" onclick="closeModal('paymentDetailModal'); openLinkPrepaidModal('${pp.id}')" class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">Pending (Link)</button>`}
+          </div>`).join('')}
+      </div>`
+    : '';
+
   document.getElementById('paymentDetailBody').innerHTML = `
     <div class="bg-slate-50 p-3.5 rounded-xl space-y-1.5 border border-slate-200">
-      <div><strong>Student:</strong> ${p.student_name}</div>
+      <div><strong>Member(s):</strong> ${p.student_name || p.payer_summary || '-'}</div>
       <div><strong>Venue:</strong> ${p.venue_name || '-'}</div>
-      <div><strong>Amount:</strong> <span class="ltr-lock font-bold">${p.amount_sar} SAR (+${p.classes_added} classes)</span></div>
-      <div><strong>Method:</strong> ${p.payment_method}</div>
+      <div><strong>Amount:</strong> <span class="ltr-lock font-bold">${Number(p.amount_sar).toLocaleString()} SAR (+${p.classes_added} classes)</span></div>
+      <div><strong>Method:</strong> Bank Transfer</div>
       <div><strong>Recorded By:</strong> ${p.received_by_name || '-'}</div>
       <div><strong>Date:</strong> <span class="ltr-lock">${(p.created_at || '').slice(0, 16).replace('T', ' ')}</span></div>
     </div>
+    ${breakdownHtml}
     ${p.screenshot_url ? `<div><div class="font-bold text-slate-700 mb-1.5">Bank Transfer Screenshot:</div><img src="${p.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>` : ''}
     ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${p.id}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs notranslate">Cancel Payment & Deduct Passes</button>` : ''}
   `;
@@ -4730,20 +4931,40 @@ async function voidPaymentRecord(paymentId) {
 
   isBusyAction = true;
   try {
+    const linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(paymentId));
+
     if (IS_DEMO) {
       demoDB.payment_logs = demoDB.payment_logs.filter(x => String(x.id) !== String(paymentId));
-      const st = demoDB.students.find(x => String(x.id) === String(p.student_id));
-      if (st) st.remaining_classes = Math.max(0, st.remaining_classes - Number(p.classes_added));
-      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR`, created_at: new Date().toISOString() });
+      if (p.student_id) {
+        const st = demoDB.students.find(x => String(x.id) === String(p.student_id));
+        if (st) st.remaining_classes = Math.max(0, st.remaining_classes - Number(p.classes_added));
+      } else {
+        linkedPrepaid.forEach(pp => {
+          if (pp.status === 'claimed' && pp.claimed_student_id) {
+            const st = demoDB.students.find(x => String(x.id) === String(pp.claimed_student_id));
+            if (st) st.remaining_classes = Math.max(0, st.remaining_classes - Number(pp.classes_count));
+          }
+        });
+        demoDB.prepaid_passes = demoDB.prepaid_passes.filter(pp => String(pp.payment_log_id) !== String(paymentId));
+      }
+      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Cancel Payment', student_name: p.student_name || p.payer_summary || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR`, created_at: new Date().toISOString() });
     } else {
-      const [, { data: st }] = await Promise.all([
-        sb.from('payment_logs').delete().eq('id', paymentId),
-        sb.from('students').select('remaining_classes').eq('id', p.student_id).single()
-      ]);
-      await Promise.all([
-        sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id),
-        sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` })
-      ]);
+      if (p.student_id) {
+        const [, { data: st }] = await Promise.all([
+          sb.from('payment_logs').delete().eq('id', paymentId),
+          sb.from('students').select('remaining_classes').eq('id', p.student_id).single()
+        ]);
+        await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id);
+      } else {
+        for (const pp of linkedPrepaid) {
+          if (pp.status === 'claimed' && pp.claimed_student_id) {
+            const { data: st } = await sb.from('students').select('remaining_classes').eq('id', pp.claimed_student_id).single();
+            if (st) await sb.from('students').update({ remaining_classes: Math.max(0, st.remaining_classes - Number(pp.classes_count)) }).eq('id', pp.claimed_student_id);
+          }
+        }
+        await sb.from('payment_logs').delete().eq('id', paymentId);
+      }
+      await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || p.payer_summary || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` });
     }
     closeModal('paymentDetailModal');
     await refreshAdminCoreData();
@@ -4752,13 +4973,6 @@ async function voidPaymentRecord(paymentId) {
   } finally {
     isBusyAction = false;
   }
-}
-
-async function markCashHandedOver(paymentId) {
-  if (IS_DEMO) { const item = demoDB.payment_logs.find(x => String(x.id) === String(paymentId)); if (item) item.handover_status = 'completed'; }
-  else await sb.from('payment_logs').update({ handover_status: 'completed', handover_completed_at: new Date().toISOString() }).eq('id', paymentId);
-  await renderAdminFinance();
-  showToast('Completed', 'Cash handover confirmed');
 }
 
 async function renderAdminSettings() {
@@ -4773,9 +4987,7 @@ async function renderAdminSettings() {
     const isRegularCoach = !isRowOwner && c.role !== 'co_owner';
     const canEditFlag = c.can_edit_students === true;
     const roleLabel = isRowOwner ? 'OWNER' : (c.role === 'co_owner' ? 'CO-OWNER' : 'COACH');
-    const roleBadgeCls = isRowOwner
-      ? 'bg-amber-100 text-amber-900'
-      : (c.role === 'co_owner' ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-700');
+    const roleBadgeCls = isRowOwner ? 'bg-amber-100 text-amber-900' : (c.role === 'co_owner' ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-700');
 
     return `
       <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -4862,7 +5074,6 @@ async function addVenue() {
     btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
     return;
   }
-
   isBusyAction = true;
   setButtonLoading('addVenueBtn', true, 'Saving...');
   try {
@@ -4896,14 +5107,8 @@ async function linkCatToVenue(venueId, catId) {
 
 async function softDeleteVenue(venueId) {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_del_venue_title'),
-    message: t('confirm_del_venue_msg'),
-    confirmLabel: 'Delete',
-    actionType: 'delete'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_del_venue_title'), message: t('confirm_del_venue_msg'), confirmLabel: 'Delete', actionType: 'delete' });
   if (!ok) return;
-
   isBusyAction = true;
   try {
     if (IS_DEMO) { const v = demoDB.venues.find(x => String(x.id) === String(venueId)); if (v) v.is_active = false; }
@@ -4927,7 +5132,6 @@ async function addCategory() {
     btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
     return;
   }
-
   isBusyAction = true;
   setButtonLoading('addCatBtn', true, 'Saving...');
   try {
@@ -5116,12 +5320,7 @@ async function addNotice() {
 
 async function deleteNotice(id) {
   if (isBusyAction) return;
-  const ok = await showCustomConfirm({
-    title: t('confirm_del_notice_title'),
-    message: t('confirm_del_notice_msg'),
-    confirmLabel: 'Delete',
-    actionType: 'delete'
-  });
+  const ok = await showCustomConfirm({ title: t('confirm_del_notice_title'), message: t('confirm_del_notice_msg'), confirmLabel: 'Delete', actionType: 'delete' });
   if (!ok) return;
 
   isBusyAction = true;
