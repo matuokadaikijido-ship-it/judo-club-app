@@ -10,9 +10,9 @@
   <title>JAPAN JUDO CLUB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans JP', 'Noto Sans Arabic', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
     .ltr-lock { direction: ltr; unicode-bidi: isolate; }
     .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
     @media (min-width: 1024px) { .safe-pb { padding-bottom: 3rem; } }
@@ -33,11 +33,6 @@
       background-size: 14px 14px;
       padding-right: 2rem !important;
     }
-    html[dir="rtl"] .sel-arrow-fix {
-      background-position: left 0.7rem center;
-      padding-right: 0.75rem !important;
-      padding-left: 2rem !important;
-    }
     .sel-locked {
       appearance: none;
       -webkit-appearance: none;
@@ -52,12 +47,12 @@
 <body class="bg-slate-100 text-slate-900 min-h-screen safe-pb">
 
 <header class="bg-slate-950 text-white sticky top-0 z-40 border-b border-slate-800 shadow-sm">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-      <div class="w-8 h-6 sm:w-11 sm:h-8 rounded-md bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0">
-        <span class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-rose-600"></span>
+      <div class="w-7 h-5 sm:w-11 sm:h-8 rounded-md bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0">
+        <span class="w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full bg-rose-600"></span>
       </div>
-      <h1 class="font-black text-[16px] sm:text-2xl lg:text-3xl tracking-tight sm:tracking-wider leading-tight whitespace-nowrap notranslate" dir="ltr">JAPAN JUDO CLUB</h1>
+      <h1 class="font-black text-[13px] min-[390px]:text-[15px] sm:text-2xl lg:text-3xl tracking-tight sm:tracking-wider leading-tight whitespace-nowrap notranslate" dir="ltr">JAPAN JUDO CLUB</h1>
     </div>
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button id="headerBellBtn" type="button" onclick="openNotificationModal()" class="hidden relative w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-200 transition">
@@ -68,13 +63,11 @@
       <select id="mobileLangSelect" onchange="setLang(this.value)" class="sm:hidden bg-slate-900 border border-slate-700 text-amber-400 rounded-lg px-2 py-1.5 text-xs font-extrabold outline-none">
         <option value="en">EN</option>
         <option value="ja">日本語</option>
-        <option value="ar">عربي</option>
       </select>
 
       <div class="hidden sm:flex bg-slate-900 border border-slate-800 rounded-lg p-1 text-xs font-bold">
         <button type="button" onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950">EN</button>
         <button type="button" onclick="setLang('ja')" id="lang-ja" class="px-2.5 py-1 rounded-md text-slate-300">日本語</button>
-        <button type="button" onclick="setLang('ar')" id="lang-ar" class="px-2.5 py-1 rounded-md text-slate-300">عربي</button>
       </div>
 
       <button type="button" onclick="openModal('guideModal')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-amber-400">
@@ -382,7 +375,7 @@
               <div id="statTodayCount" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
             </div>
             <div class="bg-white rounded-xl p-3.5 border border-slate-200">
-              <div class="text-[11px] text-slate-500 font-medium" data-i18n="low_balance_count">Low Pass (&le; 1 left)</div>
+              <div class="text-[11px] text-slate-500 font-medium" data-i18n="low_balance_count">Low Pass (&le; 2 left)</div>
               <div id="statLowBalance" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
             </div>
             <div class="bg-white rounded-xl p-3.5 border border-slate-200">
@@ -447,7 +440,7 @@
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_pass_status">Pass Status</label>
               <select id="dirPassFilter" onchange="renderAdminDirectory()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none">
                 <option value="all" data-i18n="status_all">All</option>
-                <option value="low" data-i18n="status_low">&le; 1 Left</option>
+                <option value="low" data-i18n="status_low">&le; 2 Left</option>
                 <option value="zero" data-i18n="status_zero">0 Left</option>
               </select>
             </div>
@@ -565,9 +558,9 @@
             <div>
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_period">Period</label>
               <select id="finPeriodFilter" onchange="renderAdminFinance()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none">
-                <option value="this_month" selected>This Month</option>
-                <option value="last_month">Last Month</option>
-                <option value="all">All Time</option>
+                <option value="this_month" selected data-i18n="period_this_month">This Month</option>
+                <option value="last_month" data-i18n="period_last_month">Last Month</option>
+                <option value="all" data-i18n="period_all">All Time</option>
               </select>
             </div>
           </div>
@@ -576,7 +569,7 @@
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
               <div class="text-[11px] text-slate-400 font-medium" data-i18n="fin_total_rev">Total Revenue</div>
               <div id="finKpiRevenue" class="text-2xl font-black text-amber-400 mt-1 ltr-lock">0 SAR</div>
-              <div class="text-[10px] text-slate-300 mt-1">Bank Transfer Only</div>
+              <div class="text-[10px] text-slate-300 mt-1" data-i18n="bank_transfer_only">Bank Transfer Only</div>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div class="text-[11px] text-slate-500 font-medium" data-i18n="fin_attendance_count">Check-ins (Period)</div>
@@ -618,7 +611,7 @@
                 <span id="totalRevenueBadge" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full ltr-lock">0 SAR</span>
                 <button type="button" onclick="exportFinanceCSV()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                  <span>Export CSV</span>
+                  <span data-i18n="export_csv_btn">Export CSV</span>
                 </button>
               </div>
             </div>
@@ -632,6 +625,9 @@
         </div>
 
         <div id="admin-tab-settings" class="hidden space-y-5">
+          <div id="firstLoginPwAlert" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 text-xs text-amber-950 font-bold leading-relaxed" data-i18n="first_login_pw_alert">
+            First-time login detected. Please set your own strong password below. Once updated, the initial password can no longer be used.
+          </div>
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="staff_change_pw_title">Change Staff Password</h3>
@@ -687,7 +683,7 @@
             </div>
           </div>
 
-          <div id="ownerOnlySettingsGrid" class="hidden grid-cols-1 xl:grid-cols-2 gap-5">
+          <div id="ownerOnlySettingsGrid" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
               <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -1224,11 +1220,11 @@
     <div class="grid grid-cols-2 gap-2.5">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="classes_per_person">Classes / Person</label>
-        <input id="prepaidClassesEach" type="number" oninput="normalizeNumericInput(this)" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+        <input id="prepaidClassesEach" type="number" oninput="normalizeNumericInput(this); recalcPrepaidTotalHint();" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="total_amount_sar">Total Amount (SAR)</label>
-        <input id="prepaidTotalAmount" type="number" oninput="normalizeNumericInput(this)" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+        <input id="prepaidTotalAmount" type="number" oninput="normalizeNumericInput(this); prepaidAmountManuallyEdited = true;" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
     </div>
 
@@ -1433,8 +1429,7 @@
       <button type="button" onclick="closeModal('addNoticeModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <input id="noticeTitle" type="text" oninput="clearFieldError(this)" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm transition" />
-    <textarea id="noticeBodyEn" rows="2" oninput="clearFieldError(this)" placeholder="English text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
-    <textarea id="noticeBodyAr" rows="2" dir="rtl" placeholder="النص بالعربية..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+    <textarea id="noticeBodyEn" rows="3" oninput="clearFieldError(this)" placeholder="Notice text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
     <button id="publishNoticeBtn" type="button" onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="publish_btn">Publish</button>
     <p id="publishNoticeError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
@@ -1476,12 +1471,13 @@ const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 const sb = IS_DEMO ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const OWNER_EMAIL = 'matuokadaikijido@gmail.com';
-const INITIAL_OWNER_PIN = '0000';
-const LOCAL_STAFF_CREDS_KEY = 'jjc_staff_credentials_v1';
+const DEMO_STAFF_CREDS = {};
 
 let currentLang = 'en';
 let currentFamily = null;
 let currentAdmin = null;
+let currentStaffToken = null;
+let prepaidAmountManuallyEdited = false;
 let selectedCheckinStudents = [];
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
@@ -1502,6 +1498,20 @@ const masterCache = { categories: null, venues: null, coaches: null };
 function clearMasterCache(key = null) {
   if (key) masterCache[key] = null;
   else { masterCache.categories = null; masterCache.venues = null; masterCache.coaches = null; }
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeJsStr(str) {
+  return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
 function normalizeNameForMatch(first, family) {
@@ -1529,23 +1539,19 @@ async function claimPrepaidPassesForStudents(createdStudents) {
         totalClaimedClasses += addCount;
       }
     } else {
-      const { data: matches } = await sb
+      const { data: claimedRows, error: claimErr } = await sb
         .from('prepaid_passes')
-        .select('*')
+        .update({ status: 'claimed', claimed_student_id: st.id, claimed_at: new Date().toISOString() })
         .eq('normalized_name', norm)
-        .eq('status', 'pending');
+        .eq('status', 'pending')
+        .select();
 
-      if (matches && matches.length) {
-        const addCount = matches.reduce((acc, m) => acc + Number(m.classes_count || 0), 0);
-        const newRem = Number(st.remaining_classes || 0) + addCount;
+      if (!claimErr && claimedRows && claimedRows.length) {
+        const addCount = claimedRows.reduce((acc, m) => acc + Number(m.classes_count || 0), 0);
+        const { data: freshSt } = await sb.from('students').select('remaining_classes').eq('id', st.id).single();
+        const newRem = Number(freshSt?.remaining_classes ?? st.remaining_classes ?? 0) + addCount;
         await sb.from('students').update({ remaining_classes: newRem }).eq('id', st.id);
         st.remaining_classes = newRem;
-
-        const matchIds = matches.map(m => m.id);
-        await sb.from('prepaid_passes')
-          .update({ status: 'claimed', claimed_student_id: st.id, claimed_at: new Date().toISOString() })
-          .in('id', matchIds);
-
         totalClaimedClasses += addCount;
       }
     }
@@ -1578,13 +1584,12 @@ function setButtonLoading(btnId, loading, loadingLabel = 'Saving...') {
   }
 }
 
-function getLocalStaffCreds() {
-  try { return JSON.parse(localStorage.getItem(LOCAL_STAFF_CREDS_KEY) || '{}'); } catch { return {}; }
+function getDemoStaffCred(email) {
+  return DEMO_STAFF_CREDS[email.toLowerCase()] || null;
 }
-function saveLocalStaffCred(email, data) {
-  const map = getLocalStaffCreds();
-  map[email.toLowerCase()] = { ...(map[email.toLowerCase()] || {}), ...data };
-  localStorage.setItem(LOCAL_STAFF_CREDS_KEY, JSON.stringify(map));
+function saveDemoStaffCred(email, data) {
+  const key = email.toLowerCase();
+  DEMO_STAFF_CREDS[key] = { ...(DEMO_STAFF_CREDS[key] || {}), ...data };
 }
 
 function validateStrongPassword(pw) {
@@ -1776,10 +1781,10 @@ const i18n = {
     how_to_use_title: "How to Use", pwa_guide_title: "Add to Home Screen", close_btn: "Close",
     staff_console: "Staff Console", tab_admin_home: "Home (Check-in)", tab_students: "Students List", tab_schedules: "Schedule", tab_finance: "Payments", tab_settings: "Settings",
     quick_checkin_desk: "Quick Check-In & Pass Desk",
-    filter_venue: "Venue", filter_category: "Category", filter_pass_status: "Pass Status", status_all: "All", status_low: "≤ 1 Left", status_zero: "0 Left",
+    filter_venue: "Venue", filter_category: "Category", filter_pass_status: "Pass Status", status_all: "All", status_low: "≤ 2 Left", status_zero: "0 Left",
     filter_period: "Period", search_label: "Search",
     search_placeholder: "Search name or phone...", new_student_btn: "New Student",
-    today_attendance: "Today's Attendance", low_balance_count: "Low Pass (≤ 1 left)",
+    today_attendance: "Today's Attendance", low_balance_count: "Low Pass (≤ 2 left)",
     total_students: "Active Students", total_families: "Families", att_log_title: "Attendance Logs", all_dates_btn: "All Dates",
     add_schedule_title: "Register Class Schedule", start_date: "Date", repeat_weeks: "Repeat",
     start_time: "Start Time", end_time: "End Time", category_label: "Category", status_type: "Class Type",
@@ -1824,7 +1829,9 @@ const i18n = {
     select_member_label: "Select Member", new_phone_label: "Member's New Phone Number", new_pin_label: "New 4-Digit PIN", confirm_transfer_btn: "Transfer Account",
     notifications_title: "Notifications", mark_all_read: "Mark all read",
     staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password", staff_login_btn: "Log In",
-    add_member_btn: "Add", update_pin_btn: "Update PIN", publish_btn: "Publish",
+    add_member_btn: "Add", update_pin_btn: "Update PIN", publish_btn: "Publish", add_notice_btn: "Add Notice",
+    bank_transfer_only: "Bank Transfer Only", export_csv_btn: "Export CSV",
+    first_login_pw_alert: "First-time login detected. Please set your own strong password below. Once updated, the initial password can no longer be used.",
     child_upcoming_sched: "Upcoming Classes for This Category", child_att_dates: "Attendance History (Dates)",
     qr_print_hint: "Display at the venue entrance. Scanning unlocks the check-in button.",
     checked_in_today_badge: "Checked In Today", total_attended_lbl: "Total Attended",
@@ -1870,10 +1877,10 @@ const i18n = {
     how_to_use_title: "使い方ガイド", pwa_guide_title: "ホーム画面への追加方法", close_btn: "閉じる",
     staff_console: "管理画面", tab_admin_home: "ホーム（出席・ログ）", tab_students: "生徒一覧", tab_schedules: "スケジュール", tab_finance: "会計管理", tab_settings: "設定",
     quick_checkin_desk: "本日の出席・回数券受付",
-    filter_venue: "練習場所", filter_category: "カテゴリー", filter_pass_status: "残数状態", status_all: "すべて", status_low: "1回以下", status_zero: "0回",
+    filter_venue: "練習場所", filter_category: "カテゴリー", filter_pass_status: "残数状態", status_all: "すべて", status_low: "2回以下", status_zero: "0回",
     filter_period: "対象期間", search_label: "検索",
     search_placeholder: "名前または電話番号で検索...", new_student_btn: "新規生徒登録",
-    today_attendance: "本日の出席数", low_balance_count: "残数わずか（1回以下）",
+    today_attendance: "本日の出席数", low_balance_count: "残数わずか（2回以下）",
     total_students: "登録生徒数", total_families: "登録家族数", att_log_title: "出席ログ（日付絞り込み・全期間対応）", all_dates_btn: "すべての日付",
     add_schedule_title: "クラス予定の登録", start_date: "日付", repeat_weeks: "繰り返し",
     start_time: "開始時間", end_time: "終了時間", category_label: "カテゴリー", status_type: "クラス種別",
@@ -1918,7 +1925,9 @@ const i18n = {
     select_member_label: "独立させるメンバー", new_phone_label: "お子様の新しい電話番号", new_pin_label: "新しい4桁PIN", confirm_transfer_btn: "独立アカウントへ移行する",
     notifications_title: "通知一覧", mark_all_read: "すべて既読にする",
     staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード", staff_login_btn: "ログイン",
-    add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する",
+    add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する", add_notice_btn: "お知らせを追加",
+    bank_transfer_only: "銀行振込のみ", export_csv_btn: "CSV出力",
+    first_login_pw_alert: "初回ログインです。セキュリティのため下のフォームから新しいパスワードを設定してください（設定後は初期パスワードではログインできなくなります）。",
     child_upcoming_sched: "このカテゴリーの直近スケジュール", child_att_dates: "過去の出席日一覧",
     qr_print_hint: "練習場所の受付に掲示してください。読み取るとこの会場固定の出席画面が開きます。",
     checked_in_today_badge: "本日出席済み", total_attended_lbl: "累計出席",
@@ -1938,105 +1947,39 @@ const i18n = {
     err_invalid_pin: "4桁の数字でPINコードを入力してください。",
     err_login_failed: "電話番号または4桁PINが正しくありません。",
     err_end_before_start: "終了時間は開始時間より後に設定してください。"
-  },
-  ar: {
-    pwa_banner: "أضف التطبيق إلى الشاشة الرئيسية",
-    club_checkin_tag: "بوابة الأعضاء", welcome_title: "Welcome to Japan Judo Club",
-    welcome_sub: "سجل الدخول برقم الهاتف والرمز السري لمتابعة الجدول ورصيد الحصص.",
-    member_login: "دخول الأعضاء والعائلات", new_member: "+ تسجيل جديد",
-    phone_label: "رقم الهاتف", pin_label: "الرمز السري (4 أرقام)", login_btn: "دخول",
-    our_coaches: "المدربون والطاقم الفني", club_notices: "معلومات وإعلانات النادي",
-    class_schedule_title: "جدول الحصص التدريبية", view_all: "عرض الكل", staff_portal_link: "الطاقم",
-    family_account: "حساب العضو", change_pin: "تغيير الرمز السري", logout: "خروج",
-    nav_home: "الرئيسية", nav_schedule: "الجدول", nav_history: "السجل", nav_settings: "الإعدادات",
-    nav_students: "الطلاب", nav_finance: "المدفوعات",
-    checkin_now_btn: "تسجيل حضور حصة اليوم", checkin_now_sub: "تم التحقق من رمز QR - اضغط للتسجيل",
-    registered_members: "الأعضاء المسجلون (اضغط للتفاصيل)", add_family_member: "+ إضافة فرد للعائلة",
-    separate_account_btn: "نقل حساب الطفل إلى هاتفه الخاص", separate_account_desc: "نقل الرصيد وسجل الحضور إلى رقم هاتف مستقل",
-    recent_history: "السجل", period_all: "كل الأوقات", period_this_month: "هذا الشهر", period_last_month: "الشهر الماضي",
-    family_settings_title: "إعدادات الحساب", add_sibling_desc: "تسجيل طفل أو فرد آخر",
-    change_pin_desc: "تحديث الرمز السري", edit_family_info: "تعديل الاسم / الهاتف", edit_family_desc: "تحديث بيانات الاتصال",
-    select_checkin_title: "اختر الحاضرين اليوم", venue_label: "الموقع",
-    next_confirm_btn: "التالي: تأكيد الحضور", confirm_checkin_msg: "تأكيد تسجيل الحضور (خصم حصة واحدة لكل عضو):",
-    back_btn: "رجوع", confirm_yes_btn: "نعم، تأكيد الحضور", giant_success_title: "تم تسجيل الحضور بنجاح", ok_close_btn: "موافق",
-    cancel_btn: "إلغاء", confirm_btn: "تأكيد", reset_pin_btn: "إعادة تعيين الرمز",
-    open_calendar: "فتح التقويم", close_calendar: "إغلاق التقويم", show_all_dates: "عرض كل التواريخ",
-    how_to_use_title: "دليل الاستخدام", pwa_guide_title: "الإضافة إلى الشاشة الرئيسية", close_btn: "إغلاق",
-    staff_console: "لوحة الإدارة", tab_admin_home: "الرئيسية", tab_students: "قائمة الطلاب", tab_schedules: "الجدول", tab_finance: "المدفوعات", tab_settings: "الإعدادات",
-    quick_checkin_desk: "تسجيل الحضور والباقات",
-    filter_venue: "الموقع", filter_category: "الفئة", filter_pass_status: "الرصيد", status_all: "الكل", status_low: "≤ 1", status_zero: "0",
-    filter_period: "الفترة", search_label: "بحث",
-    search_placeholder: "ابحث بالاسم أو الهاتف...", new_student_btn: "طالب جديد",
-    today_attendance: "حضور اليوم", low_balance_count: "رصيد منخفض (≤ 1)",
-    total_students: "الطلاب النشطون", total_families: "العائلات", att_log_title: "سجل الحضور", all_dates_btn: "كل التواريخ",
-    add_schedule_title: "إضافة موعد حصة", start_date: "التاريخ", repeat_weeks: "التكرار",
-    start_time: "وقت البدء", end_time: "وقت الانتهاء", category_label: "الفئة", status_type: "النوع",
-    coach_in_charge: "المدربون", note_optional: "ملاحظة (اختياري)",
-    also_post_notice_cb: "نشر في إعلانات النادي وإشعار الجرس أيضاً",
-    save_schedule_btn: "نشر الجدول", current_schedule_list: "الجدول المنشور",
-    view_past_schedules: "عرض الجدول السابق", hide_past_schedules: "إخفاء الجدول السابق",
-    edit_sched_title: "تعديل الجدول", edit_notify_mode_lbl: "إجراء الإشعارات",
-    notify_mode_update: "إرسال / تحديث الإعلان والجرس (يستبدل السابق)",
-    notify_mode_clear: "تصحيح خطأ (حذف الإعلان والجرس بصمت)",
-    edit_att_title: "تعديل سجل الحضور", special_2nd_flag: "حصة ثانية استثنائية",
-    fin_total_rev: "إجمالي الإيرادات", fin_attendance_count: "عدد الحضور", fin_passes_sold: "الحصص المضافة",
-    fin_pending_prepaid: "مدفوعات مسبقة غير مستلمة", fin_pending_prepaid_sub: "بانتظار التسجيل",
-    add_prepaid_btn: "تحويل مسبق (غير مسجل)",
-    pending_prepaid_title: "الحصص المدفوعة مسبقاً (بانتظار التسجيل)",
-    pending_prepaid_sub: "تُضاف تلقائياً عند التسجيل، أو اضغط \"ربط\" لإضافتها يدوياً.",
-    prepaid_modal_title: "تسجيل تحويل بنكي مسبق",
-    prepaid_modal_hint: "أدخل الاسم الكامل للمشاركين غير المسجلين. ستُضاف الحصص تلقائياً عند تسجيلهم.",
-    prepaid_participants_label: "الاسم الكامل للمشارك(ين)", classes_per_person: "الحصص لكل شخص",
-    total_amount_sar: "المبلغ الإجمالي (ريال)", save_prepaid_btn: "حفظ التحويل المسبق",
-    link_prepaid_title: "ربط الحصص بطالب مسجل",
-    fin_venue_breakdown: "تفاصيل الإيرادات والحضور حسب الموقع",
-    payment_ledger: "سجل المدفوعات", audit_log_title: "سجل تعديلات المدربين",
-    staff_change_pw_title: "تغيير كلمة مرور المدرب", update_pw_btn: "تحديث كلمة المرور", invite_coach_title: "إضافة حساب مدرب وإصدار كلمة مرور",
-    manage_coaches: "إعدادات المدربين", manage_venues: "المواقع ورمز QR", new_venue_placeholder: "اسم الموقع...",
-    select_venue_cats: "الفئات المرتبطة:", manage_categories: "إعدادات الفئات", manage_notices: "الإعلانات",
-    student_detail_title: "تفاصيل وتعديل الطالب", first_name_label: "الاسم الأول", family_name_label: "اسم العائلة",
-    contact_phone_label: "رقم الهاتف", modal_add_pass_title: "إضافة باقة حصص / تحويل بنكي", student_label: "الطالب",
-    classes_to_add: "الحصص", amount_sar: "المبلغ (ريال)", payment_method: "طريقة الدفع",
-    upload_receipt_label: "صورة إيصال التحويل البنكي", payment_detail_title: "تفاصيل الدفعة",
-    record_payment_btn: "تسجيل الدفعة وإضافة الحصص",
-    adjust_modal_title: "تعديل يدوي للحصص", adjust_delta_label: "التغيير (+/- حصص)",
-    adjust_reason_label: "السبب",
-    coach_profile_modal: "ملف المدرب", profile_photo_label: "الصورة الشخصية",
-    rank_title: "الرتبة والمسمى", career_achievements: "السيرة والإنجازات", message_optional: "رسالة (اختياري)", save_btn: "حفظ",
-    crop_title: "ضبط الصورة الدائرية", crop_hint: "اسحب الصورة لتوسيط الوجه", apply_crop_btn: "اعتماد الصورة",
-    new_reg_title: "تسجيل جديد", reg_type_adult: "نفسي (أنا المتدرب)", reg_type_family: "للأبناء فقط (إدارة ولي الأمر)",
-    your_name_label: "اسمك الكامل", parent_name_label: "اسم ولي الأمر",
-    member_name_label: "اسم العضو", child_student_name: "اسم الطفل المتدرب",
-    set_own_pin_label: "اختر رمزاً سرياً من 4 أرقام", students_list_label: "الأبناء المتدربون", add_another_child: "+ إضافة طالب آخر", create_account_btn: "إنشاء حساب",
-    separate_hint: "سيتم نقل الرصيد وسجل الحضور بالكامل إلى الحساب الجديد.",
-    select_member_label: "اختر العضو", new_phone_label: "رقم الهاتف الجديد", new_pin_label: "الرمز السري الجديد", confirm_transfer_btn: "نقل الحساب",
-    notifications_title: "الإشعارات", mark_all_read: "تحديد الكل كمقروء",
-    staff_login_title: "دخول المدربين", email_label: "البريد الإلكتروني", password_label: "كلمة المرور", staff_login_btn: "دخول",
-    add_member_btn: "إضافة", update_pin_btn: "تحديث الرمز", publish_btn: "نشر",
-    child_upcoming_sched: "الحصص القادمة لهذه الفئة", child_att_dates: "تواريخ الحضور السابقة",
-    qr_print_hint: "اعرض الرمز عند المدخل لتفعيل زر تسجيل الحضور.",
-    checked_in_today_badge: "تم الحضور اليوم", total_attended_lbl: "إجمالي الحصص",
-    remaining_lbl: "المتبقي", classes_left_txt: "حصص متبقية",
-    already_checked_txt: "تم تسجيل الحضور اليوم (الحد الأقصى 1)", zero_pass_txt: "الرصيد 0 - يرجى تجديد الباقة",
-    confirm_del_venue_title: "حذف الموقع", confirm_del_venue_msg: "هل تريد حذف هذا الموقع من القائمة؟",
-    confirm_del_student_title: "حذف الطالب", confirm_del_student_msg: "هل تريد حذف هذا الطالب من القائمة؟",
-    confirm_del_sched_title: "حذف الجدول", confirm_del_sched_msg: "هل تريد حذف هذا الموعد والإشعار المرتبط به؟",
-    confirm_cancel_sched_title: "إلغاء الحصة", confirm_cancel_sched_msg: "هل تريد إلغاء هذه الحصة وإشعار الأعضاء؟",
-    confirm_undo_cancel_title: "تراجع عن الإلغاء", confirm_undo_cancel_msg: "إعادة الحصة وحذف إشعار الإلغاء؟",
-    confirm_del_notice_title: "حذف الإعلان", confirm_del_notice_msg: "هل تريد حذف هذا الإعلان؟",
-    confirm_checkin_title: "تأكيد الحضور", confirm_undo_title: "إلغاء الحضور", confirm_transfer_title: "نقل الحساب",
-    confirm_void_pay_title: "إلغاء الدفعة", confirm_void_pay_msg: "هل تريد إلغاء هذه الدفعة وخصم الحصص المضافة؟",
-    err_required_fields: "يرجى تعبئة الحقول المطلوبة المحددة باللون الأحمر.",
-    err_english_only: "يجب كتابة الاسم بالأحرف الإنجليزية فقط (A-Z).",
-    err_invalid_phone: "يرجى إدخال رقم هاتف صحيح (مثال: 0501234567).",
-    err_invalid_pin: "يرجى إدخال رمز سري مكون من 4 أرقام.",
-    err_login_failed: "رقم الهاتف أو الرمز السري غير صحيح.",
-    err_end_before_start: "يجب أن يكون وقت الانتهاء بعد وقت البدء."
   }
 };
 
 function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key; }
+function getLowPassText(rem) {
+  const n = Number(rem || 0);
+  if (currentLang === 'ja') return `残数${n}回 - 回数券の更新をお願いします`;
+  return `${n} ${n === 1 ? 'class' : 'classes'} left - Please renew pass`;
+}
 function getTodayRiyadh() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()); }
+function formatDateRiyadh(isoStr) {
+  if (!isoStr) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr;
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(d);
+}
+function formatDateTimeRiyadh(isoStr) {
+  if (!isoStr) return '-';
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return String(isoStr).slice(0, 16).replace('T', ' ');
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(d);
+  const get = (type) => parts.find(p => p.type === type)?.value || '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+}
+function getRiyadhYearMonth(offsetMonths = 0) {
+  const [y, m] = getTodayRiyadh().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1 + offsetMonths, 1));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+}
 function addDaysToDateStr(dateStr, days) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + days));
@@ -2071,18 +2014,21 @@ const demoDB = {
 };
 
 function bindDesktopLoginEnterKeys() {
-  const isDesktop = () => window.innerWidth >= 1024;
   [
-    { id: 'loginPhone', fn: handleMemberLogin },
-    { id: 'loginPin', fn: handleMemberLogin },
-    { id: 'staffEmail', fn: handleStaffLogin },
-    { id: 'staffPassword', fn: handleStaffLogin }
-  ].forEach(({ id, fn }) => {
+    { id: 'loginPhone', nextId: 'loginPin', fn: handleMemberLogin },
+    { id: 'loginPin', nextId: null, fn: handleMemberLogin },
+    { id: 'staffEmail', nextId: 'staffPassword', fn: handleStaffLogin },
+    { id: 'staffPassword', nextId: null, fn: handleStaffLogin }
+  ].forEach(({ id, nextId, fn }) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.isComposing && isDesktop()) {
+      if (e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
+        if (nextId) {
+          const nextEl = document.getElementById(nextId);
+          if (nextEl && !nextEl.value.trim()) { nextEl.focus(); return; }
+        }
         fn();
       }
     });
@@ -2108,10 +2054,32 @@ window.addEventListener('DOMContentLoaded', async () => {
   const savedFam = localStorage.getItem('judoSavedFamily');
   if (savedFam) {
     try {
-      currentFamily = JSON.parse(savedFam);
-      await enterMemberDashboard();
-      if (IS_QR_MODE) openFamilyCheckinModal();
-      return;
+      const parsed = JSON.parse(savedFam);
+      if (IS_DEMO) {
+        const found = demoDB.families.find(f => String(f.id) === String(parsed.id) && f.pin_code === parsed.pin_code);
+        if (found) {
+          currentFamily = found;
+          await enterMemberDashboard();
+          if (IS_QR_MODE) openFamilyCheckinModal();
+          return;
+        }
+        localStorage.removeItem('judoSavedFamily');
+      } else {
+        const { data: freshFam, error } = await sb
+          .from('families')
+          .select('*')
+          .eq('id', parsed.id)
+          .eq('pin_code', parsed.pin_code)
+          .maybeSingle();
+        if (!error && freshFam) {
+          currentFamily = freshFam;
+          localStorage.setItem('judoSavedFamily', JSON.stringify(freshFam));
+          await enterMemberDashboard();
+          if (IS_QR_MODE) openFamilyCheckinModal();
+          return;
+        }
+        localStorage.removeItem('judoSavedFamily');
+      }
     } catch (e) { localStorage.removeItem('judoSavedFamily'); }
   }
   await renderPublicHome();
@@ -2137,23 +2105,24 @@ function toMinutes24(hStr, mStr, ampm) {
 }
 
 function setLang(lang) {
-  currentLang = lang;
-  localStorage.setItem('judoLang', lang);
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  ['en', 'ja', 'ar'].forEach(l => {
+  const safeLang = (lang === 'ja') ? 'ja' : 'en';
+  currentLang = safeLang;
+  localStorage.setItem('judoLang', safeLang);
+  document.documentElement.lang = safeLang;
+  document.documentElement.dir = 'ltr';
+  ['en', 'ja'].forEach(l => {
     const btn = document.getElementById(`lang-${l}`);
-    if (btn) btn.className = l === lang ? 'px-2.5 py-1 rounded-md bg-amber-500 text-slate-950' : 'px-2.5 py-1 rounded-md text-slate-300';
+    if (btn) btn.className = l === safeLang ? 'px-2.5 py-1 rounded-md bg-amber-500 text-slate-950' : 'px-2.5 py-1 rounded-md text-slate-300';
   });
   const mobLangSel = document.getElementById('mobileLangSelect');
-  if (mobLangSel) mobLangSel.value = lang;
+  if (mobLangSel) mobLangSel.value = safeLang;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
-    if (i18n[lang] && i18n[lang][k]) el.textContent = i18n[lang][k];
+    if (i18n[safeLang] && i18n[safeLang][k]) el.textContent = i18n[safeLang][k];
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const k = el.getAttribute('data-i18n-placeholder');
-    if (i18n[lang] && i18n[lang][k]) el.placeholder = i18n[lang][k];
+    if (i18n[safeLang] && i18n[safeLang][k]) el.placeholder = i18n[safeLang][k];
   });
   const pastLbl = document.getElementById('togglePastSchedLabel');
   if (pastLbl) pastLbl.textContent = showPastSchedulesFlag ? t('hide_past_schedules') : t('view_past_schedules');
@@ -2180,14 +2149,6 @@ function renderGuides() {
     pEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>共有アイコン &rarr;「ホーム画面に追加」&rarr;「追加」</div>
       <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>メニュー（⋮）&rarr;「ホーム画面に追加」</div>`;
-  } else if (currentLang === 'ar') {
-    gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. تسجيل الدخول</strong><br>سجل الدخول برقم الهاتف (مثل 0501234567) والرمز السري المكون من 4 أرقام.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. تسجيل الحضور</strong><br>امسح رمز QR عند المدخل لتفعيل زر تسجيل الحضور الخاص بالموقع.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. نقل حساب الطفل</strong><br>من الإعدادات يمكنك نقل رصيد وسجل الطفل إلى هاتفه الخاص.</div>`;
-    pEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>أيقونة المشاركة &rarr; <strong>"إضافة إلى الشاشة الرئيسية"</strong></div>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>القائمة (⋮) &rarr; <strong>"الإضافة إلى الشاشة الرئيسية"</strong></div>`;
   } else {
     gEl.innerHTML = `
       <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Enter your phone number (e.g. 0501234567) and your 4-digit PIN.</div>
@@ -2360,18 +2321,18 @@ async function openCoachProfileDetail(coachId) {
   const avatar = c.photo_url
     ? `<img src="${c.photo_url}" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
     : `<div class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
-  const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${l}</div>`).join('');
+  const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${escapeHtml(l)}</div>`).join('');
 
   document.getElementById('coachDetailViewBody').innerHTML = `
     <div class="flex items-center gap-3.5">
       ${avatar}
       <div class="min-w-0">
-        <h4 class="font-extrabold text-base text-slate-900 notranslate">${fullName}</h4>
-        <p class="text-xs font-semibold text-amber-700 mt-0.5">${c.title_rank || ''}</p>
+        <h4 class="font-extrabold text-base text-slate-900 notranslate">${escapeHtml(fullName)}</h4>
+        <p class="text-xs font-semibold text-amber-700 mt-0.5">${escapeHtml(c.title_rank || '')}</p>
       </div>
     </div>
     <div class="space-y-1 pt-1">${career}</div>
-    ${c.message ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${c.message}"</p>` : ''}
+    ${c.message ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${escapeHtml(c.message)}"</p>` : ''}
   `;
   openModal('coachDetailViewModal');
 }
@@ -2407,9 +2368,8 @@ async function renderPublicHome() {
     pubNoticesSec.classList.remove('hidden');
     document.getElementById('publicAnnouncementsList').innerHTML = notices.slice(0, 3).map(n => `
       <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
-        <div class="font-bold text-xs text-slate-900">${n.title}</div>
-        <div class="text-xs text-slate-600">${n.body_en}</div>
-        ${n.body_ar ? `<div class="text-xs text-slate-500 pt-1" dir="rtl">${n.body_ar}</div>` : ''}
+        <div class="font-bold text-xs text-slate-900">${escapeHtml(n.title)}</div>
+        <div class="text-xs text-slate-600">${escapeHtml(n.body_en)}</div>
       </div>
     `).join('');
   } else {
@@ -2653,22 +2613,25 @@ async function renderMemberDashboard() {
 
   document.getElementById('memberStudentsList').innerHTML = students.map(s => {
     const checkedToday = attLogs.some(l => String(l.student_id) === String(s.id) && l.attended_date === today);
-    const low = s.remaining_classes <= 1;
+    const rem = Number(s.remaining_classes || 0);
+    const isRed = rem <= 1;
+    const isYellow = rem === 2;
+    const showLowWarn = rem <= 2;
     const cat = cats.find(c => String(c.id) === String(s.category_id));
     return `
-      <div onclick="openMemberChildDetail('${s.id}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border-2 ${s.remaining_classes === 0 ? 'border-rose-400' : (low ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition flex items-center justify-between">
+      <div onclick="openMemberChildDetail('${escapeJsStr(s.id)}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border-2 ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h4 class="font-extrabold text-base text-slate-900 notranslate">${s.first_name}</h4>
+            <h4 class="font-extrabold text-base text-slate-900 notranslate">${escapeHtml(s.first_name)}</h4>
             ${getCatBadgeHTML(cat)}
             ${checkedToday ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">${t('checked_in_today_badge')}</span>` : ''}
           </div>
           <p class="text-xs text-slate-500 mt-1">${t('total_attended_lbl')}: ${s.total_attended}</p>
-          ${low ? `<p class="text-[11px] font-bold ${s.remaining_classes === 0 ? 'text-rose-600' : 'text-amber-700'} mt-1">${t('zero_pass_txt')}</p>` : ''}
+          ${showLowWarn ? `<p class="text-[11px] font-bold ${isRed ? 'text-rose-600' : 'text-amber-600'} mt-1">${escapeHtml(getLowPassText(rem))}</p>` : ''}
         </div>
         <div class="text-right shrink-0">
           <div class="text-[11px] text-slate-500">${t('remaining_lbl')}</div>
-          <div class="text-3xl font-extrabold ${s.remaining_classes === 0 ? 'text-rose-600' : (low ? 'text-amber-600' : 'text-slate-900')}">${s.remaining_classes}</div>
+          <div class="text-3xl font-extrabold ${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-600' : 'text-slate-900')}">${rem}</div>
         </div>
       </div>`;
   }).join('');
@@ -2679,9 +2642,8 @@ async function renderMemberDashboard() {
     memberNoticesSec.classList.remove('hidden');
     noticesBox.innerHTML = notices.slice(0, 3).map(n => `
       <div onclick="openNotificationModal()" class="cursor-pointer p-3 rounded-xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition space-y-0.5">
-        <div class="font-bold text-xs text-slate-900">${n.title}</div>
-        <div class="text-xs text-slate-600 line-clamp-2">${n.body_en}</div>
-        ${n.body_ar ? `<div class="text-xs text-slate-500 pt-0.5 line-clamp-1" dir="rtl">${n.body_ar}</div>` : ''}
+        <div class="font-bold text-xs text-slate-900">${escapeHtml(n.title)}</div>
+        <div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(n.body_en)}</div>
       </div>`).join('');
   } else {
     memberNoticesSec.classList.add('hidden');
@@ -2706,17 +2668,15 @@ async function renderMemberDashboard() {
 
   const selectedChildId = childSel.value || 'all';
   const periodVal = document.getElementById('histPeriodFilter').value || 'all';
-  const nowRiyadh = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }));
-  const thisMonthPrefix = `${nowRiyadh.getFullYear()}-${String(nowRiyadh.getMonth() + 1).padStart(2, '0')}`;
-  const lastMDate = new Date(nowRiyadh.getFullYear(), nowRiyadh.getMonth() - 1, 1);
-  const lastMonthPrefix = `${lastMDate.getFullYear()}-${String(lastMDate.getMonth() + 1).padStart(2, '0')}`;
+  const thisMonthPrefix = getRiyadhYearMonth(0);
+  const lastMonthPrefix = getRiyadhYearMonth(-1);
 
   let mergedHistory = [
     ...attLogs.map(l => ({ student_id: l.student_id, date: l.attended_date, ts: l.created_at || l.attended_date, name: l.student_name || l.students?.first_name || '', detail: l.venue_name, delta: '-1', isPlus: false })),
-    ...payLogs.map(p => ({ student_id: p.student_id, date: (p.created_at || '').slice(0, 10), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `Bank Transfer (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true })),
+    ...payLogs.map(p => ({ student_id: p.student_id, date: formatDateRiyadh(p.created_at), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `Bank Transfer (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true })),
     ...claimedPrepaid.map(pp => {
       const stObj = students.find(s => String(s.id) === String(pp.claimed_student_id));
-      return { student_id: pp.claimed_student_id, date: (pp.claimed_at || pp.created_at || '').slice(0, 10), ts: pp.claimed_at || pp.created_at, name: stObj?.first_name || pp.first_name, detail: 'Pre-paid Transfer', delta: `+${pp.classes_count}`, isPlus: true };
+      return { student_id: pp.claimed_student_id, date: formatDateRiyadh(pp.claimed_at || pp.created_at), ts: pp.claimed_at || pp.created_at, name: stObj?.first_name || pp.first_name, detail: 'Pre-paid Transfer', delta: `+${pp.classes_count}`, isPlus: true };
     })
   ];
 
@@ -2728,10 +2688,10 @@ async function renderMemberDashboard() {
   document.getElementById('memberHistoryList').innerHTML = mergedHistory.length
     ? mergedHistory.map(h => `
       <div class="py-2.5 flex items-center justify-between">
-        <div><span class="font-bold text-slate-900 notranslate">${h.name}</span> &bull; <span class="text-slate-500">${h.detail}</span></div>
+        <div><span class="font-bold text-slate-900 notranslate">${escapeHtml(h.name)}</span> &bull; <span class="text-slate-500">${escapeHtml(h.detail)}</span></div>
         <div class="flex items-center gap-2.5">
           <span class="px-2 py-0.5 rounded font-extrabold text-xs ${h.isPlus ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'} ltr-lock">${h.delta}</span>
-          <span class="font-mono text-xs text-slate-400 ltr-lock">${h.date}</span>
+          <span class="font-mono text-xs text-slate-400 ltr-lock">${escapeHtml(h.date)}</span>
         </div>
       </div>`).join('')
     : '<p class="py-4 text-slate-400 text-center">No records found for this filter.</p>';
@@ -3021,28 +2981,68 @@ async function submitFamilyCheckin() {
     const venue_name = document.getElementById('memberCheckinVenue').value;
     const today = getTodayRiyadh();
     const results = [];
+    const errors = [];
 
-    await Promise.all(selectedCheckinStudents.map(async (st) => {
-      const afterRem = st.rem - 1;
+    for (const st of selectedCheckinStudents) {
       if (IS_DEMO) {
         const target = demoDB.students.find(x => String(x.id) === String(st.id));
-        if (target && target.remaining_classes > 0) {
-          target.remaining_classes = afterRem;
-          target.total_attended += 1;
-          demoDB.attendance_logs.unshift({
-            id: 'att_' + Date.now() + Math.random(), student_id: target.id, family_id: currentFamily.id,
-            student_name: target.first_name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
-          });
+        const already = demoDB.attendance_logs.some(l => String(l.student_id) === String(st.id) && l.attended_date === today);
+        if (!target || target.remaining_classes <= 0 || already) {
+          errors.push(`${st.name}: Cannot check in`);
+          continue;
         }
+        const afterRem = target.remaining_classes - 1;
+        target.remaining_classes = afterRem;
+        target.total_attended += 1;
+        demoDB.attendance_logs.unshift({
+          id: 'att_' + Date.now() + Math.random(), student_id: target.id, family_id: currentFamily.id,
+          student_name: target.first_name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
+        });
+        results.push({ name: st.name, after: afterRem });
       } else {
-        const [, { data: cur }] = await Promise.all([
-          sb.from('attendance_logs').insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' }),
-          sb.from('students').select('total_attended').eq('id', st.id).single()
+        const [{ data: cur, error: stErr }, { data: existingToday, error: logCheckErr }] = await Promise.all([
+          sb.from('students').select('remaining_classes, total_attended').eq('id', st.id).single(),
+          sb.from('attendance_logs').select('id').eq('student_id', st.id).eq('attended_date', today).limit(1)
         ]);
-        await sb.from('students').update({ remaining_classes: afterRem, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', st.id);
+        if (stErr || logCheckErr || !cur) {
+          errors.push(`${st.name}: Network error`);
+          continue;
+        }
+        if (existingToday && existingToday.length > 0) {
+          errors.push(`${st.name}: ${t('already_checked_txt')}`);
+          continue;
+        }
+        if (Number(cur.remaining_classes || 0) <= 0) {
+          errors.push(`${st.name}: ${t('zero_pass_txt')}`);
+          continue;
+        }
+        const afterRem = Number(cur.remaining_classes) - 1;
+        const { data: attRow, error: attErr } = await sb
+          .from('attendance_logs')
+          .insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' })
+          .select('id')
+          .single();
+        if (attErr) {
+          errors.push(`${st.name}: ${attErr.message}`);
+          continue;
+        }
+        const { error: updErr } = await sb
+          .from('students')
+          .update({ remaining_classes: afterRem, total_attended: Number(cur.total_attended || 0) + 1 })
+          .eq('id', st.id);
+        if (updErr) {
+          if (attRow?.id) await sb.from('attendance_logs').delete().eq('id', attRow.id);
+          errors.push(`${st.name}: ${updErr.message}`);
+          continue;
+        }
+        results.push({ name: st.name, after: afterRem });
       }
-      results.push({ name: st.name, after: afterRem });
-    }));
+    }
+
+    if (!results.length) {
+      showToast('Check-in Failed', errors[0] || 'Connection error. Please try again.');
+      return;
+    }
 
     closeModal('familyCheckinModal');
     if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
@@ -3050,15 +3050,15 @@ async function submitFamilyCheckin() {
     document.getElementById('giantSuccessMeta').textContent = `${today} • ${venue_name}`;
     document.getElementById('giantStudentResults').innerHTML = results.map(r => {
       let alertBox = '';
-      if (r.after === 0) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">0 classes left! Please renew your 10-class pass (1,500 SAR).</div>`;
-      else if (r.after === 1) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">Only 1 class remaining!</div>`;
+      if (r.after <= 1) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">${escapeHtml(getLowPassText(r.after))}</div>`;
+      else if (r.after === 2) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">${escapeHtml(getLowPassText(r.after))}</div>`;
       return `
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
           <div class="flex items-center justify-between">
-            <div class="font-extrabold text-lg text-slate-900 notranslate">${r.name}</div>
+            <div class="font-extrabold text-lg text-slate-900 notranslate">${escapeHtml(r.name)}</div>
             <div class="text-right">
               <div class="text-[11px] text-slate-500 font-bold">${t('remaining_lbl')}</div>
-              <div class="text-3xl font-black text-emerald-700 ltr-lock">${r.after}</div>
+              <div class="text-3xl font-black ${r.after <= 1 ? 'text-rose-600' : (r.after === 2 ? 'text-amber-600' : 'text-emerald-700')} ltr-lock">${r.after}</div>
             </div>
           </div>
           ${alertBox}
@@ -3066,7 +3066,10 @@ async function submitFamilyCheckin() {
     }).join('');
 
     openModal('giantSuccessOverlay');
-    renderMemberDashboard();
+    await renderMemberDashboard();
+    if (errors.length) showToast('Partial Warning', errors[0]);
+  } catch (err) {
+    showToast('Error', err?.message || 'Check-in failed. Please retry.');
   } finally {
     setButtonLoading('submitCheckinConfirmBtn', false);
     isBusyAction = false;
@@ -3252,7 +3255,7 @@ async function saveSelfProfile() {
     isBusyAction = false;
   }
 }
-  function openStaffLoginModal() {
+function openStaffLoginModal() {
   clearAllFormErrors('staffLoginModal', 'staffLoginError');
   document.getElementById('staffEmail').value = '';
   document.getElementById('staffPassword').value = '';
@@ -3274,42 +3277,52 @@ async function handleStaffLogin() {
   isBusyAction = true;
   setButtonLoading('staffLoginSubmitBtn', true, 'Logging in...');
   try {
-    const localCreds = getLocalStaffCreds();
-    const savedCred = localCreds[email];
+    let isFirstLogin = false;
 
     if (IS_DEMO) {
       const found = demoDB.coaches.find(c => (c.email || '').toLowerCase() === email);
       if (!found) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Coach account not found.', [emailEl]);
-      const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
+      const savedCred = getDemoStaffCred(email);
+      const isOwnerFirstPin = email === OWNER_EMAIL && !savedCred?.password && password === '0000';
       const isPwOk = savedCred?.password && password === savedCred.password;
-      if (!isOwnerPinOk && !isPwOk) {
+      if (!isOwnerFirstPin && !isPwOk) {
         return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
       }
+      isFirstLogin = isOwnerFirstPin || Boolean(found.must_change_password);
+      currentStaffToken = 'demo_token_' + Date.now();
       currentAdmin = { ...found, email, role: email === OWNER_EMAIL ? 'owner' : found.role };
     } else {
-      const { data: coachRow, error: coachErr } = await sb.from('coaches').select('*').ilike('email', email).maybeSingle();
-      if (coachErr) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', `DB Error: ${coachErr.message}`, [emailEl]);
-      if (!coachRow) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Registered coach email not found.', [emailEl]);
-
-      const isOwnerPinOk = email === OWNER_EMAIL && password === INITIAL_OWNER_PIN && !savedCred?.password;
-      const isLocalPwOk = savedCred?.password && password === savedCred.password;
-
-      if (!isOwnerPinOk && !isLocalPwOk) {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
+      const { data: res, error: rpcErr } = await sb.rpc('staff_login', { p_email: email, p_password: password });
+      if (rpcErr) {
+        const msg = (rpcErr.code === 'PGRST202' || rpcErr.code === '42883')
+          ? 'Setup required: Please run supabase_staff_auth.sql in Supabase SQL Editor first.'
+          : `Login Error: ${rpcErr.message}`;
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', msg, [emailEl]);
+      }
+      if (!res || !res.ok || !res.coach) {
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', res?.error || 'Invalid email or password.', [emailEl, passEl]);
       }
 
+      const coachRow = res.coach;
+      currentStaffToken = res.token || null;
+      isFirstLogin = Boolean(res.first_login);
       currentAdmin = {
         ...coachRow,
-        email: coachRow.email.toLowerCase(),
-        role: coachRow.email.toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
-        can_edit_students: coachRow.email.toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
+        email: (coachRow.email || email).toLowerCase(),
+        role: (coachRow.email || email).toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
+        can_edit_students: (coachRow.email || email).toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
       };
     }
 
     closeModal('staffLoginModal');
     switchView('admin');
     await renderAdminDashboard();
+    const firstAlert = document.getElementById('firstLoginPwAlert');
+    if (firstAlert) firstAlert.classList.toggle('hidden', !isFirstLogin);
+    if (isFirstLogin) {
+      switchAdminTab('settings');
+      showToast('Set New Password', currentLang === 'ja' ? '新しいパスワードを設定してください' : 'Please set your new password now');
+    }
   } finally {
     setButtonLoading('staffLoginSubmitBtn', false);
     isBusyAction = false;
@@ -3358,8 +3371,21 @@ async function handleStaffChangePassword() {
   isBusyAction = true;
   setButtonLoading('staffChangePwBtn', true, 'Saving...');
   try {
-    saveLocalStaffCred(currentAdmin.email, { password: pw1, role: currentAdmin.role });
-    if (!IS_DEMO) await sb.from('coaches').update({ must_change_password: false }).ilike('email', currentAdmin.email);
+    if (IS_DEMO) {
+      saveDemoStaffCred(currentAdmin.email, { password: pw1, role: currentAdmin.role });
+      const c = demoDB.coaches.find(x => (x.email || '').toLowerCase() === currentAdmin.email);
+      if (c) c.must_change_password = false;
+    } else {
+      const { data: res, error } = await sb.rpc('staff_change_password', { p_token: currentStaffToken, p_new_password: pw1 });
+      if (error || !res?.ok) {
+        msgEl.textContent = error?.message || res?.error || 'Failed to update password.';
+        msgEl.className = 'text-xs font-bold text-rose-600';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+    }
+    const firstAlert = document.getElementById('firstLoginPwAlert');
+    if (firstAlert) firstAlert.classList.add('hidden');
     pw1El.value = '';
     pw2El.value = '';
     msgEl.textContent = 'Password updated successfully.';
@@ -3412,17 +3438,27 @@ async function handleOwnerInviteCoach() {
     if (IS_DEMO) {
       demoDB.coaches.push({
         id: 'c_' + Date.now(), email, first_name, family_name, role: requestedRole,
-        can_edit_students: requestedRole === 'co_owner', title_rank: '', career: '', message: '', photo_url: '', sort_order: demoDB.coaches.length + 1
+        can_edit_students: requestedRole === 'co_owner', must_change_password: true,
+        title_rank: '', career: '', message: '', photo_url: '', sort_order: demoDB.coaches.length + 1
       });
+      saveDemoStaffCred(email, { password: generatedPw, role: requestedRole });
     } else {
-      const { error } = await sb.from('coaches').insert({
-        first_name, family_name, email, role: requestedRole, can_edit_students: requestedRole === 'co_owner', must_change_password: true, is_active: true
+      const { data: res, error } = await sb.rpc('staff_issue_coach', {
+        p_token: currentStaffToken,
+        p_first_name: first_name,
+        p_family_name: family_name,
+        p_email: email,
+        p_role: requestedRole,
+        p_initial_password: generatedPw
       });
-      if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+      if (error || !res?.ok) {
+        errEl.textContent = error?.message || res?.error || 'Failed to create coach account.';
+        errEl.classList.remove('hidden');
+        return;
+      }
     }
 
     clearMasterCache('coaches');
-    saveLocalStaffCred(email, { password: generatedPw, role: requestedRole });
     fnEl.value = ''; lnEl.value = ''; emEl.value = '';
     document.getElementById('issuedCoachEmailText').textContent = email;
     document.getElementById('issuedCoachPwText').textContent = generatedPw;
@@ -3469,6 +3505,43 @@ async function toggleCoachCoOwnerRole(coachId, currentRole) {
   clearMasterCache('coaches');
   await renderAdminSettings();
   showToast('Updated', `${coachName} -> ${nextRole}`);
+}
+
+async function resetStaffCoachPassword(coachEmail, coachName) {
+  if (!isStrictOwner() || isBusyAction) return;
+  const ok = await showCustomConfirm({
+    title: 'Reset Coach Password',
+    message: `Issue a new initial password for ${coachName} (${coachEmail})?`,
+    confirmLabel: t('confirm_btn'),
+    actionType: 'change'
+  });
+  if (!ok) return;
+
+  isBusyAction = true;
+  try {
+    const newPw = generateStrongPassword(10);
+    if (IS_DEMO) {
+      saveDemoStaffCred(coachEmail, { password: newPw });
+      const c = demoDB.coaches.find(x => (x.email || '').toLowerCase() === coachEmail.toLowerCase());
+      if (c) c.must_change_password = true;
+    } else {
+      const { data: res, error } = await sb.rpc('staff_reset_coach_password', {
+        p_token: currentStaffToken,
+        p_coach_email: coachEmail,
+        p_new_password: newPw
+      });
+      if (error || !res?.ok) {
+        return showToast('Error', error?.message || res?.error || 'Failed to reset password');
+      }
+    }
+    document.getElementById('issuedCoachEmailText').textContent = coachEmail;
+    document.getElementById('issuedCoachPwText').textContent = newPw;
+    document.getElementById('issuedCoachCredentialBox').classList.remove('hidden');
+    document.getElementById('issuedCoachCredentialBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('Password Issued', `${coachName}: share new password shown above`);
+  } finally {
+    isBusyAction = false;
+  }
 }
 
 async function deleteStaffCoach(coachId) {
@@ -3531,7 +3604,7 @@ async function refreshAdminCoreData() {
   const today = getTodayRiyadh();
   const todayLogs = cachedAllAttLogs.filter(l => l.attended_date === today);
   document.getElementById('statTodayCount').textContent = todayLogs.length;
-  document.getElementById('statLowBalance').textContent = cachedAllStudents.filter(s => s.remaining_classes <= 1).length;
+  document.getElementById('statLowBalance').textContent = cachedAllStudents.filter(s => s.remaining_classes <= 2).length;
   document.getElementById('statTotalStudents').textContent = cachedAllStudents.length;
   document.getElementById('statTotalFamilies').textContent = cachedAllFamilies.length;
 }
@@ -3610,24 +3683,26 @@ async function renderAdminHomeCheckin() {
     const cat = cats.find(c => String(c.id) === String(s.category_id));
     const venue = venues.find(v => String(v.id) === String(s.venue_id));
     const countToday = todayLogs.filter(l => String(l.student_id) === String(s.id)).length;
-    const low = s.remaining_classes <= 1;
+    const rem = Number(s.remaining_classes || 0);
+    const isRed = rem <= 1;
+    const isYellow = rem === 2;
 
     let actionBtn = '';
-    if (countToday === 0) actionBtn = `<button type="button" onclick="adminCheckIn('${s.id}', '${s.family_id}', '${s.first_name.replace(/'/g, "\\'")}', ${s.remaining_classes}, false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold notranslate">Check In</button>`;
-    else if (countToday === 1) actionBtn = `<button type="button" onclick="adminCheckIn('${s.id}', '${s.family_id}', '${s.first_name.replace(/'/g, "\\'")}', ${s.remaining_classes}, true)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold notranslate">2nd Class</button>`;
+    if (countToday === 0) actionBtn = `<button type="button" onclick="adminCheckIn('${escapeJsStr(s.id)}', '${escapeJsStr(s.family_id)}', '${escapeJsStr(s.first_name)}', ${rem}, false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold notranslate">Check In</button>`;
+    else if (countToday === 1) actionBtn = `<button type="button" onclick="adminCheckIn('${escapeJsStr(s.id)}', '${escapeJsStr(s.family_id)}', '${escapeJsStr(s.first_name)}', ${rem}, true)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold notranslate">2nd Class</button>`;
     else actionBtn = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold notranslate">Max 2/day</span>`;
 
     return `
-      <div class="p-3 rounded-xl border ${low ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-slate-50/50'} flex items-center justify-between gap-2">
+      <div class="p-3 rounded-xl border ${isRed ? 'border-rose-300 bg-rose-50/40' : (isYellow ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50/50')} flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="font-extrabold text-xs text-slate-900 notranslate">${s.first_name}</span>
+            <span class="font-extrabold text-xs text-slate-900 notranslate">${escapeHtml(s.first_name)}</span>
             ${getCatBadgeHTML(cat)}
           </div>
-          <div class="text-[10px] text-slate-500 mt-0.5 notranslate">${venue ? venue.name : ''} &bull; <strong class="${low ? 'text-amber-700' : 'text-slate-700'}">${s.remaining_classes} left</strong></div>
+          <div class="text-[10px] text-slate-500 mt-0.5 notranslate">${escapeHtml(venue ? venue.name : '')} &bull; <strong class="${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-700' : 'text-slate-700')}">${rem} left</strong></div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openPaymentModal('${s.id}', '${s.first_name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold notranslate">+ Pass</button>
+          <button type="button" onclick="openPaymentModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold notranslate">+ Pass</button>
           ${actionBtn}
         </div>
       </div>`;
@@ -3680,7 +3755,7 @@ async function renderAdminDirectory() {
   const filtered = cachedAllStudents.filter(s => {
     if (vFilter !== 'all' && String(s.venue_id) !== String(vFilter)) return false;
     if (cFilter !== 'all' && String(s.category_id) !== String(cFilter)) return false;
-    if (pFilter === 'low' && s.remaining_classes > 1) return false;
+    if (pFilter === 'low' && s.remaining_classes > 2) return false;
     if (pFilter === 'zero' && s.remaining_classes !== 0) return false;
     const fam = IS_DEMO ? cachedAllFamilies.find(f => String(f.id) === String(s.family_id)) : s;
     const ph = s.contact_phone || fam?.phone || '';
@@ -3692,23 +3767,25 @@ async function renderAdminDirectory() {
     const fam = IS_DEMO ? cachedAllFamilies.find(f => String(f.id) === String(s.family_id)) : s;
     const cat = cats.find(c => String(c.id) === String(s.category_id));
     const venue = venues.find(v => String(v.id) === String(s.venue_id));
-    const low = s.remaining_classes <= 1;
+    const rem = Number(s.remaining_classes || 0);
+    const isRed = rem <= 1;
+    const isYellow = rem === 2;
 
     return `
-      <div onclick="openStudentDetailModal('${s.id}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border ${low ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400'} transition space-y-2.5">
+      <div onclick="openStudentDetailModal('${escapeJsStr(s.id)}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-sm text-slate-900 notranslate">${s.first_name} <span class="font-normal text-slate-500">${s.family_name || ''}</span></span>
+              <span class="font-extrabold text-sm text-slate-900 notranslate">${escapeHtml(s.first_name)} <span class="font-normal text-slate-500">${escapeHtml(s.family_name || '')}</span></span>
               ${getCatBadgeHTML(cat)}
             </div>
-            <div class="text-[11px] text-slate-500 mt-1 ltr-lock notranslate">${s.contact_phone || fam?.phone || ''} &bull; ${venue ? venue.name : ''} &bull; Total: ${s.total_attended}</div>
+            <div class="text-[11px] text-slate-500 mt-1 ltr-lock notranslate">${escapeHtml(s.contact_phone || fam?.phone || '')} &bull; ${escapeHtml(venue ? venue.name : '')} &bull; Total: ${s.total_attended}</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 notranslate ${low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'}">${s.remaining_classes} left</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 notranslate ${isRed ? 'bg-rose-100 text-rose-700' : (isYellow ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800')}">${rem} left</span>
         </div>
         <div class="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
-          <button type="button" onclick="event.stopPropagation(); openAdjustModal('${s.id}', '${s.first_name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold notranslate">± Adjust</button>
-          <button type="button" onclick="event.stopPropagation(); openPaymentModal('${s.id}', '${s.first_name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold notranslate">+ Pass</button>
+          <button type="button" onclick="event.stopPropagation(); openAdjustModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold notranslate">± Adjust</button>
+          <button type="button" onclick="event.stopPropagation(); openPaymentModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold notranslate">+ Pass</button>
         </div>
       </div>`;
   }).join('') || '<p class="text-xs text-slate-400 col-span-2 text-center py-6">No students found.</p>';
@@ -3782,12 +3859,23 @@ async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpec
         venue_name, attended_date: today, is_special_second_class: isSpecialSecond, created_at: new Date().toISOString()
       });
     } else {
-      const [{ error: attErr }, { data: cur }] = await Promise.all([
-        sb.from('attendance_logs').insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email }),
-        sb.from('students').select('total_attended').eq('id', studentId).single()
-      ]);
+      const { data: cur, error: stErr } = await sb.from('students').select('remaining_classes, total_attended').eq('id', studentId).single();
+      if (stErr || !cur) return showToast('Error', stErr?.message || 'Student not found');
+      if (Number(cur.remaining_classes || 0) <= 0) return showToast('0 Left', 'Add class pass first');
+      const { data: attRow, error: attErr } = await sb
+        .from('attendance_logs')
+        .insert({ student_id: studentId, family_id: familyId, venue_name, attended_date: today, is_special_second_class: isSpecialSecond, recorded_by: currentAdmin.email })
+        .select('id')
+        .single();
       if (attErr) return showToast('Error', attErr.message);
-      await sb.from('students').update({ remaining_classes: currentRem - 1, total_attended: (cur?.total_attended || 0) + 1 }).eq('id', studentId);
+      const { error: updErr } = await sb
+        .from('students')
+        .update({ remaining_classes: Number(cur.remaining_classes) - 1, total_attended: Number(cur.total_attended || 0) + 1 })
+        .eq('id', studentId);
+      if (updErr) {
+        if (attRow?.id) await sb.from('attendance_logs').delete().eq('id', attRow.id);
+        return showToast('Error', updErr.message);
+      }
     }
     await refreshAdminCoreData();
     await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
@@ -4529,17 +4617,24 @@ async function submitPayment() {
         handover_status: 'not_required', created_at: new Date().toISOString()
       });
     } else {
-      const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
+      const { data: st, error: stErr } = await sb.from('students').select('*').eq('id', studentId).single();
+      if (stErr || !st) {
+        if (errEl) { errEl.textContent = stErr?.message || 'Student not found'; errEl.classList.remove('hidden'); }
+        return;
+      }
       const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
-      const [{ error: uErr }, { error: pErr }] = await Promise.all([
-        sb.from('students').update({ remaining_classes: st.remaining_classes + classes_added }).eq('id', studentId),
-        sb.from('payment_logs').insert({
-          student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
-          received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
-        })
-      ]);
-      if (uErr || pErr) {
-        if (errEl) { errEl.textContent = (uErr || pErr).message; errEl.classList.remove('hidden'); }
+      const { data: payRow, error: pErr } = await sb.from('payment_logs').insert({
+        student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
+        received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
+      }).select('id').single();
+      if (pErr) {
+        if (errEl) { errEl.textContent = pErr.message; errEl.classList.remove('hidden'); }
+        return;
+      }
+      const { error: uErr } = await sb.from('students').update({ remaining_classes: Number(st.remaining_classes || 0) + classes_added }).eq('id', studentId);
+      if (uErr) {
+        if (payRow?.id) await sb.from('payment_logs').delete().eq('id', payRow.id);
+        if (errEl) { errEl.textContent = uErr.message; errEl.classList.remove('hidden'); }
         return;
       }
     }
@@ -4556,16 +4651,17 @@ async function submitPayment() {
 
 async function openPrepaidModal() {
   clearAllFormErrors('prepaidPaymentModal', 'prepaidFormError');
+  prepaidAmountManuallyEdited = false;
   document.getElementById('prepaidStudentInputs').innerHTML = '';
-  addPrepaidStudentRow(true);
   document.getElementById('prepaidClassesEach').value = 10;
   document.getElementById('prepaidTotalAmount').value = 1500;
+  addPrepaidStudentRow(true);
   document.getElementById('prepaidScreenshotData').value = '';
   const fInp = document.getElementById('prepaidReceiptFileInput');
   if (fInp) fInp.value = '';
   document.getElementById('prepaidReceiptPreview').classList.add('hidden');
   const venues = await getVenues();
-  document.getElementById('prepaidVenueSelect').innerHTML = venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+  document.getElementById('prepaidVenueSelect').innerHTML = venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
   openModal('prepaidPaymentModal');
 }
 
@@ -4583,9 +4679,11 @@ function addPrepaidStudentRow(isFirst = false) {
 }
 
 function recalcPrepaidTotalHint() {
+  if (prepaidAmountManuallyEdited) return;
   const count = document.querySelectorAll('.prepaid-st-first').length;
+  const classesEach = parseInt(document.getElementById('prepaidClassesEach')?.value, 10) || 10;
   const totalEl = document.getElementById('prepaidTotalAmount');
-  if (totalEl) totalEl.value = count * 1500;
+  if (totalEl) totalEl.value = Math.round(count * (classesEach / 10) * 1500);
 }
 
 async function submitPrepaidPayment() {
@@ -4719,17 +4817,39 @@ async function confirmLinkPrepaidToStudent(studentId) {
   try {
     const addCount = Number(pp.classes_count || 10);
     if (IS_DEMO) {
+      if (pp.status !== 'pending') {
+        showToast('Already Claimed', 'This pre-paid pass was already assigned');
+        return;
+      }
       const targetSt = demoDB.students.find(x => String(x.id) === String(studentId));
       if (targetSt) targetSt.remaining_classes += addCount;
       pp.status = 'claimed';
       pp.claimed_student_id = studentId;
       pp.claimed_at = new Date().toISOString();
     } else {
-      const { data: cur } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
-      await Promise.all([
-        sb.from('students').update({ remaining_classes: (cur?.remaining_classes || 0) + addCount }).eq('id', studentId),
-        sb.from('prepaid_passes').update({ status: 'claimed', claimed_student_id: studentId, claimed_at: new Date().toISOString() }).eq('id', passId)
-      ]);
+      const { data: claimedRow, error: claimErr } = await sb
+        .from('prepaid_passes')
+        .update({ status: 'claimed', claimed_student_id: studentId, claimed_at: new Date().toISOString() })
+        .eq('id', passId)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle();
+      if (claimErr) return showToast('Error', claimErr.message);
+      if (!claimedRow) {
+        closeModal('linkPrepaidModal');
+        await renderAdminFinance();
+        return showToast('Already Claimed', 'This pre-paid pass was already assigned');
+      }
+      const { data: cur, error: stErr } = await sb.from('students').select('remaining_classes').eq('id', studentId).single();
+      if (stErr || !cur) {
+        await sb.from('prepaid_passes').update({ status: 'pending', claimed_student_id: null, claimed_at: null }).eq('id', passId);
+        return showToast('Error', stErr?.message || 'Student not found');
+      }
+      const { error: updErr } = await sb.from('students').update({ remaining_classes: Number(cur.remaining_classes || 0) + addCount }).eq('id', studentId);
+      if (updErr) {
+        await sb.from('prepaid_passes').update({ status: 'pending', claimed_student_id: null, claimed_at: null }).eq('id', passId);
+        return showToast('Error', updErr.message);
+      }
     }
     closeModal('linkPrepaidModal');
     await refreshAdminCoreData();
@@ -4749,7 +4869,10 @@ async function renderAdminFinance() {
     audits = demoDB.audit_logs;
   } else {
     const [pRes, ppRes, auRes] = await Promise.all([
-      sb.from('payment_logs').select('*, students(first_name, family_name)').order('created_at', { ascending: false }).limit(200),
+      sb.from('payment_logs')
+        .select('id, student_id, family_id, venue_name, payer_summary, classes_added, amount_sar, payment_method, received_by_role, received_by_name, handover_status, created_at, students(first_name, family_name)')
+        .order('created_at', { ascending: false })
+        .limit(200),
       sb.from('prepaid_passes').select('*').order('created_at', { ascending: false }).limit(200),
       sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(30)
     ]);
@@ -4770,10 +4893,10 @@ async function renderAdminFinance() {
     document.getElementById('pendingPrepaidList').innerHTML = pendingPrepaid.map(pp => `
       <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="font-extrabold text-xs text-slate-900 truncate notranslate">${pp.first_name} ${pp.family_name}</div>
-          <div class="text-[11px] text-amber-800 font-semibold">+${pp.classes_count} classes &bull; ${(pp.created_at || '').slice(0, 10)}</div>
+          <div class="font-extrabold text-xs text-slate-900 truncate notranslate">${escapeHtml(pp.first_name)} ${escapeHtml(pp.family_name)}</div>
+          <div class="text-[11px] text-amber-800 font-semibold">+${pp.classes_count} classes &bull; ${formatDateRiyadh(pp.created_at)}</div>
         </div>
-        <button type="button" onclick="openLinkPrepaidModal('${pp.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 notranslate">Link</button>
+        <button type="button" onclick="openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 notranslate">Link</button>
       </div>`).join('');
   } else {
     ppSection.classList.add('hidden');
@@ -4782,10 +4905,8 @@ async function renderAdminFinance() {
   const vFilter = document.getElementById('finVenueFilter').value || 'all';
   const pFilter = document.getElementById('finPeriodFilter').value || 'this_month';
 
-  const nowRiyadh = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }));
-  const thisMonthPrefix = `${nowRiyadh.getFullYear()}-${String(nowRiyadh.getMonth() + 1).padStart(2, '0')}`;
-  const lastMDate = new Date(nowRiyadh.getFullYear(), nowRiyadh.getMonth() - 1, 1);
-  const lastMonthPrefix = `${lastMDate.getFullYear()}-${String(lastMDate.getMonth() + 1).padStart(2, '0')}`;
+  const thisMonthPrefix = getRiyadhYearMonth(0);
+  const lastMonthPrefix = getRiyadhYearMonth(-1);
 
   const matchPeriod = (dateStr) => {
     if (pFilter === 'this_month') return (dateStr || '').startsWith(thisMonthPrefix);
@@ -4795,7 +4916,7 @@ async function renderAdminFinance() {
 
   const filteredPayments = cachedPaymentLogs.filter(p => {
     if (vFilter !== 'all' && (p.venue_name || 'Flow Granada') !== vFilter) return false;
-    return matchPeriod((p.created_at || '').slice(0, 10));
+    return matchPeriod(formatDateRiyadh(p.created_at));
   });
   lastFilteredPaymentsForCsv = filteredPayments;
 
@@ -4816,13 +4937,13 @@ async function renderAdminFinance() {
   document.getElementById('totalRevenueBadge').textContent = `${totalRev.toLocaleString()} SAR`;
 
   document.getElementById('finVenueBreakdownList').innerHTML = venues.map(v => {
-    const vPay = cachedPaymentLogs.filter(p => (p.venue_name || 'Flow Granada') === v.name && matchPeriod((p.created_at || '').slice(0, 10)));
+    const vPay = cachedPaymentLogs.filter(p => (p.venue_name || 'Flow Granada') === v.name && matchPeriod(formatDateRiyadh(p.created_at)));
     const vAtt = cachedAllAttLogs.filter(a => a.venue_name === v.name && matchPeriod(a.attended_date));
     const vSum = vPay.reduce((acc, x) => acc + Number(x.amount_sar), 0);
     return `
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
         <div>
-          <div class="font-bold text-xs text-slate-900 notranslate">${v.name}</div>
+          <div class="font-bold text-xs text-slate-900 notranslate">${escapeHtml(v.name)}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">${vAtt.length} check-ins &bull; ${vPay.length} payments</div>
         </div>
         <div class="font-extrabold text-sm text-slate-900 ltr-lock notranslate">${vSum.toLocaleString()} SAR</div>
@@ -4834,18 +4955,18 @@ async function renderAdminFinance() {
         const displayName = p.student_name || p.payer_summary || 'Student';
         const isPrepaid = !p.student_id;
         return `
-          <div onclick="openPaymentDetailModal('${p.id}')" class="cursor-pointer py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between">
+          <div onclick="openPaymentDetailModal('${escapeJsStr(p.id)}')" class="cursor-pointer py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between">
             <div class="min-w-0 pr-2">
               <div class="font-bold text-slate-900 notranslate flex items-center gap-1.5 flex-wrap">
-                <span class="truncate">${displayName}</span>
+                <span class="truncate">${escapeHtml(displayName)}</span>
                 <span class="text-emerald-700">(+${p.classes_added})</span>
                 ${isPrepaid ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">Pre-paid</span>' : ''}
               </div>
-              <div class="text-[11px] text-slate-500 notranslate">${p.venue_name || ''} &bull; Transfer ${p.screenshot_url ? '• [Receipt]' : ''} &bull; ${p.received_by_name || ''}</div>
+              <div class="text-[11px] text-slate-500 notranslate">${escapeHtml(p.venue_name || '')} &bull; Transfer &bull; ${escapeHtml(p.received_by_name || '')}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-extrabold text-slate-900 ltr-lock notranslate">${Number(p.amount_sar).toLocaleString()} SAR</div>
-              <div class="text-[10px] text-slate-400 font-mono ltr-lock">${(p.created_at || '').slice(0, 10)}</div>
+              <div class="text-[10px] text-slate-400 font-mono ltr-lock">${formatDateRiyadh(p.created_at)}</div>
             </div>
           </div>`;
       }).join('')
@@ -4854,7 +4975,7 @@ async function renderAdminFinance() {
   document.getElementById('adminAuditLogsList').innerHTML = audits.length
     ? audits.map(a => `
       <div class="py-2 flex items-center justify-between">
-        <div><strong>${a.actor_name}</strong>: ${a.action_type} (${a.student_name}) - <span class="text-slate-500">${a.reason || ''}</span></div>
+        <div><strong>${escapeHtml(a.actor_name)}</strong>: ${escapeHtml(a.action_type)} (${escapeHtml(a.student_name)}) - <span class="text-slate-500">${escapeHtml(a.reason || '')}</span></div>
         <span class="font-bold ${a.delta_classes > 0 ? 'text-emerald-600' : 'text-rose-600'} ltr-lock">${a.delta_classes > 0 ? '+' : ''}${a.delta_classes}</span>
       </div>`).join('')
     : '<p class="py-2 text-slate-400">No adjustments recorded.</p>';
@@ -4864,7 +4985,7 @@ function exportFinanceCSV() {
   if (!lastFilteredPaymentsForCsv.length) return showToast('No Data', 'No payment records to export');
   const headers = ['Date', 'Student / Participants', 'Venue', 'Classes Added', 'Amount (SAR)', 'Method', 'Recorded By'];
   const rows = lastFilteredPaymentsForCsv.map(p => [
-    (p.created_at || '').slice(0, 10),
+    formatDateRiyadh(p.created_at),
     `"${(p.student_name || p.payer_summary || '').replace(/"/g, '""')}"`,
     `"${(p.venue_name || '').replace(/"/g, '""')}"`,
     p.classes_added,
@@ -4883,38 +5004,52 @@ function exportFinanceCSV() {
   showToast('Exported', 'CSV downloaded');
 }
 
-function openPaymentDetailModal(paymentId) {
+async function openPaymentDetailModal(paymentId) {
   const p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
   if (!p) return;
   const canVoid = isOwnerOrCoOwner();
-  const linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(p.id));
+  let linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(p.id));
+  if (!IS_DEMO && !p.student_id) {
+    const { data: freshPp } = await sb.from('prepaid_passes').select('*').eq('payment_log_id', p.id);
+    if (freshPp) linkedPrepaid = freshPp;
+  }
   const breakdownHtml = linkedPrepaid.length
     ? `<div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200 space-y-1.5">
         <div class="font-bold text-amber-950 text-[11px]">Participant Breakdown:</div>
         ${linkedPrepaid.map(pp => `
           <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-100">
-            <span class="font-bold text-slate-900 notranslate">${pp.first_name} ${pp.family_name} (+${pp.classes_count})</span>
+            <span class="font-bold text-slate-900 notranslate">${escapeHtml(pp.first_name)} ${escapeHtml(pp.family_name)} (+${pp.classes_count})</span>
             ${pp.status === 'claimed'
               ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Claimed</span>'
-              : `<button type="button" onclick="closeModal('paymentDetailModal'); openLinkPrepaidModal('${pp.id}')" class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">Pending (Link)</button>`}
+              : `<button type="button" onclick="closeModal('paymentDetailModal'); openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">Pending (Link)</button>`}
           </div>`).join('')}
       </div>`
     : '';
 
   document.getElementById('paymentDetailBody').innerHTML = `
     <div class="bg-slate-50 p-3.5 rounded-xl space-y-1.5 border border-slate-200">
-      <div><strong>Member(s):</strong> ${p.student_name || p.payer_summary || '-'}</div>
-      <div><strong>Venue:</strong> ${p.venue_name || '-'}</div>
+      <div><strong>Member(s):</strong> ${escapeHtml(p.student_name || p.payer_summary || '-')}</div>
+      <div><strong>Venue:</strong> ${escapeHtml(p.venue_name || '-')}</div>
       <div><strong>Amount:</strong> <span class="ltr-lock font-bold">${Number(p.amount_sar).toLocaleString()} SAR (+${p.classes_added} classes)</span></div>
       <div><strong>Method:</strong> Bank Transfer</div>
-      <div><strong>Recorded By:</strong> ${p.received_by_name || '-'}</div>
-      <div><strong>Date:</strong> <span class="ltr-lock">${(p.created_at || '').slice(0, 16).replace('T', ' ')}</span></div>
+      <div><strong>Recorded By:</strong> ${escapeHtml(p.received_by_name || '-')}</div>
+      <div><strong>Date (Riyadh):</strong> <span class="ltr-lock">${formatDateTimeRiyadh(p.created_at)}</span></div>
     </div>
     ${breakdownHtml}
-    ${p.screenshot_url ? `<div><div class="font-bold text-slate-700 mb-1.5">Bank Transfer Screenshot:</div><img src="${p.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>` : ''}
-    ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${p.id}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs notranslate">Cancel Payment & Deduct Passes</button>` : ''}
+    <div id="paymentDetailReceiptBox">${IS_DEMO && p.screenshot_url ? `<div><div class="font-bold text-slate-700 mb-1.5">Bank Transfer Screenshot:</div><img src="${p.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>` : (!IS_DEMO ? '<p class="text-[11px] text-slate-400">Checking receipt image...</p>' : '')}</div>
+    ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs notranslate">Cancel Payment & Deduct Passes</button>` : ''}
   `;
   openModal('paymentDetailModal');
+
+  if (!IS_DEMO) {
+    const { data: imgRow } = await sb.from('payment_logs').select('screenshot_url').eq('id', p.id).maybeSingle();
+    const box = document.getElementById('paymentDetailReceiptBox');
+    if (box) {
+      box.innerHTML = imgRow?.screenshot_url
+        ? `<div><div class="font-bold text-slate-700 mb-1.5">Bank Transfer Screenshot:</div><img src="${imgRow.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>`
+        : '';
+    }
+  }
 }
 
 async function voidPaymentRecord(paymentId) {
@@ -4931,9 +5066,8 @@ async function voidPaymentRecord(paymentId) {
 
   isBusyAction = true;
   try {
-    const linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(paymentId));
-
     if (IS_DEMO) {
+      const linkedPrepaid = demoDB.prepaid_passes.filter(pp => String(pp.payment_log_id) === String(paymentId));
       demoDB.payment_logs = demoDB.payment_logs.filter(x => String(x.id) !== String(paymentId));
       if (p.student_id) {
         const st = demoDB.students.find(x => String(x.id) === String(p.student_id));
@@ -4950,19 +5084,22 @@ async function voidPaymentRecord(paymentId) {
       demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Cancel Payment', student_name: p.student_name || p.payer_summary || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR`, created_at: new Date().toISOString() });
     } else {
       if (p.student_id) {
-        const [, { data: st }] = await Promise.all([
-          sb.from('payment_logs').delete().eq('id', paymentId),
-          sb.from('students').select('remaining_classes').eq('id', p.student_id).single()
-        ]);
-        await sb.from('students').update({ remaining_classes: Math.max(0, (st?.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id);
+        const { data: st } = await sb.from('students').select('remaining_classes').eq('id', p.student_id).single();
+        const { error: delErr } = await sb.from('payment_logs').delete().eq('id', paymentId);
+        if (delErr) return showToast('Error', delErr.message);
+        if (st) await sb.from('students').update({ remaining_classes: Math.max(0, Number(st.remaining_classes || 0) - Number(p.classes_added)) }).eq('id', p.student_id);
       } else {
-        for (const pp of linkedPrepaid) {
+        const { data: freshLinked, error: ppFetchErr } = await sb.from('prepaid_passes').select('*').eq('payment_log_id', paymentId);
+        if (ppFetchErr) return showToast('Error', ppFetchErr.message);
+        for (const pp of (freshLinked || [])) {
           if (pp.status === 'claimed' && pp.claimed_student_id) {
             const { data: st } = await sb.from('students').select('remaining_classes').eq('id', pp.claimed_student_id).single();
-            if (st) await sb.from('students').update({ remaining_classes: Math.max(0, st.remaining_classes - Number(pp.classes_count)) }).eq('id', pp.claimed_student_id);
+            if (st) await sb.from('students').update({ remaining_classes: Math.max(0, Number(st.remaining_classes || 0) - Number(pp.classes_count)) }).eq('id', pp.claimed_student_id);
           }
         }
-        await sb.from('payment_logs').delete().eq('id', paymentId);
+        await sb.from('prepaid_passes').delete().eq('payment_log_id', paymentId);
+        const { error: delErr } = await sb.from('payment_logs').delete().eq('id', paymentId);
+        if (delErr) return showToast('Error', delErr.message);
       }
       await sb.from('audit_logs').insert({ actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Cancel Payment', student_name: p.student_name || p.payer_summary || 'Student', delta_classes: -Number(p.classes_added), reason: `Voided ${p.amount_sar} SAR` });
     }
@@ -5004,6 +5141,7 @@ async function renderAdminSettings() {
         <div class="flex items-center gap-1.5 flex-wrap shrink-0">
           ${strictOwner && isRegularCoach ? `<button type="button" onclick="toggleCoachCanEditStudents('${c.id}', ${canEditFlag})" class="px-2 py-1 rounded-lg border text-[11px] font-bold notranslate ${canEditFlag ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-600'}">Can Edit Students: ${canEditFlag ? 'ON' : 'OFF'}</button>` : ''}
           ${strictOwner && !isRowOwner ? `<button type="button" onclick="toggleCoachCoOwnerRole('${c.id}', '${c.role || 'coach'}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold notranslate">${c.role === 'co_owner' ? 'Set Coach' : 'Set Co-Owner'}</button>` : ''}
+          ${strictOwner && !isRowOwner ? `<button type="button" onclick="resetStaffCoachPassword('${escapeJsStr(c.email)}', '${escapeJsStr(c.first_name)}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold notranslate">Reset PW</button>` : ''}
           ${canEdit ? `<button type="button" onclick="openCoachModalById('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold notranslate">Edit</button>` : ''}
           ${strictOwner && !isRowOwner ? `<button type="button" onclick="deleteStaffCoach('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold notranslate">Delete</button>` : ''}
         </div>
@@ -5279,7 +5417,6 @@ function openAddNoticeModal() {
   clearAllFormErrors('addNoticeModal', 'publishNoticeError');
   document.getElementById('noticeTitle').value = '';
   document.getElementById('noticeBodyEn').value = '';
-  document.getElementById('noticeBodyAr').value = '';
   openModal('addNoticeModal');
 }
 
@@ -5290,7 +5427,7 @@ async function addNotice() {
   const bodyEl = document.getElementById('noticeBodyEn');
   const title = titleEl.value.trim();
   const body_en = bodyEl.value.trim();
-  const body_ar = document.getElementById('noticeBodyAr').value.trim();
+  const body_ar = '';
   const invalid = [];
   if (!title) invalid.push(titleEl);
   if (!body_en) invalid.push(bodyEl);
@@ -5353,10 +5490,17 @@ function switchView(view) {
 }
 
 function logout() {
+  if (!IS_DEMO && currentStaffToken) {
+    const tok = currentStaffToken;
+    sb.rpc('staff_logout', { p_token: tok }).catch(() => {});
+  }
   currentFamily = null;
   currentAdmin = null;
+  currentStaffToken = null;
   localStorage.removeItem('judoSavedFamily');
   document.getElementById('headerBellBtn').classList.add('hidden');
+  const firstAlert = document.getElementById('firstLoginPwAlert');
+  if (firstAlert) firstAlert.classList.add('hidden');
   switchView('login');
   renderPublicHome();
 }
