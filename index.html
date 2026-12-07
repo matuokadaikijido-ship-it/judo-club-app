@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>JAPAN JUDO CLUB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -113,6 +116,7 @@
           </div>
           <button id="memberLoginSubmitBtn" type="button" onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
           <p id="memberLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+          <p class="text-[11px] text-slate-400 text-center leading-relaxed" data-i18n="forgot_pin_hint">Forgot your 4-digit PIN? Please ask a coach to reset it.</p>
         </div>
 
         <div class="pt-2 border-t border-slate-100 flex justify-end">
@@ -1189,6 +1193,10 @@
         <input id="payAmountSar" type="number" oninput="normalizeNumericInput(this)" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
     </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="payment_note_label">Note (Optional)</label>
+      <input id="payNoteInput" type="text" data-i18n-placeholder="payment_note_placeholder" placeholder="e.g. Parent bank name, sibling discount..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-slate-900" />
+    </div>
     <div id="transferScreenshotBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Screenshot</label>
       <input id="payReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
@@ -1233,6 +1241,10 @@
       <select id="prepaidVenueSelect" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
     </div>
 
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="payment_note_label">Note (Optional)</label>
+      <input id="prepaidNoteInput" type="text" data-i18n-placeholder="payment_note_placeholder" placeholder="e.g. Parent bank name, sibling discount..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-slate-900" />
+    </div>
     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Screenshot</label>
       <input id="prepaidReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
@@ -1435,14 +1447,24 @@
   </div>
 </div>
 
-<div id="pwaModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+<div id="pwaModal" class="hidden fixed inset-0 bg-slate-950/75 z-[65] flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <h3 class="font-bold text-base text-slate-900" data-i18n="pwa_guide_title">Add to Home Screen</h3>
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+      <div class="flex items-center gap-2.5">
+        <img src="./icon-192.png" alt="JAPAN JUDO CLUB" class="w-9 h-9 rounded-xl shadow-sm border border-slate-200 shrink-0" />
+        <div>
+          <h3 class="font-bold text-base text-slate-900 leading-tight" data-i18n="pwa_guide_title">Add to Home Screen</h3>
+          <p class="text-[11px] text-slate-500" data-i18n="pwa_modal_sub">Open like an app in 1 tap at the dojo</p>
+        </div>
+      </div>
       <button type="button" onclick="closeModal('pwaModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
+    <button id="pwaNativeInstallBtn" type="button" onclick="triggerNativePwaInstall()" class="hidden w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs shadow-sm transition" data-i18n="pwa_install_now_btn">+ Add to Home Screen Now</button>
     <div id="pwaGuideContent" class="space-y-3 text-xs text-slate-700 leading-relaxed"></div>
-    <button type="button" onclick="closeModal('pwaModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs" data-i18n="close_btn">Close</button>
+    <div class="flex items-center gap-2 pt-1">
+      <button type="button" onclick="neverShowPwaPrompt()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-xl text-xs transition" data-i18n="pwa_never_btn">Don't Show Again</button>
+      <button type="button" onclick="closeModal('pwaModal')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition" data-i18n="pwa_later_btn">Later</button>
+    </div>
   </div>
 </div>
 
@@ -1468,7 +1490,11 @@ const SUPABASE_URL = "https://zkzbyuplvjjwdtykcnbl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpremJ5dXBsdmpqd2R0eWtjbmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDUwMTIsImV4cCI6MjExMTYyMTAxMn0.5X_w093LsMOgZ5_8oo7ixGSITxtoqkUS2gyv8HX_vks";
 
 const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
-const sb = IS_DEMO ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+function createSbClient(headers = {}) {
+  if (IS_DEMO) return null;
+  return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers } });
+}
+let sb = createSbClient();
 
 const OWNER_EMAIL = 'matuokadaikijido@gmail.com';
 const DEMO_STAFF_CREDS = {};
@@ -1477,7 +1503,79 @@ let currentLang = 'en';
 let currentFamily = null;
 let currentAdmin = null;
 let currentStaffToken = null;
+let currentMemberToken = null;
+let deferredPwaPrompt = null;
 let prepaidAmountManuallyEdited = false;
+
+function applySessionHeaders() {
+  if (IS_DEMO) return;
+  const headers = {};
+  if (currentStaffToken) headers['x-staff-token'] = currentStaffToken;
+  if (currentMemberToken) headers['x-member-token'] = currentMemberToken;
+  sb = createSbClient(headers);
+}
+
+function isRunningStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function maybeShowPwaPrompt() {
+  if (isRunningStandalone()) return;
+  if (localStorage.getItem('pwaPromptNever') === '1') return;
+  const isMobileLike = window.innerWidth < 1024 || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  if (!isMobileLike) return;
+  const installBtn = document.getElementById('pwaNativeInstallBtn');
+  if (installBtn) installBtn.classList.toggle('hidden', !deferredPwaPrompt);
+  openModal('pwaModal');
+}
+
+function neverShowPwaPrompt() {
+  localStorage.setItem('pwaPromptNever', '1');
+  localStorage.setItem('pwaBannerDismissed', '1');
+  const pb = document.getElementById('pwaBanner');
+  if (pb) pb.classList.add('hidden');
+  closeModal('pwaModal');
+}
+
+async function triggerNativePwaInstall() {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  const choice = await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+  const installBtn = document.getElementById('pwaNativeInstallBtn');
+  if (installBtn) installBtn.classList.add('hidden');
+  if (choice?.outcome === 'accepted') {
+    neverShowPwaPrompt();
+    showToast('Added!', currentLang === 'ja' ? 'ホーム画面に追加されました' : 'Added to Home Screen');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const installBtn = document.getElementById('pwaNativeInstallBtn');
+  if (installBtn) installBtn.classList.remove('hidden');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPwaPrompt = null;
+  neverShowPwaPrompt();
+});
+
+async function uploadImageToStorage(bucket, dataUrl) {
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) return dataUrl || '';
+  if (IS_DEMO) return dataUrl;
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  const randId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+    ? window.crypto.randomUUID()
+    : `${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+  const filePath = `${randId}.jpg`;
+  const { error } = await sb.storage.from(bucket).upload(filePath, blob, { contentType: 'image/jpeg', upsert: false });
+  if (error) throw new Error(error.message);
+  const { data } = sb.storage.from(bucket).getPublicUrl(filePath);
+  return data.publicUrl;
+}
 let selectedCheckinStudents = [];
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
@@ -1522,11 +1620,10 @@ async function claimPrepaidPassesForStudents(createdStudents) {
   if (!createdStudents || !createdStudents.length) return 0;
   let totalClaimedClasses = 0;
 
-  for (const st of createdStudents) {
-    const norm = normalizeNameForMatch(st.first_name, st.family_name);
-    if (!norm) continue;
-
-    if (IS_DEMO) {
+  if (IS_DEMO) {
+    for (const st of createdStudents) {
+      const norm = normalizeNameForMatch(st.first_name, st.family_name);
+      if (!norm) continue;
       const matches = demoDB.prepaid_passes.filter(p => p.status === 'pending' && p.normalized_name === norm);
       if (matches.length) {
         const addCount = matches.reduce((acc, m) => acc + Number(m.classes_count || 0), 0);
@@ -1538,25 +1635,15 @@ async function claimPrepaidPassesForStudents(createdStudents) {
         });
         totalClaimedClasses += addCount;
       }
-    } else {
-      const { data: claimedRows, error: claimErr } = await sb
-        .from('prepaid_passes')
-        .update({ status: 'claimed', claimed_student_id: st.id, claimed_at: new Date().toISOString() })
-        .eq('normalized_name', norm)
-        .eq('status', 'pending')
-        .select();
-
-      if (!claimErr && claimedRows && claimedRows.length) {
-        const addCount = claimedRows.reduce((acc, m) => acc + Number(m.classes_count || 0), 0);
-        const { data: freshSt } = await sb.from('students').select('remaining_classes').eq('id', st.id).single();
-        const newRem = Number(freshSt?.remaining_classes ?? st.remaining_classes ?? 0) + addCount;
-        await sb.from('students').update({ remaining_classes: newRem }).eq('id', st.id);
-        st.remaining_classes = newRem;
-        totalClaimedClasses += addCount;
-      }
     }
+    return totalClaimedClasses;
   }
-  return totalClaimedClasses;
+
+  const ids = createdStudents.map(s => s.id).filter(Boolean);
+  if (!ids.length) return 0;
+  const { data, error } = await sb.rpc('claim_prepaid_passes_for_students', { p_student_ids: ids });
+  if (error) return 0;
+  return Number(data || 0);
 }
 
 function closeGiantSuccessAndClearQr() {
@@ -1567,6 +1654,7 @@ function closeGiantSuccessAndClearQr() {
   if (window.location.search) {
     window.history.replaceState({}, document.title, window.location.pathname);
   }
+  setTimeout(() => maybeShowPwaPrompt(), 350);
 }
 
 function setButtonLoading(btnId, loading, loadingLabel = 'Saving...') {
@@ -1831,6 +1919,10 @@ const i18n = {
     staff_login_title: "Staff / Coach Login", email_label: "Email", password_label: "Password", staff_login_btn: "Log In",
     add_member_btn: "Add", update_pin_btn: "Update PIN", publish_btn: "Publish", add_notice_btn: "Add Notice",
     bank_transfer_only: "Bank Transfer Only", export_csv_btn: "Export CSV",
+    forgot_pin_hint: "Forgot your 4-digit PIN? Please ask a coach to reset it.",
+    payment_note_label: "Note (Optional)", payment_note_placeholder: "e.g. Parent bank name, sibling discount...",
+    pwa_modal_sub: "Open like an app in 1 tap at the dojo", pwa_install_now_btn: "+ Add to Home Screen Now",
+    pwa_never_btn: "Don't Show Again", pwa_later_btn: "Later",
     first_login_pw_alert: "First-time login detected. Please set your own strong password below. Once updated, the initial password can no longer be used.",
     child_upcoming_sched: "Upcoming Classes for This Category", child_att_dates: "Attendance History (Dates)",
     qr_print_hint: "Display at the venue entrance. Scanning unlocks the check-in button.",
@@ -1927,6 +2019,10 @@ const i18n = {
     staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード", staff_login_btn: "ログイン",
     add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する", add_notice_btn: "お知らせを追加",
     bank_transfer_only: "銀行振込のみ", export_csv_btn: "CSV出力",
+    forgot_pin_hint: "4桁PINを忘れた場合は、コーチにお声がけください（再設定できます）。",
+    payment_note_label: "メモ（任意）", payment_note_placeholder: "例：保護者名義で振込、兄弟割引など...",
+    pwa_modal_sub: "ホーム画面に追加すると、道場で1タップですぐ開けます", pwa_install_now_btn: "+ 今すぐホーム画面に追加",
+    pwa_never_btn: "もう表示しない", pwa_later_btn: "あとで",
     first_login_pw_alert: "初回ログインです。セキュリティのため下のフォームから新しいパスワードを設定してください（設定後は初期パスワードではログインできなくなります）。",
     child_upcoming_sched: "このカテゴリーの直近スケジュール", child_att_dates: "過去の出席日一覧",
     qr_print_hint: "練習場所の受付に掲示してください。読み取るとこの会場固定の出席画面が開きます。",
@@ -2036,7 +2132,7 @@ function bindDesktopLoginEnterKeys() {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-  if (localStorage.getItem('pwaBannerDismissed') === '1') {
+  if (isRunningStandalone() || localStorage.getItem('pwaBannerDismissed') === '1' || localStorage.getItem('pwaPromptNever') === '1') {
     const pb = document.getElementById('pwaBanner');
     if (pb) pb.classList.add('hidden');
   }
@@ -2051,36 +2147,36 @@ window.addEventListener('DOMContentLoaded', async () => {
   bindDesktopLoginEnterKeys();
   setLang(localStorage.getItem('judoLang') || 'en');
 
-  const savedFam = localStorage.getItem('judoSavedFamily');
-  if (savedFam) {
+  // Remove legacy insecure localStorage entry if present
+  localStorage.removeItem('judoSavedFamily');
+
+  const savedToken = localStorage.getItem('judoMemberToken');
+  if (savedToken) {
     try {
-      const parsed = JSON.parse(savedFam);
       if (IS_DEMO) {
-        const found = demoDB.families.find(f => String(f.id) === String(parsed.id) && f.pin_code === parsed.pin_code);
+        const found = demoDB.families.find(f => String(f.id) === String(savedToken));
         if (found) {
           currentFamily = found;
+          currentMemberToken = savedToken;
           await enterMemberDashboard();
           if (IS_QR_MODE) openFamilyCheckinModal();
           return;
         }
-        localStorage.removeItem('judoSavedFamily');
+        localStorage.removeItem('judoMemberToken');
       } else {
-        const { data: freshFam, error } = await sb
-          .from('families')
-          .select('*')
-          .eq('id', parsed.id)
-          .eq('pin_code', parsed.pin_code)
-          .maybeSingle();
-        if (!error && freshFam) {
-          currentFamily = freshFam;
-          localStorage.setItem('judoSavedFamily', JSON.stringify(freshFam));
+        const { data: res, error } = await sb.rpc('member_verify_session', { p_token: savedToken });
+        if (!error && res?.ok && res?.family) {
+          currentFamily = res.family;
+          currentMemberToken = savedToken;
+          currentStaffToken = null;
+          applySessionHeaders();
           await enterMemberDashboard();
           if (IS_QR_MODE) openFamilyCheckinModal();
           return;
         }
-        localStorage.removeItem('judoSavedFamily');
+        localStorage.removeItem('judoMemberToken');
       }
-    } catch (e) { localStorage.removeItem('judoSavedFamily'); }
+    } catch (e) { localStorage.removeItem('judoMemberToken'); }
   }
   await renderPublicHome();
 });
@@ -2464,11 +2560,11 @@ async function registerNewFamily() {
   isBusyAction = true;
   setButtonLoading('regSubmitBtn', true, 'Saving...');
   try {
-    let createdStudents = [];
+    let claimedCount = 0;
     if (IS_DEMO) {
       const fam = { id: 'f_' + Date.now(), parent_first_name, parent_family_name, phone, pin_code };
       demoDB.families.push(fam);
-      createdStudents = studentRows.map((s, idx) => {
+      const createdStudents = studentRows.map((s, idx) => {
         const stObj = {
           id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
           contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
@@ -2477,24 +2573,36 @@ async function registerNewFamily() {
         return stObj;
       });
       currentFamily = fam;
+      currentMemberToken = fam.id;
+      claimedCount = await claimPrepaidPassesForStudents(createdStudents);
     } else {
-      const { data: fam, error } = await sb.from('families').insert({ parent_first_name, parent_family_name, phone, pin_code }).select().single();
-      if (error) return triggerFormValidationError('regSubmitBtn', 'regFormError', error.message, [phoneEl]);
-      const { data: insertedSt, error: stErr } = await sb.from('students').insert(studentRows.map(s => ({
-        family_id: fam.id, first_name: s.first_name, family_name: s.family_name, contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
-      }))).select();
-      if (stErr) return triggerFormValidationError('regSubmitBtn', 'regFormError', stErr.message);
-      createdStudents = insertedSt || [];
-      currentFamily = fam;
+      const { data: res, error } = await sb.rpc('member_register', {
+        p_parent_first: parent_first_name,
+        p_parent_family: parent_family_name,
+        p_phone: phone,
+        p_pin: pin_code,
+        p_students: studentRows,
+        p_venue_id: defVenue
+      });
+      if (error || !res?.ok || !res?.family) {
+        return triggerFormValidationError('regSubmitBtn', 'regFormError', error?.message || res?.error || 'Registration failed.', [phoneEl]);
+      }
+      currentFamily = res.family;
+      currentMemberToken = res.token;
+      currentStaffToken = null;
+      applySessionHeaders();
+      claimedCount = Number(res.claimed_classes || 0);
     }
 
-    const claimedCount = await claimPrepaidPassesForStudents(createdStudents);
-
-    localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
+    localStorage.setItem('judoMemberToken', currentMemberToken);
     closeModal('registerFamilyModal');
     await enterMemberDashboard();
     if (claimedCount > 0) showToast('Pre-paid Pass Applied!', `+${claimedCount} classes credited`);
-    if (IS_QR_MODE) openFamilyCheckinModal();
+    if (IS_QR_MODE) {
+      openFamilyCheckinModal();
+    } else {
+      setTimeout(() => maybeShowPwaPrompt(), 450);
+    }
   } finally {
     setButtonLoading('regSubmitBtn', false);
     isBusyAction = false;
@@ -2517,17 +2625,22 @@ async function handleMemberLogin() {
   isBusyAction = true;
   setButtonLoading('memberLoginSubmitBtn', true, 'Logging in...');
   try {
-    let fam = null;
-    if (IS_DEMO) fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
-    else {
-      const { data, error } = await sb.from('families').select('*').eq('phone', phone).eq('pin_code', pin).maybeSingle();
+    if (IS_DEMO) {
+      const fam = demoDB.families.find(f => f.phone === phone && f.pin_code === pin);
+      if (!fam) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_login_failed'), [phoneEl, pinEl]);
+      currentFamily = fam;
+      currentMemberToken = fam.id;
+    } else {
+      const { data: res, error } = await sb.rpc('member_login', { p_phone: phone, p_pin: pin });
       if (error) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', error.message);
-      fam = data;
+      if (!res?.ok || !res?.family) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_login_failed'), [phoneEl, pinEl]);
+      currentFamily = res.family;
+      currentMemberToken = res.token;
+      currentStaffToken = null;
+      applySessionHeaders();
     }
-    if (!fam) return triggerFormValidationError('memberLoginSubmitBtn', 'memberLoginError', t('err_login_failed'), [phoneEl, pinEl]);
 
-    currentFamily = fam;
-    localStorage.setItem('judoSavedFamily', JSON.stringify(fam));
+    localStorage.setItem('judoMemberToken', currentMemberToken);
     await enterMemberDashboard();
     if (IS_QR_MODE) openFamilyCheckinModal();
   } finally {
@@ -2760,14 +2873,12 @@ async function submitSeparateAccount() {
       demoDB.attendance_logs.filter(l => String(l.student_id) === String(studentId)).forEach(l => l.family_id = newFam.id);
       demoDB.payment_logs.filter(p => String(p.student_id) === String(studentId)).forEach(p => p.family_id = newFam.id);
     } else {
-      const { data: st } = await sb.from('students').select('*').eq('id', studentId).single();
-      const { data: newFam, error } = await sb.from('families').insert({ parent_first_name: st.first_name, parent_family_name: st.family_name || '', phone, pin_code }).select().single();
-      if (error) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error.message, [phoneEl]);
-      await Promise.all([
-        sb.from('students').update({ family_id: newFam.id, contact_phone: phone }).eq('id', studentId),
-        sb.from('attendance_logs').update({ family_id: newFam.id }).eq('student_id', studentId),
-        sb.from('payment_logs').update({ family_id: newFam.id }).eq('student_id', studentId)
-      ]);
+      const { data: res, error } = await sb.rpc('separate_student_account', {
+        p_student_id: studentId,
+        p_phone: phone,
+        p_pin: pin_code
+      });
+      if (error || !res?.ok) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error?.message || res?.error || 'Transfer failed.', [phoneEl]);
     }
 
     closeModal('separateAccountModal');
@@ -3187,8 +3298,13 @@ async function updateFamilyPin() {
       const { error } = await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id);
       if (error) return triggerFormValidationError('updatePinBtn', 'updatePinError', error.message);
       currentFamily.pin_code = newPin;
+      const { data: reLogin } = await sb.rpc('member_login', { p_phone: currentFamily.phone, p_pin: newPin });
+      if (reLogin?.ok && reLogin?.token) {
+        currentMemberToken = reLogin.token;
+        applySessionHeaders();
+        localStorage.setItem('judoMemberToken', currentMemberToken);
+      }
     }
-    localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
     closeModal('changePinModal');
     showToast('PIN Updated', 'Saved');
   } finally {
@@ -3246,7 +3362,6 @@ async function saveSelfProfile() {
       if (error) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error.message);
       Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
     }
-    localStorage.setItem('judoSavedFamily', JSON.stringify(currentFamily));
     closeModal('editSelfProfileModal');
     await renderMemberDashboard();
     showToast('Updated', 'Contact details saved');
@@ -3305,6 +3420,8 @@ async function handleStaffLogin() {
 
       const coachRow = res.coach;
       currentStaffToken = res.token || null;
+      currentMemberToken = null;
+      applySessionHeaders();
       isFirstLogin = Boolean(res.first_login);
       currentAdmin = {
         ...coachRow,
@@ -4415,7 +4532,7 @@ async function saveEditedSchedule() {
       const idx = demoDB.schedules.findIndex(x => String(x.id) === String(id));
       if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type, updated_at: nowIso };
     } else {
-      const { error } = await sb.from('schedules').update({ event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type }).eq('id', id);
+      const { error } = await sb.from('schedules').update({ event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type, updated_at: nowIso }).eq('id', id);
       if (error) return triggerFormValidationError('saveEditSchedBtn', 'saveEditSchedError', error.message);
     }
 
@@ -4448,7 +4565,7 @@ async function cancelScheduleWithNotify(schedId) {
     const nowIso = new Date().toISOString();
 
     if (IS_DEMO) { s.status_type = 'cancelled'; s.updated_at = nowIso; }
-    else await sb.from('schedules').update({ status_type: 'cancelled' }).eq('id', schedId);
+    else await sb.from('schedules').update({ status_type: 'cancelled', updated_at: nowIso }).eq('id', schedId);
     await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
     await renderAdminSchedules();
     showToast('Cancelled', 'Members notified');
@@ -4470,7 +4587,7 @@ async function undoCancelSchedule(schedId) {
     if (IS_DEMO) {
       const s = demoDB.schedules.find(x => String(x.id) === String(schedId));
       if (s) { s.status_type = 'normal'; s.updated_at = nowIso; }
-    } else await sb.from('schedules').update({ status_type: 'normal' }).eq('id', schedId);
+    } else await sb.from('schedules').update({ status_type: 'normal', updated_at: nowIso }).eq('id', schedId);
     await removeScheduleAnnouncementAndBell(schedId);
     await renderAdminSchedules();
     showToast('Restored', 'Class restored & notice removed');
@@ -4561,6 +4678,8 @@ function openPaymentModal(studentId, studentName) {
   document.getElementById('payStudentName').textContent = studentName;
   document.getElementById('payClassesCount').value = 10;
   document.getElementById('payAmountSar').value = 1500;
+  const noteEl = document.getElementById('payNoteInput');
+  if (noteEl) noteEl.value = '';
   document.getElementById('payScreenshotData').value = '';
   const fileInp = document.getElementById('payReceiptFileInput');
   if (fileInp) fileInp.value = '';
@@ -4603,8 +4722,17 @@ async function submitPayment() {
     const studentId = document.getElementById('payStudentId').value;
     const classes_added = parseInt(document.getElementById('payClassesCount').value, 10) || 10;
     const amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
+    const note = (document.getElementById('payNoteInput')?.value || '').trim();
     const payment_method = 'Transfer';
-    const screenshot_url = document.getElementById('payScreenshotData').value || '';
+    const rawScreenshot = document.getElementById('payScreenshotData').value || '';
+    let screenshot_url = '';
+    if (rawScreenshot) {
+      try { screenshot_url = await uploadImageToStorage('payment-receipts', rawScreenshot); }
+      catch (upErr) {
+        if (errEl) { errEl.textContent = `Upload Error: ${upErr.message}`; errEl.classList.remove('hidden'); }
+        return;
+      }
+    }
     const venues = await getVenues();
 
     if (IS_DEMO) {
@@ -4613,7 +4741,7 @@ async function submitPayment() {
       st.remaining_classes += classes_added;
       demoDB.payment_logs.unshift({
         id: 'p_' + Date.now(), student_id: studentId, family_id: st.family_id, venue_name: vName, student_name: st.first_name,
-        classes_added, amount_sar, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
+        classes_added, amount_sar, note, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
         handover_status: 'not_required', created_at: new Date().toISOString()
       });
     } else {
@@ -4624,7 +4752,7 @@ async function submitPayment() {
       }
       const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
       const { data: payRow, error: pErr } = await sb.from('payment_logs').insert({
-        student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, payment_method, screenshot_url,
+        student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, note: note || null, payment_method, screenshot_url,
         received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
       }).select('id').single();
       if (pErr) {
@@ -4655,6 +4783,8 @@ async function openPrepaidModal() {
   document.getElementById('prepaidStudentInputs').innerHTML = '';
   document.getElementById('prepaidClassesEach').value = 10;
   document.getElementById('prepaidTotalAmount').value = 1500;
+  const noteEl = document.getElementById('prepaidNoteInput');
+  if (noteEl) noteEl.value = '';
   addPrepaidStudentRow(true);
   document.getElementById('prepaidScreenshotData').value = '';
   const fInp = document.getElementById('prepaidReceiptFileInput');
@@ -4712,8 +4842,9 @@ async function submitPrepaidPayment() {
 
   const classesEach = parseInt(document.getElementById('prepaidClassesEach').value, 10) || 10;
   const totalAmount = parseFloat(document.getElementById('prepaidTotalAmount').value) || 0;
+  const note = (document.getElementById('prepaidNoteInput')?.value || '').trim();
   const venueId = document.getElementById('prepaidVenueSelect').value;
-  const screenshot_url = document.getElementById('prepaidScreenshotData').value || '';
+  const rawScreenshot = document.getElementById('prepaidScreenshotData').value || '';
   const venues = await getVenues();
   const vName = venues.find(v => String(v.id) === String(venueId))?.name || 'Flow Granada';
 
@@ -4723,11 +4854,18 @@ async function submitPrepaidPayment() {
   isBusyAction = true;
   setButtonLoading('submitPrepaidBtn', true, 'Saving...');
   try {
+    let screenshot_url = '';
+    if (rawScreenshot) {
+      try { screenshot_url = await uploadImageToStorage('payment-receipts', rawScreenshot); }
+      catch (upErr) {
+        return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', `Upload Error: ${upErr.message}`);
+      }
+    }
     if (IS_DEMO) {
       const payId = 'p_' + Date.now();
       demoDB.payment_logs.unshift({
         id: payId, student_id: null, family_id: null, venue_name: vName, payer_summary,
-        classes_added: totalClasses, amount_sar: totalAmount, payment_method: 'Transfer', screenshot_url,
+        classes_added: totalClasses, amount_sar: totalAmount, note, payment_method: 'Transfer', screenshot_url,
         received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
         handover_status: 'not_required', created_at: new Date().toISOString()
       });
@@ -4742,7 +4880,7 @@ async function submitPrepaidPayment() {
     } else {
       const { data: payRow, error: payErr } = await sb.from('payment_logs').insert({
         student_id: null, family_id: null, venue_name: vName, payer_summary,
-        classes_added: totalClasses, amount_sar: totalAmount, payment_method: 'Transfer', screenshot_url,
+        classes_added: totalClasses, amount_sar: totalAmount, note: note || null, payment_method: 'Transfer', screenshot_url,
         received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
       }).select().single();
       if (payErr) return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', payErr.message);
@@ -4870,7 +5008,7 @@ async function renderAdminFinance() {
   } else {
     const [pRes, ppRes, auRes] = await Promise.all([
       sb.from('payment_logs')
-        .select('id, student_id, family_id, venue_name, payer_summary, classes_added, amount_sar, payment_method, received_by_role, received_by_name, handover_status, created_at, students(first_name, family_name)')
+        .select('id, student_id, family_id, venue_name, payer_summary, classes_added, amount_sar, note, payment_method, received_by_role, received_by_name, handover_status, created_at, students(first_name, family_name)')
         .order('created_at', { ascending: false })
         .limit(200),
       sb.from('prepaid_passes').select('*').order('created_at', { ascending: false }).limit(200),
@@ -4963,6 +5101,7 @@ async function renderAdminFinance() {
                 ${isPrepaid ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">Pre-paid</span>' : ''}
               </div>
               <div class="text-[11px] text-slate-500 notranslate">${escapeHtml(p.venue_name || '')} &bull; Transfer &bull; ${escapeHtml(p.received_by_name || '')}</div>
+              ${p.note ? `<div class="text-[11px] text-amber-700 truncate mt-0.5">Note: ${escapeHtml(p.note)}</div>` : ''}
             </div>
             <div class="text-right shrink-0">
               <div class="font-extrabold text-slate-900 ltr-lock notranslate">${Number(p.amount_sar).toLocaleString()} SAR</div>
@@ -4983,7 +5122,7 @@ async function renderAdminFinance() {
 
 function exportFinanceCSV() {
   if (!lastFilteredPaymentsForCsv.length) return showToast('No Data', 'No payment records to export');
-  const headers = ['Date', 'Student / Participants', 'Venue', 'Classes Added', 'Amount (SAR)', 'Method', 'Recorded By'];
+  const headers = ['Date', 'Student / Participants', 'Venue', 'Classes Added', 'Amount (SAR)', 'Method', 'Note', 'Recorded By'];
   const rows = lastFilteredPaymentsForCsv.map(p => [
     formatDateRiyadh(p.created_at),
     `"${(p.student_name || p.payer_summary || '').replace(/"/g, '""')}"`,
@@ -4991,6 +5130,7 @@ function exportFinanceCSV() {
     p.classes_added,
     p.amount_sar,
     'Transfer',
+    `"${(p.note || '').replace(/"/g, '""')}"`,
     `"${(p.received_by_name || '').replace(/"/g, '""')}"`
   ]);
   const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
@@ -5032,6 +5172,7 @@ async function openPaymentDetailModal(paymentId) {
       <div><strong>Venue:</strong> ${escapeHtml(p.venue_name || '-')}</div>
       <div><strong>Amount:</strong> <span class="ltr-lock font-bold">${Number(p.amount_sar).toLocaleString()} SAR (+${p.classes_added} classes)</span></div>
       <div><strong>Method:</strong> Bank Transfer</div>
+      ${p.note ? `<div><strong>Note:</strong> ${escapeHtml(p.note)}</div>` : ''}
       <div><strong>Recorded By:</strong> ${escapeHtml(p.received_by_name || '-')}</div>
       <div><strong>Date (Riyadh):</strong> <span class="ltr-lock">${formatDateTimeRiyadh(p.created_at)}</span></div>
     </div>
@@ -5178,7 +5319,7 @@ async function renderAdminSettings() {
           <div class="flex flex-wrap gap-1">${linkedBadges}</div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openVenueQrModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-bold notranslate">QR Code</button>
+          <button type="button" onclick="openVenueQrModal('${escapeJsStr(v.id)}', '${escapeJsStr(v.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-bold notranslate">QR Code</button>
           ${linkSelect}
           <button type="button" onclick="softDeleteVenue('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold notranslate">Delete</button>
         </div>
@@ -5382,13 +5523,21 @@ async function saveCoachProfile() {
   isBusyAction = true;
   setButtonLoading('saveCoachBtn', true, 'Saving...');
   try {
+    const rawPhotoUrl = document.getElementById('editCoachPhotoUrl').value;
+    let uploadedPhotoUrl = '';
+    if (rawPhotoUrl) {
+      try { uploadedPhotoUrl = await uploadImageToStorage('coach-photos', rawPhotoUrl); }
+      catch (upErr) {
+        return triggerFormValidationError('saveCoachBtn', 'saveCoachError', `Photo Upload Error: ${upErr.message}`);
+      }
+    }
     const payload = {
       first_name: formatProperName(rawFn),
       family_name: formatProperName(rawLn),
       title_rank: document.getElementById('editCoachTitle').value.trim(),
       career: document.getElementById('editCoachCareer').value.trim(),
       message: document.getElementById('editCoachMessage').value.trim(),
-      photo_url: document.getElementById('editCoachPhotoUrl').value
+      photo_url: uploadedPhotoUrl
     };
     if (IS_DEMO) {
       if (id) { const idx = demoDB.coaches.findIndex(c => String(c.id) === String(id)); if (idx > -1) demoDB.coaches[idx] = { ...demoDB.coaches[idx], ...payload }; }
@@ -5489,20 +5638,27 @@ function switchView(view) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function logout() {
-  if (!IS_DEMO && currentStaffToken) {
-    const tok = currentStaffToken;
-    sb.rpc('staff_logout', { p_token: tok }).catch(() => {});
-  }
+async function logout() {
+  const staffTok = currentStaffToken;
+  const memberTok = currentMemberToken;
   currentFamily = null;
   currentAdmin = null;
   currentStaffToken = null;
+  currentMemberToken = null;
   localStorage.removeItem('judoSavedFamily');
+  localStorage.removeItem('judoMemberToken');
   document.getElementById('headerBellBtn').classList.add('hidden');
   const firstAlert = document.getElementById('firstLoginPwAlert');
   if (firstAlert) firstAlert.classList.add('hidden');
+
+  if (!IS_DEMO) {
+    try { if (staffTok) await sb.rpc('staff_logout', { p_token: staffTok }); } catch {}
+    try { if (memberTok) await sb.rpc('member_logout', { p_token: memberTok }); } catch {}
+    applySessionHeaders();
+  }
+
   switchView('login');
-  renderPublicHome();
+  await renderPublicHome();
 }
 
 function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
