@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2100" />
+  <meta name="app-build" content="20261208-2355" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261208-2100" />
+  <link rel="stylesheet" href="/styles.css?v=20261208-2355" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -72,6 +72,7 @@
       max-width: 100%;
       overflow: hidden;
     }
+    @keyframes jjcSplashSpin { to { transform: rotate(360deg); } }
     @keyframes btnShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-6px); }
@@ -111,6 +112,27 @@
   </style>
 </head>
 <body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased" style="background-color:#F7F7F5;color:#0f172a;">
+<div id="appSplash" style="display:none;position:fixed;inset:0;z-index:9999;background:#faf9f8;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity 0.22s ease-out;">
+  <img src="/icon-192.png?v=4" alt="JAPAN JUDO CLUB" width="112" height="112" style="width:112px;height:112px;object-fit:contain;display:block;" />
+  <div style="width:24px;height:24px;border-radius:9999px;border:2.5px solid #e2e8f0;border-top-color:#0f172a;animation:jjcSplashSpin 0.85s linear infinite;"></div>
+</div>
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('judoStaffToken') || localStorage.getItem('judoMemberToken')) {
+      var sp = document.getElementById('appSplash');
+      if (sp) sp.style.display = 'flex';
+      setTimeout(function(){
+        var el = document.getElementById('appSplash');
+        if (el && el.style.display !== 'none') {
+          el.style.opacity = '0';
+          setTimeout(function(){ el.style.display = 'none'; }, 240);
+        }
+      }, 5000);
+    }
+  } catch (e) {}
+})();
+</script>
 
 <header id="appHeader" class="bg-slate-950 text-white fixed top-0 inset-x-0 z-40 border-b border-slate-800 shadow-sm app-header-fixed" style="background-color:#020617;">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
@@ -783,17 +805,30 @@
               <div class="space-y-5">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                   <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
-                  <div class="flex flex-wrap sm:flex-nowrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="flex-1 min-w-[140px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
-                    <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold shrink-0">
-                      <option value="blue" data-i18n="color_blue">Blue</option>
-                      <option value="emerald" data-i18n="color_emerald">Emerald</option>
-                      <option value="amber" data-i18n="color_amber">Amber</option>
-                      <option value="purple" data-i18n="color_purple">Purple</option>
-                      <option value="rose" data-i18n="color_rose">Rose</option>
-                      <option value="indigo" data-i18n="color_indigo">Indigo</option>
-                    </select>
-                    <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0" data-i18n="add_member_btn">Add</button>
+                  <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                      <select id="newCatColor" class="flex-1 min-w-[96px] sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                        <option value="blue" data-i18n="color_blue">Blue</option>
+                        <option value="emerald" data-i18n="color_emerald">Emerald</option>
+                        <option value="amber" data-i18n="color_amber">Amber</option>
+                        <option value="purple" data-i18n="color_purple">Purple</option>
+                        <option value="rose" data-i18n="color_rose">Rose</option>
+                        <option value="indigo" data-i18n="color_indigo">Indigo</option>
+                      </select>
+                      <select id="newCatIcon" class="flex-1 min-w-[120px] sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                        <option value="none" data-i18n="cat_icon_none">Icon: None</option>
+                        <option value="kid" data-i18n="cat_icon_kid">Icon: Kids</option>
+                        <option value="adult" data-i18n="cat_icon_adult">Icon: Adults</option>
+                        <option value="family" data-i18n="cat_icon_family">Icon: Family / All</option>
+                        <option value="star" data-i18n="cat_icon_star">Icon: Star</option>
+                        <option value="shield" data-i18n="cat_icon_shield">Icon: Shield</option>
+                        <option value="flame" data-i18n="cat_icon_flame">Icon: Flame</option>
+                        <option value="trophy" data-i18n="cat_icon_trophy">Icon: Trophy</option>
+                        <option value="heart" data-i18n="cat_icon_heart">Icon: Heart</option>
+                      </select>
+                      <button id="addCatBtn" type="button" onclick="addCategory()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0" data-i18n="add_member_btn">Add</button>
+                    </div>
                   </div>
                   <div id="adminCategoriesList" class="space-y-2"></div>
                 </div>
@@ -895,9 +930,12 @@
       <button type="button" onclick="closeModal('registerFamilyModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
 
-    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-      <button type="button" id="regTypeAdultBtn" onclick="setRegAccountType('adult')" class="py-2 rounded-lg bg-slate-900 text-white transition" data-i18n="reg_type_adult">Self (I am training)</button>
-      <button type="button" id="regTypeFamilyBtn" onclick="setRegAccountType('family')" class="py-2 rounded-lg text-slate-600 transition" data-i18n="reg_type_family">Child(ren) Only</button>
+    <div class="space-y-1.5">
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <button type="button" id="regTypeAdultBtn" onclick="setRegAccountType('adult')" class="py-2 rounded-lg bg-slate-900 text-white transition" data-i18n="reg_type_adult">I am training</button>
+        <button type="button" id="regTypeFamilyBtn" onclick="setRegAccountType('family')" class="py-2 rounded-lg text-slate-600 transition" data-i18n="reg_type_family">Child(ren) Only</button>
+      </div>
+      <p class="text-[11px] text-slate-500 leading-snug px-0.5" data-i18n="reg_parent_child_hint">Joining with your child? Choose "I am training" to add your child(ren) together.</p>
     </div>
 
     <div>
@@ -924,14 +962,20 @@
       </div>
     </div>
 
-    <div id="regSelfDetailsSection" class="grid grid-cols-2 gap-2">
-      <div class="min-w-0 overflow-hidden">
-        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
-        <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+    <div id="regSelfDetailsSection" class="space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="min-w-0 overflow-hidden">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
+          <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+        </div>
+        <div class="min-w-0 overflow-hidden">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
+          <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+        </div>
       </div>
-      <div class="min-w-0 overflow-hidden">
-        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
-        <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+      <div class="pt-1 border-t border-slate-100 space-y-2">
+        <button type="button" onclick="addRegCoChildRow()" class="w-full py-2 px-3 rounded-xl border border-dashed border-amber-400 bg-amber-50/70 hover:bg-amber-50 text-amber-900 text-xs font-bold transition" data-i18n="reg_also_add_child_btn">+ Also register child(ren) (Optional)</button>
+        <div id="regCoChildInputs" class="space-y-2"></div>
       </div>
     </div>
 
@@ -2064,14 +2108,25 @@ const COLOR_MAP = {
   rose:    { bg: 'bg-rose-100', text: 'text-rose-800' },
   indigo:  { bg: 'bg-indigo-100', text: 'text-indigo-800' }
 };
+const CATEGORY_ICONS = {
+  none:   { svg: '' },
+  kid:    { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10.2" r="1.2" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M8.8 14.5a3.5 3.5 0 006.4 0"/></svg>` },
+  adult:  { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 20.5v-1a6 6 0 0114 0v1"/></svg>` },
+  family: { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3"/><path stroke-linecap="round" d="M3.5 20v-1a5.5 5.5 0 0111 0v1"/><circle cx="17.5" cy="11" r="2.2"/><path stroke-linecap="round" d="M14.5 20v-.5a3.5 3.5 0 016.5 0v.5"/></svg>` },
+  star:   { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>` },
+  shield: { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>` },
+  flame:  { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.5 3.5-2 5.5-2 8.5a2 2 0 004 0c0-1.2-.5-2.2-1-3 3 1.5 5 4.2 5 7.5a6 6 0 11-12 0c0-3.2 2-6 4.5-8.5.5 1 .8 1.5 1.5 2-.3-2.5 0-4.5 0-6.5z"/></svg>` },
+  trophy: { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-16h10v5a5 5 0 01-10 0V5zm0 2H4a2 2 0 002 4h1m10-4h3a2 2 0 01-2 4h-1"/></svg>` },
+  heart:  { svg: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>` }
+};
+const CATEGORY_ICON_KEYS = ['none', 'kid', 'adult', 'family', 'star', 'shield', 'flame', 'trophy', 'heart'];
+
 function getCatBadgeHTML(cat) {
   if (!cat) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${currentLang === 'ja' ? '一般' : 'General'}</span>`;
   const c = COLOR_MAP[cat.color_key] || COLOR_MAP.blue;
-  const isJunior = cat.name.includes('6-12') || cat.name.toLowerCase().includes('kid') || cat.name.toLowerCase().includes('junior');
-  const iconSvg = isJunior
-    ? `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>`
-    : `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`;
-  return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md ${c.bg} ${c.text} text-[11px] font-extrabold notranslate">${iconSvg}<span>${cat.name}</span></span>`;
+  const iconKey = (cat.icon_key && Object.prototype.hasOwnProperty.call(CATEGORY_ICONS, cat.icon_key)) ? cat.icon_key : 'none';
+  const iconSvg = CATEGORY_ICONS[iconKey]?.svg || '';
+  return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md ${c.bg} ${c.text} text-[11px] font-extrabold notranslate">${iconSvg}<span>${escapeHtml(cat.name)}</span></span>`;
 }
 
 function getScheduleTypeBadgeHTML(statusType) {
@@ -2153,7 +2208,9 @@ const i18n = {
     coach_profile_modal: "Coach Profile", profile_photo_label: "Profile Photo (Circular Crop)",
     rank_title: "Rank & Title", career_achievements: "Career & Achievements", message_optional: "Message (Optional)", save_btn: "Save",
     crop_title: "Adjust Circular Photo", crop_hint: "Drag to center face & pinch to zoom", apply_crop_btn: "Apply Photo",
-    new_reg_title: "New Registration", reg_type_adult: "Self (I am training)", reg_type_family: "Child(ren) Only",
+    new_reg_title: "New Registration", reg_type_adult: "I am training", reg_type_family: "Child(ren) Only",
+    reg_parent_child_hint: "Joining with your child? Choose \"I am training\" to add your child(ren) together.",
+    reg_also_add_child_btn: "+ Also register child(ren) (Optional)",
     your_name_label: "Your Name", parent_name_label: "Parent / Guardian Name",
     member_name_label: "Member Name", child_student_name: "Participating Child's Name",
     set_own_pin_label: "Set Your Own 4-Digit PIN", students_list_label: "Participating Child / Student(s)", add_another_child: "+ Add Another", create_account_btn: "Create Account",
@@ -2283,7 +2340,9 @@ const i18n = {
     confirm_change_pw_title: "Change Password",
     confirm_change_pw_msg: "Save this new password for your staff login?",
     err_student_not_found: "Student not found",
-    settings_sub_coaches: "Coaches", settings_sub_notices: "Notices", settings_sub_club: "Venues & SNS", settings_sub_password: "Password"
+    settings_sub_coaches: "Coaches", settings_sub_notices: "Notices", settings_sub_club: "Venues & SNS", settings_sub_password: "Password",
+    cat_icon_none: "Icon: None", cat_icon_kid: "Icon: Kids", cat_icon_adult: "Icon: Adults", cat_icon_family: "Icon: Family / All",
+    cat_icon_star: "Icon: Star", cat_icon_shield: "Icon: Shield", cat_icon_flame: "Icon: Flame", cat_icon_trophy: "Icon: Trophy", cat_icon_heart: "Icon: Heart"
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2350,7 +2409,9 @@ const i18n = {
     coach_profile_modal: "コーチプロフィール編集", profile_photo_label: "顔写真（丸型トリミング）",
     rank_title: "段位・肩書き", career_achievements: "経歴・実績", message_optional: "メッセージ（任意）", save_btn: "保存する",
     crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで位置合わせ・2本指（ピンチ）で拡大縮小", apply_crop_btn: "この写真で決定",
-    new_reg_title: "新規会員登録", reg_type_adult: "本人（自分が参加）", reg_type_family: "お子様のみ（保護者が管理）",
+    new_reg_title: "新規会員登録", reg_type_adult: "自分が参加", reg_type_family: "子どものみ参加",
+    reg_parent_child_hint: "※ 親子で参加される方は「自分が参加」から、お子様もあわせて登録できます",
+    reg_also_add_child_btn: "+ お子様も一緒に登録する（任意）",
     your_name_label: "ご本人のお名前", parent_name_label: "保護者のお名前（アカウント管理者）",
     member_name_label: "ご本人のお名前", child_student_name: "参加するお子様のお名前",
     set_own_pin_label: "好きな4桁のPINコードを設定", students_list_label: "参加するお子様のお名前（複数可）", add_another_child: "+ もう1人追加", create_account_btn: "アカウント作成",
@@ -2480,7 +2541,9 @@ const i18n = {
     confirm_change_pw_title: "パスワード変更",
     confirm_change_pw_msg: "この新しいパスワードでスタッフログインを更新しますか？",
     err_student_not_found: "生徒が見つかりません",
-    settings_sub_coaches: "コーチ", settings_sub_notices: "お知らせ", settings_sub_club: "会場・SNS", settings_sub_password: "パスワード"
+    settings_sub_coaches: "コーチ", settings_sub_notices: "お知らせ", settings_sub_club: "会場・SNS", settings_sub_password: "パスワード",
+    cat_icon_none: "アイコン：なし", cat_icon_kid: "アイコン：子ども", cat_icon_adult: "アイコン：大人", cat_icon_family: "アイコン：親子・全員",
+    cat_icon_star: "アイコン：星", cat_icon_shield: "アイコン：盾", cat_icon_flame: "アイコン：炎", cat_icon_trophy: "アイコン：トロフィー", cat_icon_heart: "アイコン：ハート"
   }
 };
 
@@ -2665,8 +2728,8 @@ function updateEditStudentAgeBadge() {
 
 const demoDB = {
   categories: [
-    { id: 'cat1', name: 'Ages 6-12', color_key: 'blue', is_active: true },
-    { id: 'cat2', name: 'Ages 13 Over', color_key: 'emerald', is_active: true }
+    { id: 'cat1', name: 'Ages 6-12', color_key: 'blue', icon_key: 'kid', is_active: true },
+    { id: 'cat2', name: 'Ages 13 Over', color_key: 'emerald', icon_key: 'adult', is_active: true }
   ],
   venues: [
     { id: 'v1', name: 'Flow Granada', category_ids: ['cat1', 'cat2'], is_active: true }
@@ -3039,6 +3102,13 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('resize', syncHeaderSpacer);
 window.addEventListener('load', syncHeaderSpacer);
 
+function hideAppSplash() {
+  const sp = document.getElementById('appSplash');
+  if (!sp || sp.style.display === 'none') return;
+  sp.style.opacity = '0';
+  setTimeout(() => { sp.style.display = 'none'; }, 230);
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   try {
     let bannerHidden = isRunningStandalone();
@@ -3155,6 +3225,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     await renderPublicHome();
   } catch (bootErr) {
     console.error('Boot error:', bootErr);
+  } finally {
+    hideAppSplash();
   }
 });
 
@@ -3238,7 +3310,7 @@ function renderGuides() {
     gEl.innerHTML = renderSteps([
       { title: 'ログイン方法', body: '0から始まる電話番号（例: 0501234567）と4桁PINでログインします。お名前は英語（A-Z）で登録してください。' },
       { title: '会場でのチェックイン', body: '会場の受付にあるQRコードをスマホで読み取ると、その会場専用の出席ボタンが表示されます。' },
-      { title: '子供専用スマホへの移行', body: '設定の「お子様を自分のスマホへ独立させる」から、残回数・出席履歴そのまま移行できます。' }
+      { title: 'お子様が自分のスマホを持ったとき', body: '最初は親御さんのスマホで一緒に管理し、お子様が自分のスマホを持つようになったら、設定の「お子様を自分のスマホへ独立させる」から残回数・出席履歴をそのまま引き継げます。' }
     ]);
     pEl.innerHTML = renderSteps([
       { title: 'iPhone (Safari)', body: '画面下の共有アイコン →「ホーム画面に追加」→「追加」' },
@@ -3248,7 +3320,7 @@ function renderGuides() {
     gEl.innerHTML = renderSteps([
       { title: 'Login', body: 'Enter your phone number (e.g. 0501234567) and your 4-digit PIN.' },
       { title: 'Venue QR Check-in', body: 'Scan the QR code at the venue entrance to unlock check-in for that dojo.' },
-      { title: 'Transfer Child to Own Phone', body: 'Use Settings → Transfer Child to Own Phone to move passes & history intact.' }
+      { title: 'When Your Child Gets a Phone', body: 'Start by managing everything on a parent\'s phone. When your child gets their own phone, use Settings → Transfer Child to Own Phone to move their passes and history intact.' }
     ]);
     pEl.innerHTML = renderSteps([
       { title: 'iPhone (Safari)', body: 'Share icon → "Add to Home Screen" → "Add"' },
@@ -3584,9 +3656,37 @@ async function openRegisterModal() {
   if (selfDobEl) selfDobEl.value = '';
   if (selfCatEl) selfCatEl.innerHTML = buildCategorySelectOptionsHtml(cats);
   document.getElementById('regStudentInputs').innerHTML = '';
+  const coBox = document.getElementById('regCoChildInputs');
+  if (coBox) coBox.innerHTML = '';
   await addRegStudentRow(true);
   setRegAccountType('adult');
   openModal('registerFamilyModal');
+}
+
+async function addRegCoChildRow() {
+  const cats = masterCache.categories || await getCategories();
+  const box = document.getElementById('regCoChildInputs');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.className = 'reg-child-card bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
+  row.innerHTML = `
+    <div class="flex items-center gap-1.5">
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="reg-st-first flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <button type="button" onclick="this.closest('.reg-child-card').remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5">
+      <div class="min-w-0 overflow-hidden">
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('birth_date_label'))}</label>
+        <input type="date" dir="ltr" oninput="clearFieldError(this)" class="reg-st-dob w-full min-w-0 px-2 py-1.5 h-[38px] rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
+      </div>
+      <div class="min-w-0 overflow-hidden">
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('class_select_label'))}</label>
+        <select onchange="clearFieldError(this)" class="reg-st-cat sel-arrow-fix w-full min-w-0 px-2 py-1.5 h-[38px] rounded-lg border border-slate-300 bg-white text-xs font-bold transition">${buildCategorySelectOptionsHtml(cats)}</select>
+      </div>
+    </div>
+  `;
+  box.appendChild(row);
 }
 
 async function addRegStudentRow(isFirst = false) {
@@ -3657,6 +3757,31 @@ async function registerNewFamily() {
     if (!selfCat) missingSelf.push(selfCatEl);
     if (missingSelf.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), missingSelf);
     studentRows = [{ first_name: parent_first_name, family_name: parent_family_name, birth_date: selfDob, category_id: selfCat }];
+    const coCards = document.querySelectorAll('#regCoChildInputs .reg-child-card');
+    for (let idx = 0; idx < coCards.length; idx++) {
+      const fEl = coCards[idx].querySelector('.reg-st-first');
+      const lEl = coCards[idx].querySelector('.reg-st-family');
+      const dEl = coCards[idx].querySelector('.reg-st-dob');
+      const cEl = coCards[idx].querySelector('.reg-st-cat');
+      const rFn = fEl.value.trim();
+      const rLn = lEl.value.trim();
+      const rDob = (dEl?.value || '').trim();
+      const rCat = (cEl?.value || '').trim();
+      if (!rFn && !rLn && !rDob && !rCat) continue;
+      if (!rFn || !rLn) {
+        const miss = [];
+        if (!rFn) miss.push(fEl);
+        if (!rLn) miss.push(lEl);
+        return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), miss);
+      }
+      if (!isValidEnglishName(rFn)) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_english_only'), [fEl]);
+      if (!isValidEnglishName(rLn)) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_english_only'), [lEl]);
+      const missC = [];
+      if (!rDob) missC.push(dEl);
+      if (!rCat) missC.push(cEl);
+      if (missC.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), missC);
+      studentRows.push({ first_name: formatProperName(rFn), family_name: formatProperName(rLn), birth_date: rDob, category_id: rCat });
+    }
   } else {
     const cards = document.querySelectorAll('#regStudentInputs .reg-child-card');
     for (let idx = 0; idx < cards.length; idx++) {
@@ -6616,11 +6741,15 @@ async function renderAdminSettings() {
       </div>`;
   }).join('');
 
-  document.getElementById('adminCategoriesList').innerHTML = cats.map(c => `
-    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-      ${getCatBadgeHTML(c)}
-      <span class="text-[11px] text-slate-400 uppercase font-mono">${c.color_key}</span>
-    </div>`).join('');
+  document.getElementById('adminCategoriesList').innerHTML = cats.map(c => {
+    const curIcon = (c.icon_key && Object.prototype.hasOwnProperty.call(CATEGORY_ICONS, c.icon_key)) ? c.icon_key : 'none';
+    const iconOpts = CATEGORY_ICON_KEYS.map(k => `<option value="${k}" ${k === curIcon ? 'selected' : ''}>${escapeHtml(t('cat_icon_' + k))}</option>`).join('');
+    return `
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        ${getCatBadgeHTML(c)}
+        <select onchange="updateCategoryIcon('${escapeJsStr(c.id)}', this.value)" class="sel-arrow-fix px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-700">${iconOpts}</select>
+      </div>`;
+  }).join('');
 }
 
 function openVenueQrModal(venueId, venueName) {
@@ -6778,11 +6907,32 @@ async function softDeleteVenue(venueId) {
   }
 }
 
+async function updateCategoryIcon(catId, iconKey) {
+  if (isBusyAction) return;
+  const safeKey = Object.prototype.hasOwnProperty.call(CATEGORY_ICONS, iconKey) ? iconKey : 'none';
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      const target = demoDB.categories.find(c => String(c.id) === String(catId));
+      if (target) target.icon_key = safeKey;
+    } else {
+      const { error } = await sb.from('categories').update({ icon_key: safeKey }).eq('id', catId);
+      if (error) return showToast('Error', error.message);
+    }
+    clearMasterCache('categories');
+    await renderAdminDashboard();
+    showToast('Saved', currentLang === 'ja' ? 'カテゴリーアイコンを更新しました' : 'Category icon updated');
+  } finally {
+    isBusyAction = false;
+  }
+}
+
 async function addCategory() {
   if (isBusyAction) return;
   const nameEl = document.getElementById('newCatName');
   const name = nameEl.value.trim();
   const color_key = document.getElementById('newCatColor').value;
+  const icon_key = document.getElementById('newCatIcon')?.value || 'none';
   if (!name) {
     nameEl.classList.add('input-error');
     const btn = document.getElementById('addCatBtn');
@@ -6792,13 +6942,15 @@ async function addCategory() {
   isBusyAction = true;
   setButtonLoading('addCatBtn', true, 'Saving...');
   try {
-    if (IS_DEMO) demoDB.categories.push({ id: 'cat_' + Date.now(), name, color_key, is_active: true });
+    if (IS_DEMO) demoDB.categories.push({ id: 'cat_' + Date.now(), name, color_key, icon_key, is_active: true });
     else {
-      const { error } = await sb.from('categories').insert({ name, color_key, is_active: true });
+      const { error } = await sb.from('categories').insert({ name, color_key, icon_key, is_active: true });
       if (error) return showToast('Error', error.message);
     }
     clearMasterCache('categories');
     nameEl.value = '';
+    const iconSel = document.getElementById('newCatIcon');
+    if (iconSel) iconSel.value = 'none';
     await renderAdminDashboard();
     showToast('Added', name);
   } finally {
