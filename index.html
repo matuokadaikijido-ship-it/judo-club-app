@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2030" />
+  <meta name="app-build" content="20261208-2040" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -33,10 +33,32 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-y: contain; }
+    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
     .ltr-lock { direction: ltr; unicode-bidi: isolate; }
-    .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .safe-pb { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
     @media (min-width: 1024px) { .safe-pb { padding-bottom: 3rem; } }
+    .app-header-fixed { padding-top: env(safe-area-inset-top); }
+    .mobile-bottom-nav {
+      padding-top: 0.65rem;
+      padding-bottom: max(1.75rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+      padding-left: 0.35rem;
+      padding-right: 0.35rem;
+    }
+    input[type="date"], input[type="time"], input[type="month"] {
+      max-width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      background-color: #ffffff;
+      line-height: 1.25rem;
+    }
+    input[type="date"].w-full, input[type="time"].w-full, input[type="month"].w-full {
+      display: block;
+      width: 100%;
+    }
     @keyframes btnShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-6px); }
@@ -77,7 +99,7 @@
 </head>
 <body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased" style="background-color:#F7F7F5;color:#0f172a;">
 
-<header class="bg-slate-950 text-white sticky top-0 z-40 border-b border-slate-800 shadow-sm">
+<header id="appHeader" class="bg-slate-950 text-white fixed top-0 inset-x-0 z-40 border-b border-slate-800 shadow-sm app-header-fixed">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <div class="w-7 h-5 sm:w-11 sm:h-8 rounded-md bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0">
@@ -112,8 +134,19 @@
     </div>
   </div>
 </header>
+<div id="headerSpacer" aria-hidden="true" style="height:56px;"></div>
+<div id="ptrSlot" aria-live="polite" class="overflow-hidden flex items-center justify-center bg-[#F7F7F5]" style="height:0px;">
+  <div id="ptrPill" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white shadow-md border border-slate-200/90 text-xs font-bold text-slate-700 opacity-0 transition-opacity duration-150">
+    <svg id="ptrSpinner" class="w-4 h-4 text-slate-800 shrink-0" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-20" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"></circle>
+      <path class="opacity-95" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M12 3a9 9 0 0 1 9 9"></path>
+    </svg>
+    <svg id="ptrDoneIcon" class="hidden w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="ptrLabel">Pull to refresh</span>
+  </div>
+</div>
 
-<main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
 
   <section id="view-login" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <div class="lg:col-span-5 space-y-4">
@@ -331,23 +364,23 @@
       </div>
     </div>
 
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white border-t border-slate-800 z-40 flex justify-around py-2 px-1 shadow-xl">
-      <button type="button" onclick="switchMemberTab('home')" id="m-bot-home" class="flex-1 flex flex-col items-center py-1 text-amber-400 font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        <span class="text-[11px] mt-0.5" data-i18n="nav_home">Home</span>
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950/98 backdrop-blur-md text-white border-t border-slate-800 z-40 flex items-start justify-around mobile-bottom-nav shadow-2xl">
+      <button type="button" onclick="switchMemberTab('home')" id="m-bot-home" class="relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-amber-400 font-bold transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[11px] mt-1 leading-none" data-i18n="nav_home">Home</span>
       </button>
-      <button type="button" onclick="switchMemberTab('schedule')" id="m-bot-schedule" class="relative flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <span id="m-bot-sched-new" class="hidden absolute top-0.5 right-4 px-1 rounded bg-rose-600 text-white text-[9px] font-extrabold">NEW</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span class="text-[11px] mt-0.5" data-i18n="nav_schedule">Schedule</span>
+      <button type="button" onclick="switchMemberTab('schedule')" id="m-bot-schedule" class="relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <span id="m-bot-sched-new" class="hidden absolute top-1 right-4 px-1 rounded bg-rose-600 text-white text-[9px] font-extrabold">NEW</span>
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[11px] mt-1 leading-none" data-i18n="nav_schedule">Schedule</span>
       </button>
-      <button type="button" onclick="switchMemberTab('history')" id="m-bot-history" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[11px] mt-0.5" data-i18n="nav_history">History</span>
+      <button type="button" onclick="switchMemberTab('history')" id="m-bot-history" class="relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px] mt-1 leading-none" data-i18n="nav_history">History</span>
       </button>
-      <button type="button" onclick="switchMemberTab('settings')" id="m-bot-settings" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span class="text-[11px] mt-0.5" data-i18n="nav_settings">Settings</span>
+      <button type="button" onclick="switchMemberTab('settings')" id="m-bot-settings" class="relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="text-[11px] mt-1 leading-none" data-i18n="nav_settings">Settings</span>
       </button>
     </nav>
   </section>
@@ -442,9 +475,9 @@
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="att_log_title">Attendance Logs</h3>
-              <div class="flex items-center gap-2">
-                <input id="attLogDateFilter" type="date" onchange="renderAdminAttendanceLogs()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold ltr-lock" />
-                <button type="button" onclick="toggleAllAttDates()" id="attLogAllBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-i18n="all_dates_btn">All Dates</button>
+              <div class="flex flex-wrap items-center gap-2 max-w-full">
+                <input id="attLogDateFilter" type="date" onchange="renderAdminAttendanceLogs()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold ltr-lock max-w-full" />
+                <button type="button" onclick="toggleAllAttDates()" id="attLogAllBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0" data-i18n="all_dates_btn">All Dates</button>
               </div>
             </div>
             <div id="adminAttendanceLogsList" class="lg:h-[420px] lg:overflow-y-auto divide-y divide-slate-100 text-xs lg:pr-1"></div>
@@ -488,14 +521,14 @@
         <div id="admin-tab-schedules" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3.5">
             <h3 class="font-bold text-slate-900 text-base" data-i18n="add_schedule_title">Register Class Schedule</h3>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="min-w-0">
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="start_date">Date</label>
-                <input id="schedDate" type="date" oninput="clearFieldError(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+                <input id="schedDate" type="date" oninput="clearFieldError(this)" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock" />
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="repeat_weeks">Repeat</label>
-                <select id="schedRepeat" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                <select id="schedRepeat" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
                   <option value="1" data-i18n="repeat_1_day">1 Day Only</option>
                   <option value="4" data-i18n="repeat_4_weeks">4 Weeks (Weekly)</option>
                   <option value="8" data-i18n="repeat_8_weeks">8 Weeks (Weekly)</option>
@@ -523,13 +556,13 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <div>
+              <div class="min-w-0">
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
-                <select id="schedVenue" onchange="syncSchedCategories()" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+                <select id="schedVenue" onchange="syncSchedCategories()" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
               </div>
-              <div>
+              <div class="min-w-0">
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="category_label">Category</label>
-                <select id="schedCategory" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+                <select id="schedCategory" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
               </div>
             </div>
 
@@ -731,9 +764,9 @@
               <div class="space-y-5">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                   <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
-                  <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
-                    <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                  <div class="flex flex-wrap sm:flex-nowrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="flex-1 min-w-[140px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                    <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold shrink-0">
                       <option value="blue" data-i18n="color_blue">Blue</option>
                       <option value="emerald" data-i18n="color_emerald">Emerald</option>
                       <option value="amber" data-i18n="color_amber">Amber</option>
@@ -741,7 +774,7 @@
                       <option value="rose" data-i18n="color_rose">Rose</option>
                       <option value="indigo" data-i18n="color_indigo">Indigo</option>
                     </select>
-                    <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_member_btn">Add</button>
+                    <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0" data-i18n="add_member_btn">Add</button>
                   </div>
                   <div id="adminCategoriesList" class="space-y-2"></div>
                 </div>
@@ -799,26 +832,26 @@
       </div>
     </div>
 
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white border-t border-slate-800 z-40 flex justify-around py-2 px-0.5 shadow-xl">
-      <button type="button" onclick="switchAdminTab('home')" id="a-bot-home" class="flex-1 flex flex-col items-center py-1 text-amber-400 font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[10px] mt-0.5" data-i18n="nav_home">Home</span>
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950/98 backdrop-blur-md text-white border-t border-slate-800 z-40 flex items-start justify-around mobile-bottom-nav shadow-2xl">
+      <button type="button" onclick="switchAdminTab('home')" id="a-bot-home" class="flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-amber-400 font-bold transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10.5px] mt-1 leading-none whitespace-nowrap" data-i18n="nav_home">Home</span>
       </button>
-      <button type="button" onclick="switchAdminTab('students')" id="a-bot-students" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[10px] mt-0.5" data-i18n="nav_students">Students</span>
+      <button type="button" onclick="switchAdminTab('students')" id="a-bot-students" class="flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10.5px] mt-1 leading-none whitespace-nowrap" data-i18n="nav_students">Students</span>
       </button>
-      <button type="button" onclick="switchAdminTab('schedules')" id="a-bot-schedules" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span class="text-[10px] mt-0.5" data-i18n="nav_schedule">Schedule</span>
+      <button type="button" onclick="switchAdminTab('schedules')" id="a-bot-schedules" class="flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10.5px] mt-1 leading-none whitespace-nowrap" data-i18n="nav_schedule">Schedule</span>
       </button>
-      <button type="button" onclick="switchAdminTab('finance')" id="a-bot-finance" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[10px] mt-0.5" data-i18n="nav_finance">Payments</span>
+      <button type="button" onclick="switchAdminTab('finance')" id="a-bot-finance" class="flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10.5px] mt-1 leading-none whitespace-nowrap" data-i18n="nav_finance">Payments</span>
       </button>
-      <button type="button" onclick="switchAdminTab('settings')" id="a-bot-settings" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span class="text-[10px] mt-0.5" data-i18n="nav_settings">Settings</span>
+      <button type="button" onclick="switchAdminTab('settings')" id="a-bot-settings" class="flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition">
+        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="text-[10.5px] mt-1 leading-none whitespace-nowrap" data-i18n="nav_settings">Settings</span>
       </button>
     </nav>
   </section>
@@ -872,14 +905,14 @@
       </div>
     </div>
 
-    <div id="regSelfDetailsSection" class="grid grid-cols-2 gap-2">
-      <div>
+    <div id="regSelfDetailsSection" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="min-w-0">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
-        <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       </div>
-      <div>
+      <div class="min-w-0">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
-        <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+        <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
       </div>
     </div>
 
@@ -941,13 +974,13 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2">
-      <div>
+      <div class="min-w-0">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="venue_label">Home Venue</label>
-        <select id="admStVenue" onchange="syncAdmAddCats()" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+        <select id="admStVenue" onchange="syncAdmAddCats()" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
       </div>
-      <div>
+      <div class="min-w-0">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="category_label">Category</label>
-        <select id="admStCategory" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+        <select id="admStCategory" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
       </div>
     </div>
     <button id="admCreateStBtn" type="button" onclick="adminCreateStudent()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
@@ -1009,13 +1042,13 @@
       </div>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <div>
+      <div class="min-w-0">
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
-        <select id="editSchedVenue" onchange="syncEditSchedCategories()" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+        <select id="editSchedVenue" onchange="syncEditSchedCategories()" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
       </div>
-      <div>
+      <div class="min-w-0">
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="category_label">Category</label>
-        <select id="editSchedCategory" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></select>
+        <select id="editSchedCategory" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
       </div>
     </div>
     <div>
@@ -1178,13 +1211,13 @@
       <input id="editStPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
     <div class="grid grid-cols-2 gap-2.5">
-      <div>
+      <div class="min-w-0">
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Home Venue</label>
-        <select id="editStVenue" onchange="syncEditStudentCats()" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+        <select id="editStVenue" onchange="syncEditStudentCats()" class="w-full min-w-0 sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
       </div>
-      <div>
+      <div class="min-w-0">
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="category_label">Category</label>
-        <select id="editStCategory" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
+        <select id="editStCategory" class="w-full min-w-0 sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
       </div>
     </div>
     <div>
@@ -1201,8 +1234,8 @@
         <span id="editStPinDisplay" class="font-mono font-extrabold text-slate-900 ltr-lock"></span>
       </div>
       <div id="adminPinResetBox" class="hidden flex items-center gap-2 pt-1 border-t border-slate-200">
-        <input id="adminNewPinInput" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="new_pin_label" placeholder="PIN e.g. 1234" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-center font-mono ltr-lock transition" />
-        <button type="button" onclick="adminResetFamilyPin()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold" data-i18n="reset_pin_btn">Reset PIN</button>
+        <input id="adminNewPinInput" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="new_pin_label" placeholder="PIN e.g. 1234" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-center font-mono ltr-lock transition" />
+        <button type="button" onclick="adminResetFamilyPin()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold shrink-0" data-i18n="reset_pin_btn">Reset PIN</button>
       </div>
       <button id="adminAddSiblingBtn" type="button" onclick="openAdminAddSiblingForFamily()" class="hidden w-full py-2 rounded-lg bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold" data-i18n="add_family_member">+ Add Family Member</button>
       <button id="adminTransferChildBtn" type="button" onclick="openAdminTransferChildModal()" class="hidden w-full py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold" data-i18n="separate_account_btn">Transfer Child to Own Phone</button>
@@ -1228,7 +1261,7 @@
       <div id="editCoachInitials" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-lg shrink-0">JP</div>
       <div class="flex-1 min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="profile_photo_label">Profile Photo (Circular Crop)</label>
-        <input type="file" accept="image/*" onchange="openCircularCropper(event)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+        <input type="file" accept="image/*" onchange="openCircularCropper(event)" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
         <input type="hidden" id="editCoachPhotoUrl" />
       </div>
     </div>
@@ -1336,7 +1369,7 @@
     </div>
     <div id="transferScreenshotBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Screenshot</label>
-      <input id="payReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <input id="payReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
       <img id="payReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
       <input type="hidden" id="payScreenshotData" />
     </div>
@@ -1384,7 +1417,7 @@
     </div>
     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Screenshot</label>
-      <input id="prepaidReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <input id="prepaidReceiptFileInput" type="file" accept="image/*" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
       <img id="prepaidReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
       <input type="hidden" id="prepaidScreenshotData" />
     </div>
@@ -1540,14 +1573,14 @@
       </div>
       <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
-    <div class="grid grid-cols-2 gap-2">
-      <div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="min-w-0">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
-        <input id="newSiblingBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="newSiblingBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       </div>
-      <div>
+      <div class="min-w-0">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
-        <select id="newSiblingCategory" onchange="clearFieldError(this)" class="w-full sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+        <select id="newSiblingCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
       </div>
     </div>
     <button id="addSiblingBtn" type="button" onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="add_member_btn">Add</button>
@@ -2754,11 +2787,203 @@ async function checkForAppAutoUpdate() {
   } catch {}
 }
 
+function syncHeaderSpacer() {
+  const hdr = document.getElementById('appHeader');
+  const spc = document.getElementById('headerSpacer');
+  if (hdr && spc) {
+    spc.style.height = hdr.offsetHeight + 'px';
+  }
+}
+
+async function runPullToRefresh() {
+  const minSpin = new Promise(r => setTimeout(r, 480));
+  try {
+    if (!IS_DEMO && APP_BUILD_VERSION) {
+      try {
+        const res = await fetch(`/?_v=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const htmlText = await res.text();
+          const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
+          if (match && match[1] && match[1] !== APP_BUILD_VERSION) {
+            window.location.reload();
+            return true;
+          }
+        }
+      } catch {}
+    }
+    clearMasterCache();
+    if (currentAdmin) {
+      await renderAdminDashboard();
+    } else if (currentFamily) {
+      await renderMemberDashboard();
+      renderCalendarGrid();
+    } else {
+      await renderPublicHome();
+    }
+  } catch {}
+  await minSpin;
+  return false;
+}
+
+function initPullToRefresh() {
+  const slot = document.getElementById('ptrSlot');
+  const pill = document.getElementById('ptrPill');
+  const spinner = document.getElementById('ptrSpinner');
+  const doneIcon = document.getElementById('ptrDoneIcon');
+  const label = document.getElementById('ptrLabel');
+  if (!slot || !pill || !spinner || !label) return;
+
+  const THRESHOLD = 58;
+  const MAX_PULL = 96;
+  const HOLD_HEIGHT = 56;
+  let tracking = false;
+  let pulling = false;
+  let refreshing = false;
+  let startX = 0;
+  let startY = 0;
+  let currentPull = 0;
+
+  const hasScrolledAncestor = (el) => {
+    let cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur.scrollTop > 0) {
+        const oy = window.getComputedStyle(cur).overflowY;
+        if (oy === 'auto' || oy === 'scroll') return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
+
+  const resetSlot = () => {
+    slot.style.transition = 'height 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
+    slot.style.height = '0px';
+    pill.style.opacity = '0';
+    spinner.classList.remove('animate-spin', 'text-amber-500');
+    spinner.classList.add('text-slate-800');
+    spinner.style.transform = '';
+    setTimeout(() => {
+      if (!pulling && !refreshing) {
+        spinner.classList.remove('hidden');
+        if (doneIcon) doneIcon.classList.add('hidden');
+        slot.style.transition = '';
+      }
+    }, 280);
+  };
+
+  document.addEventListener('touchstart', (e) => {
+    if (refreshing || e.touches.length !== 1 || isAnyModalOpen() || isBusyAction) {
+      tracking = false;
+      return;
+    }
+    const target = e.target;
+    if (target && target.closest('canvas, input, textarea, select')) {
+      tracking = false;
+      return;
+    }
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    if (scrollTop > 2 || hasScrolledAncestor(target)) {
+      tracking = false;
+      return;
+    }
+    tracking = true;
+    pulling = false;
+    currentPull = 0;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!tracking || refreshing || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (!pulling) {
+      if (dy <= 6) {
+        if (dy < -4) tracking = false;
+        return;
+      }
+      if (Math.abs(dx) > Math.abs(dy)) {
+        tracking = false;
+        return;
+      }
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      if (scrollTop > 2) {
+        tracking = false;
+        return;
+      }
+      pulling = true;
+      slot.style.transition = 'none';
+      spinner.classList.remove('hidden', 'animate-spin');
+      if (doneIcon) doneIcon.classList.add('hidden');
+    }
+    if (dy <= 0) {
+      currentPull = 0;
+      slot.style.height = '0px';
+      pill.style.opacity = '0';
+      return;
+    }
+    e.preventDefault();
+    currentPull = Math.min(MAX_PULL, dy * 0.48);
+    slot.style.height = `${currentPull}px`;
+    pill.style.opacity = String(Math.min(1, currentPull / 34));
+    spinner.style.transform = `rotate(${Math.round(currentPull * 4.5)}deg)`;
+    const ready = currentPull >= THRESHOLD;
+    spinner.classList.toggle('text-amber-500', ready);
+    spinner.classList.toggle('text-slate-800', !ready);
+    label.textContent = ready
+      ? (currentLang === 'ja' ? '離して更新' : 'Release to refresh')
+      : (currentLang === 'ja' ? '下に引っ張って更新' : 'Pull to refresh');
+  }, { passive: false });
+
+  const finishPull = async () => {
+    if (!tracking && !pulling) return;
+    const shouldRefresh = pulling && currentPull >= THRESHOLD;
+    tracking = false;
+    pulling = false;
+    currentPull = 0;
+
+    if (!shouldRefresh) {
+      resetSlot();
+      return;
+    }
+    refreshing = true;
+    slot.style.transition = 'height 0.2s ease-out';
+    slot.style.height = `${HOLD_HEIGHT}px`;
+    pill.style.opacity = '1';
+    spinner.style.transform = '';
+    spinner.classList.remove('text-slate-800');
+    spinner.classList.add('animate-spin', 'text-amber-500');
+    label.textContent = currentLang === 'ja' ? '更新中...' : 'Refreshing...';
+
+    const reloading = await runPullToRefresh();
+    if (reloading) return;
+
+    spinner.classList.remove('animate-spin');
+    spinner.classList.add('hidden');
+    if (doneIcon) doneIcon.classList.remove('hidden');
+    label.textContent = currentLang === 'ja' ? '更新しました' : 'Updated';
+    await new Promise(r => setTimeout(r, 380));
+    refreshing = false;
+    resetSlot();
+  };
+
+  document.addEventListener('touchend', finishPull, { passive: true });
+  document.addEventListener('touchcancel', () => {
+    if (refreshing) return;
+    tracking = false;
+    pulling = false;
+    currentPull = 0;
+    resetSlot();
+  }, { passive: true });
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     checkForAppAutoUpdate();
   }
 });
+window.addEventListener('resize', syncHeaderSpacer);
+window.addEventListener('load', syncHeaderSpacer);
 
 window.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -2770,6 +2995,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       const pb = document.getElementById('pwaBanner');
       if (pb) pb.classList.add('hidden');
     }
+    syncHeaderSpacer();
+    initPullToRefresh();
     const today = getTodayRiyadh();
     const sDate = document.getElementById('schedDate');
     const aDate = document.getElementById('attLogDateFilter');
@@ -2932,7 +3159,8 @@ function setLang(lang, rerender = true) {
 function dismissPwaBanner() {
   const pb = document.getElementById('pwaBanner');
   if (pb) pb.classList.add('hidden');
-  localStorage.setItem('pwaBannerDismissed', '1');
+  try { localStorage.setItem('pwaBannerDismissed', '1'); } catch {}
+  syncHeaderSpacer();
 }
 
 function renderGuides() {
@@ -3306,18 +3534,18 @@ async function addRegStudentRow(isFirst = false) {
   row.className = 'reg-child-card bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
   row.innerHTML = `
     <div class="flex items-center gap-1.5">
-      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
-      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="reg-st-first flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       ${isFirst ? '' : `<button type="button" onclick="this.closest('.reg-child-card').remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
     </div>
-    <div class="grid grid-cols-2 gap-1.5">
-      <div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div class="min-w-0">
         <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('birth_date_label'))}</label>
-        <input type="date" dir="ltr" oninput="clearFieldError(this)" class="reg-st-dob w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
+        <input type="date" dir="ltr" oninput="clearFieldError(this)" class="reg-st-dob w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
       </div>
-      <div>
+      <div class="min-w-0">
         <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('class_select_label'))}</label>
-        <select onchange="clearFieldError(this)" class="reg-st-cat sel-arrow-fix w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold transition">${buildCategorySelectOptionsHtml(cats)}</select>
+        <select onchange="clearFieldError(this)" class="reg-st-cat sel-arrow-fix w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold transition">${buildCategorySelectOptionsHtml(cats)}</select>
       </div>
     </div>
   `;
@@ -3511,8 +3739,8 @@ function switchMemberTab(tab) {
       ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm text-left'
       : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left';
     if (botBtn) botBtn.className = tb === tab
-      ? 'relative flex-1 flex flex-col items-center py-1 text-amber-400 font-bold'
-      : 'relative flex-1 flex flex-col items-center py-1 text-slate-400 font-medium';
+      ? 'relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-amber-400 font-bold transition'
+      : 'relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition';
   });
   if (tab === 'schedule') markAllUpcomingSchedulesSeen();
 }
@@ -4585,17 +4813,20 @@ function switchAdminSettingsSubTab(subTab) {
 }
 
 function switchAdminTab(tab) {
-  try { localStorage.setItem('judoAdminTab', tab); } catch {}
+  const isOwnerOrCo = isOwnerOrCoOwner();
+  const safeTab = (tab === 'finance' && !isOwnerOrCo) ? 'home' : tab;
+  try { localStorage.setItem('judoAdminTab', safeTab); } catch {}
   ['home', 'students', 'schedules', 'finance', 'settings'].forEach(tb => {
-    document.getElementById(`admin-tab-${tb}`).classList.toggle('hidden', tb !== tab);
+    document.getElementById(`admin-tab-${tb}`).classList.toggle('hidden', tb !== safeTab);
     const sideBtn = document.getElementById(`a-side-${tb}`);
     const botBtn = document.getElementById(`a-bot-${tb}`);
-    if (sideBtn) sideBtn.className = tb === tab
+    const hideFin = (tb === 'finance' && !isOwnerOrCo) ? ' hidden' : '';
+    if (sideBtn) sideBtn.className = (tb === safeTab
       ? 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm text-left'
-      : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left';
-    if (botBtn) botBtn.className = tb === tab
-      ? 'flex-1 flex flex-col items-center py-1 text-amber-400 font-bold'
-      : 'flex-1 flex flex-col items-center py-1 text-slate-400 font-medium';
+      : 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 font-semibold text-sm text-left') + hideFin;
+    if (botBtn) botBtn.className = (tb === safeTab
+      ? 'flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-amber-400 font-bold transition'
+      : 'flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-slate-400 font-medium transition') + hideFin;
   });
 }
 
@@ -5104,11 +5335,11 @@ function addAdmStudentRow(isFirst = false) {
   row.className = 'adm-child-card space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200';
   row.innerHTML = `
     <div class="flex items-center gap-1.5">
-      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="adm-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
-      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="adm-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="adm-st-first flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="adm-st-family flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       ${isFirst ? '' : `<button type="button" onclick="this.closest('.adm-child-card').remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
     </div>
-    <input type="date" dir="ltr" class="adm-st-dob w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
+    <input type="date" dir="ltr" class="adm-st-dob w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
   `;
   box.appendChild(row);
 }
@@ -5775,8 +6006,8 @@ function addPrepaidStudentRow(isFirst = false) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-1.5';
   row.innerHTML = `
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('first_name_placeholder'))}" class="prepaid-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="prepaid-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('first_name_placeholder'))}" class="prepaid-st-first flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="prepaid-st-family flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
     ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove(); recalcPrepaidTotalHint();" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
   `;
   box.appendChild(row);
@@ -6237,7 +6468,8 @@ async function renderAdminSettings() {
   const strictOwner = isStrictOwner();
 
   document.getElementById('adminCoachesList').innerHTML = coaches.map(c => {
-    const canEdit = isOwnerOrCo || (c.email && c.email === currentAdmin.email) || (String(c.id) === String(currentAdmin.id));
+    const isSelf = (c.email && currentAdmin?.email && c.email.toLowerCase() === currentAdmin.email.toLowerCase()) || (String(c.id) === String(currentAdmin?.id));
+    const canEdit = strictOwner || isSelf;
     const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
     const isRowOwner = (c.email || '').toLowerCase() === OWNER_EMAIL || c.role === 'owner';
     const isRegularCoach = !isRowOwner && c.role !== 'co_owner';
@@ -6516,7 +6748,13 @@ async function addCategory() {
 
 async function openCoachModalById(coachId) {
   const coaches = await getCoaches();
-  openCoachModal(coaches.find(c => String(c.id) === String(coachId)) || null);
+  const target = coaches.find(c => String(c.id) === String(coachId)) || null;
+  if (!target) return;
+  const isSelf = (target.email && currentAdmin?.email && target.email.toLowerCase() === currentAdmin.email.toLowerCase()) || (String(target.id) === String(currentAdmin?.id));
+  if (!isStrictOwner() && !isSelf) {
+    return showToast('Permission', currentLang === 'ja' ? '自分のプロフィールのみ編集できます' : 'You can only edit your own profile');
+  }
+  openCoachModal(target);
 }
 
 function openCoachModal(coach = null) {
@@ -6665,6 +6903,9 @@ async function saveCoachProfile() {
   const rawFn = firstEl.value.trim();
   const rawLn = famEl.value.trim();
   const id = document.getElementById('editCoachId').value;
+  if (!isStrictOwner() && (!id || String(id) !== String(currentAdmin?.id))) {
+    return triggerFormValidationError('saveCoachBtn', 'saveCoachError', currentLang === 'ja' ? '自分のプロフィールのみ編集できます。' : 'You can only edit your own profile.');
+  }
 
   if (!rawFn || !rawLn) {
     const missing = [];
