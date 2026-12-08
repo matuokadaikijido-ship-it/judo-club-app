@@ -240,6 +240,8 @@
             <div id="memberHomeAnnouncementsList" class="space-y-2"></div>
           </div>
 
+          <div id="memberClubWhatsAppBox" class="hidden"></div>
+
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="class_schedule_title">Upcoming Class Schedule</h3>
@@ -698,8 +700,8 @@
                 <div class="font-bold text-amber-400" data-i18n="issued_creds_title">Issued Credentials (Share with Coach)</div>
                 <button type="button" onclick="copyIssuedCoachCredentials()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition" data-i18n="copy_creds_btn">Copy for WhatsApp</button>
               </div>
-              <div>Email: <span id="issuedCoachEmailText" class="font-mono select-all"></span></div>
-              <div>Initial Password: <span id="issuedCoachPwText" class="font-mono text-amber-300 font-bold select-all"></span></div>
+              <div><span data-i18n="issued_email_lbl">Email</span>: <span id="issuedCoachEmailText" class="font-mono select-all"></span></div>
+              <div><span data-i18n="issued_pw_lbl">Initial Password</span>: <span id="issuedCoachPwText" class="font-mono text-amber-300 font-bold select-all"></span></div>
             </div>
           </div>
 
@@ -756,11 +758,18 @@
               <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <div>
                   <h3 class="font-bold text-slate-900 text-sm" data-i18n="club_social_title">Club Official SNS</h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="club_social_sub">Shown on the login page when entered. Leave blank to hide.</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="club_social_sub">Shown when entered. Leave blank to hide.</p>
                 </div>
-                <div class="flex gap-2">
-                  <input id="clubInstagramInput" type="text" dir="ltr" data-i18n-placeholder="club_ig_placeholder" placeholder="@japanjudoclub or Instagram URL" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
-                  <button id="saveClubSocialBtn" type="button" onclick="saveClubSocialSettings()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0" data-i18n="save_btn">Save</button>
+                <div class="space-y-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="club_ig_label">Instagram (Shown on Login Page)</label>
+                    <input id="clubInstagramInput" type="text" dir="ltr" data-i18n-placeholder="club_ig_placeholder" placeholder="@japanjudoclub or Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="club_wa_label">WhatsApp Group URL (Members Only, After Login)</label>
+                    <input id="clubWhatsAppInput" type="url" dir="ltr" data-i18n-placeholder="club_wa_placeholder" placeholder="https://chat.whatsapp.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                  </div>
+                  <button id="saveClubSocialBtn" type="button" onclick="saveClubSocialSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition" data-i18n="save_btn">Save</button>
                 </div>
               </div>
             </div>
@@ -842,6 +851,17 @@
       </div>
     </div>
 
+    <div id="regSelfDetailsSection" class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
+        <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
+        <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+      </div>
+    </div>
+
     <div id="regChildrenSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
       <div class="flex items-center justify-between">
         <label class="text-xs font-bold text-slate-700" data-i18n="students_list_label">Participating Child / Student(s)</label>
@@ -883,6 +903,11 @@
         <input id="admPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
         <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-28 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock transition" />
       </div>
+    </div>
+
+    <div id="admSelfDobBox">
+      <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_optional_label">Date of Birth (Optional)</label>
+      <input id="admSelfBirthDate" type="date" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
     </div>
 
     <div id="admChildRowBox" class="hidden space-y-2 pt-1 border-t border-slate-100">
@@ -1144,6 +1169,13 @@
         <select id="editStCategory" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></select>
       </div>
     </div>
+    <div>
+      <div class="flex items-center justify-between mb-1">
+        <label class="block text-xs font-semibold text-slate-600" data-i18n="birth_date_optional_label">Date of Birth (Optional)</label>
+        <span id="editStAgeBadge" class="text-[11px] font-bold text-amber-700"></span>
+      </div>
+      <input id="editStBirthDate" type="date" dir="ltr" onchange="updateEditStudentAgeBadge()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    </div>
 
     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
       <div class="flex items-center justify-between text-xs">
@@ -1195,17 +1227,38 @@
       </div>
       <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="rank_title">Rank & Title</label>
-      <input id="editCoachTitle" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ltr-lock" />
+    <div class="space-y-2.5">
+      <div class="text-[11px] font-bold text-slate-500" data-i18n="profile_en_section">Profile — English</div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="rank_title">Rank & Title</label>
+        <input id="editCoachTitle" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ltr-lock" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="career_achievements">Career & Achievements</label>
+        <textarea id="editCoachCareer" rows="3" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="message_optional">Message (Optional)</label>
+        <textarea id="editCoachMessage" rows="2" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock"></textarea>
+      </div>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="career_achievements">Career & Achievements</label>
-      <textarea id="editCoachCareer" rows="3" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock"></textarea>
-    </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="message_optional">Message (Optional)</label>
-      <textarea id="editCoachMessage" rows="2" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock"></textarea>
+    <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-500" data-i18n="profile_ja_section">Profile — Japanese (Optional)</span>
+        <span class="text-[10px] text-slate-400" data-i18n="ja_fallback_hint">Shows English if left blank</span>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="rank_title">Rank & Title</label>
+        <input id="editCoachTitleJa" type="text" data-i18n-placeholder="coach_title_ja_placeholder" placeholder="例: 講道館柔道四段 | サウジ代表育成コーチ" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="career_achievements">Career & Achievements</label>
+        <textarea id="editCoachCareerJa" rows="3" data-i18n-placeholder="coach_career_ja_placeholder" placeholder="日本語での経歴・実績（任意）" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="message_optional">Message (Optional)</label>
+        <textarea id="editCoachMessageJa" rows="2" data-i18n-placeholder="coach_msg_ja_placeholder" placeholder="日本語でのメッセージ（任意）" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs"></textarea>
+      </div>
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_instagram_label">Instagram (Optional)</label>
@@ -1468,6 +1521,16 @@
         <input id="newSiblingFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
       <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
+        <input id="newSiblingBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
+        <select id="newSiblingCategory" onchange="clearFieldError(this)" class="w-full sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+      </div>
     </div>
     <button id="addSiblingBtn" type="button" onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="add_member_btn">Add</button>
     <p id="addSiblingError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1749,7 +1812,12 @@ function setButtonLoading(btnId, loading, loadingLabel = 'Saving...') {
     if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
     btn.disabled = true;
     btn.classList.add('opacity-60', 'cursor-not-allowed');
-    btn.innerHTML = loadingLabel;
+    let lbl = loadingLabel;
+    if (currentLang === 'ja') {
+      if (lbl === 'Saving...') lbl = '保存中...';
+      else if (lbl === 'Logging in...') lbl = 'ログイン中...';
+    }
+    btn.innerHTML = lbl;
   } else {
     btn.disabled = false;
     btn.classList.remove('opacity-60', 'cursor-not-allowed');
@@ -1912,7 +1980,7 @@ const COLOR_MAP = {
   indigo:  { bg: 'bg-indigo-100', text: 'text-indigo-800' }
 };
 function getCatBadgeHTML(cat) {
-  if (!cat) return '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">General</span>';
+  if (!cat) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${currentLang === 'ja' ? '一般' : 'General'}</span>`;
   const c = COLOR_MAP[cat.color_key] || COLOR_MAP.blue;
   const isJunior = cat.name.includes('6-12') || cat.name.toLowerCase().includes('kid') || cat.name.toLowerCase().includes('junior');
   const iconSvg = isJunior
@@ -2095,7 +2163,41 @@ const i18n = {
     notice_ja_section: "Japanese (Optional)",
     ja_fallback_hint: "Shows English if left blank",
     notice_title_ja_placeholder: "Japanese title (optional)",
-    notice_body_ja_placeholder: "Japanese notice text (optional)..."
+    notice_body_ja_placeholder: "Japanese notice text (optional)...",
+    issued_email_lbl: "Email",
+    issued_pw_lbl: "Initial Password",
+    club_ig_label: "Instagram (Shown on Login Page)",
+    club_wa_label: "WhatsApp Group URL (Members Only, After Login)",
+    club_wa_placeholder: "https://chat.whatsapp.com/...",
+    wa_group_title: "Club WhatsApp Group",
+    wa_group_sub: "Tap to join our members-only group",
+    birth_date_label: "Date of Birth",
+    birth_date_optional_label: "Date of Birth (Optional)",
+    class_select_label: "Class",
+    select_class_placeholder: "Select class...",
+    profile_en_section: "Profile — English",
+    profile_ja_section: "Profile — Japanese (Optional)",
+    coach_title_ja_placeholder: "Japanese rank & title (optional)",
+    coach_career_ja_placeholder: "Japanese career & achievements (optional)",
+    coach_msg_ja_placeholder: "Japanese message (optional)",
+    err_reg_failed: "Registration failed.",
+    err_transfer_failed: "Transfer failed.",
+    err_pin_update_failed: "Failed to update PIN.",
+    err_update_failed: "Update failed.",
+    err_coach_not_found: "Coach account not found.",
+    err_invalid_staff_creds: "Invalid email or password.",
+    err_weak_password: "Password must be 8+ chars with uppercase, lowercase, and numbers.",
+    err_pw_mismatch: "Passwords do not match.",
+    msg_pw_updated: "Password updated successfully.",
+    err_pw_update_failed: "Failed to update password.",
+    err_invite_required: "First Name, Family Name, and Email are required.",
+    err_owner_email_fixed: "Owner email is fixed.",
+    err_email_registered: "This email is already registered.",
+    err_co_owner_limit: "Only 1 Co-Owner is allowed.",
+    err_create_coach_failed: "Failed to create coach account.",
+    confirm_change_pw_title: "Change Password",
+    confirm_change_pw_msg: "Save this new password for your staff login?",
+    err_student_not_found: "Student not found"
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2257,7 +2359,41 @@ const i18n = {
     notice_ja_section: "日本語（任意）",
     ja_fallback_hint: "空欄なら英語のみ表示されます",
     notice_title_ja_placeholder: "日本語タイトル（任意）",
-    notice_body_ja_placeholder: "日本語のお知らせ本文（任意）..."
+    notice_body_ja_placeholder: "日本語のお知らせ本文（任意）...",
+    issued_email_lbl: "メールアドレス",
+    issued_pw_lbl: "初期パスワード",
+    club_ig_label: "Instagram（ログイン画面に表示）",
+    club_wa_label: "WhatsAppグループURL（ログイン後の会員画面に表示）",
+    club_wa_placeholder: "https://chat.whatsapp.com/...",
+    wa_group_title: "クラブ公式WhatsAppグループ",
+    wa_group_sub: "タップしてメンバー用グループに参加",
+    birth_date_label: "生年月日",
+    birth_date_optional_label: "生年月日（任意）",
+    class_select_label: "参加クラス",
+    select_class_placeholder: "クラスを選択...",
+    profile_en_section: "プロフィール（英語）",
+    profile_ja_section: "プロフィール（日本語・任意）",
+    coach_title_ja_placeholder: "例: 講道館柔道四段 | サウジ代表育成コーチ",
+    coach_career_ja_placeholder: "日本語での経歴・実績（任意）",
+    coach_msg_ja_placeholder: "日本語でのメッセージ（任意）",
+    err_reg_failed: "登録に失敗しました。時間をおいて再度お試しください。",
+    err_transfer_failed: "アカウント移行に失敗しました。",
+    err_pin_update_failed: "PINの変更に失敗しました。",
+    err_update_failed: "更新に失敗しました。",
+    err_coach_not_found: "コーチアカウントが見つかりません。",
+    err_invalid_staff_creds: "メールアドレスまたはパスワードが正しくありません。",
+    err_weak_password: "パスワードは8文字以上で、大文字・小文字・数字をすべて含めてください。",
+    err_pw_mismatch: "確認用パスワードが一致しません。",
+    msg_pw_updated: "パスワードを更新しました。",
+    err_pw_update_failed: "パスワードの更新に失敗しました。",
+    err_invite_required: "名・姓・メールアドレスをすべて入力してください。",
+    err_owner_email_fixed: "オーナーのメールアドレスは変更できません。",
+    err_email_registered: "このメールアドレスはすでに登録されています。",
+    err_co_owner_limit: "共同オーナーは最大1名までです。",
+    err_create_coach_failed: "コーチアカウントの作成に失敗しました。",
+    confirm_change_pw_title: "パスワード変更",
+    confirm_change_pw_msg: "この新しいパスワードでスタッフログインを更新しますか？",
+    err_student_not_found: "生徒が見つかりません"
   }
 };
 
@@ -2365,6 +2501,53 @@ function filterActiveNotices(notices, schedules, today) {
 }
 function getInstagramIconSvg(cls = 'w-3.5 h-3.5') {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+}
+function getWhatsAppIconSvg(cls = 'w-5 h-5') {
+  return `<svg class="${cls}" viewBox="0 0 32 32" fill="currentColor"><path d="M16.002 3.2c-7.058 0-12.8 5.742-12.8 12.8 0 2.26.592 4.464 1.716 6.404L3.2 28.8l6.588-1.726A12.74 12.74 0 0 0 16.002 28.8c7.058 0 12.8-5.742 12.8-12.8s-5.742-12.8-12.8-12.8zm7.47 18.082c-.314.886-1.832 1.694-2.536 1.798-.65.098-1.472.14-2.374-.148-.548-.174-1.252-.406-2.154-.796-3.79-1.636-6.266-5.458-6.456-5.712-.19-.254-1.54-2.048-1.54-3.908 0-1.86.976-2.774 1.322-3.152.346-.378.756-.472 1.008-.472.252 0 .504.002.724.014.232.012.544-.088.85.648.314.756 1.072 2.616 1.166 2.806.094.19.158.41.032.662-.126.252-.19.41-.378.63-.19.22-.398.492-.568.66-.19.188-.388.394-.166.772.222.378.984 1.622 2.112 2.628 1.452 1.294 2.676 1.696 3.054 1.886.378.19.598.158.818-.094.22-.252.944-1.102 1.196-1.48.252-.378.504-.316.85-.19.346.126 2.206 1.04 2.584 1.23.378.19.63.284.724.442.094.158.094.914-.22 1.8z"/></svg>`;
+}
+function normalizeWhatsAppUrl(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  try {
+    const u = new URL(val);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    if (!/(^|\.)(whatsapp\.com|wa\.me)$/i.test(u.hostname)) return '';
+    return u.href;
+  } catch { return ''; }
+}
+function calculateAgeFromDob(dobStr) {
+  if (!dobStr || !/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) return null;
+  const [by, bm, bd] = dobStr.split('-').map(Number);
+  const [ty, tm, td] = getTodayRiyadh().split('-').map(Number);
+  let age = ty - by;
+  if (tm < bm || (tm === bm && td < bd)) age -= 1;
+  if (age < 0 || age > 120) return null;
+  return age;
+}
+function formatAgeLabel(dobStr) {
+  const age = calculateAgeFromDob(dobStr);
+  if (age === null) return '';
+  return currentLang === 'ja' ? `${age}歳` : `${age} yrs`;
+}
+function isNewStudent(st) {
+  if (!st || !st.created_at) return false;
+  const ts = new Date(st.created_at).getTime();
+  if (isNaN(ts)) return false;
+  return (Date.now() - ts) <= 7 * 24 * 60 * 60 * 1000;
+}
+function formatAuditActionLabel(actionType) {
+  if (currentLang !== 'ja') return actionType || '';
+  const map = {
+    manual_adjust: '手動調整',
+    undo_checkin: '出席取消',
+    void_payment: '入金取消'
+  };
+  return map[actionType] || actionType || '';
+}
+function updateEditStudentAgeBadge() {
+  const dob = document.getElementById('editStBirthDate')?.value || '';
+  const badge = document.getElementById('editStAgeBadge');
+  if (badge) badge.textContent = formatAgeLabel(dob);
 }
 
 const demoDB = {
@@ -2859,7 +3042,10 @@ async function openCoachProfileDetail(coachId) {
   const avatar = c.photo_url
     ? `<img src="${c.photo_url}" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
     : `<div class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
-  const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${escapeHtml(l)}</div>`).join('');
+  const rankText = pickLocalized(c.title_rank, c.title_rank_ja);
+  const careerText = pickLocalized(c.career, c.career_ja);
+  const msgText = pickLocalized(c.message, c.message_ja);
+  const career = careerText.split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${escapeHtml(l)}</div>`).join('');
   const igUrl = normalizeInstagramUrl(c.instagram_url);
   const igHandle = getInstagramHandle(igUrl);
   const igHtml = igUrl ? `
@@ -2875,11 +3061,11 @@ async function openCoachProfileDetail(coachId) {
       ${avatar}
       <div class="min-w-0">
         <h4 class="font-extrabold text-base text-slate-900 notranslate">${escapeHtml(fullName)}</h4>
-        <p class="text-xs font-semibold text-amber-700 mt-0.5">${escapeHtml(c.title_rank || '')}</p>
+        <p class="text-xs font-semibold text-amber-700 mt-0.5">${escapeHtml(rankText)}</p>
       </div>
     </div>
     <div class="space-y-1 pt-1">${career}</div>
-    ${c.message ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${escapeHtml(c.message)}"</p>` : ''}
+    ${msgText ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${escapeHtml(msgText)}"</p>` : ''}
     ${igHtml}
   `;
   openModal('coachDetailViewModal');
@@ -2960,30 +3146,54 @@ function setRegAccountType(type) {
   regAccountType = type;
   document.getElementById('regTypeAdultBtn').className = type === 'adult' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
   document.getElementById('regTypeFamilyBtn').className = type === 'family' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
+  document.getElementById('regSelfDetailsSection')?.classList.toggle('hidden', type !== 'adult');
   document.getElementById('regChildrenSection').classList.toggle('hidden', type === 'adult');
   document.getElementById('regAccountNameLabel').textContent = type === 'adult' ? t('your_name_label') : t('parent_name_label');
 }
 
-function openRegisterModal() {
+function buildCategorySelectOptionsHtml(cats, selectedId = '') {
+  return `<option value="">${escapeHtml(t('select_class_placeholder'))}</option>` +
+    (cats || []).map(c => `<option value="${c.id}" ${String(c.id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+}
+
+async function openRegisterModal() {
   clearAllFormErrors('registerFamilyModal', 'regFormError');
+  const cats = await getCategories();
   document.getElementById('regParentFirst').value = '';
   document.getElementById('regParentFamily').value = '';
   document.getElementById('regPhone').value = '';
   document.getElementById('regPin').value = '';
+  const selfDobEl = document.getElementById('regSelfBirthDate');
+  const selfCatEl = document.getElementById('regSelfCategory');
+  if (selfDobEl) selfDobEl.value = '';
+  if (selfCatEl) selfCatEl.innerHTML = buildCategorySelectOptionsHtml(cats);
   document.getElementById('regStudentInputs').innerHTML = '';
-  addRegStudentRow(true);
+  await addRegStudentRow(true);
   setRegAccountType('adult');
   openModal('registerFamilyModal');
 }
 
-function addRegStudentRow(isFirst = false) {
+async function addRegStudentRow(isFirst = false) {
+  const cats = masterCache.categories || await getCategories();
   const box = document.getElementById('regStudentInputs');
   const row = document.createElement('div');
-  row.className = 'flex items-center gap-1.5';
+  row.className = 'reg-child-card bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
   row.innerHTML = `
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
+    <div class="flex items-center gap-1.5">
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      ${isFirst ? '' : `<button type="button" onclick="this.closest('.reg-child-card').remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
+    </div>
+    <div class="grid grid-cols-2 gap-1.5">
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('birth_date_label'))}</label>
+        <input type="date" dir="ltr" oninput="clearFieldError(this)" class="reg-st-dob w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('class_select_label'))}</label>
+        <select onchange="clearFieldError(this)" class="reg-st-cat sel-arrow-fix w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold transition">${buildCategorySelectOptionsHtml(cats)}</select>
+      </div>
+    </div>
   `;
   box.appendChild(row);
 }
@@ -3017,27 +3227,43 @@ async function registerNewFamily() {
   const parent_first_name = formatProperName(rawFirst);
   const parent_family_name = formatProperName(rawFam);
 
-  const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
-  const adultCat = cats.find(c => c.name.includes('13'))?.id || cats[0]?.id || null;
-  const childCat = cats[0]?.id || null;
+  const venues = await getVenues();
   const defVenue = venues[0]?.id || null;
 
   let studentRows = [];
   if (regAccountType === 'adult') {
-    studentRows = [{ first_name: parent_first_name, family_name: parent_family_name, category_id: adultCat }];
+    const selfDobEl = document.getElementById('regSelfBirthDate');
+    const selfCatEl = document.getElementById('regSelfCategory');
+    const selfDob = (selfDobEl?.value || '').trim();
+    const selfCat = (selfCatEl?.value || '').trim();
+    const missingSelf = [];
+    if (!selfDob) missingSelf.push(selfDobEl);
+    if (!selfCat) missingSelf.push(selfCatEl);
+    if (missingSelf.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), missingSelf);
+    studentRows = [{ first_name: parent_first_name, family_name: parent_family_name, birth_date: selfDob, category_id: selfCat }];
   } else {
-    const firstEls = document.querySelectorAll('.reg-st-first');
-    const famEls = document.querySelectorAll('.reg-st-family');
-    for (let idx = 0; idx < firstEls.length; idx++) {
-      const rFn = firstEls[idx].value.trim();
-      const rLn = famEls[idx].value.trim();
-      if (!rFn && idx === 0) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [firstEls[idx]]);
-      if (rFn && !rLn) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [famEls[idx]]);
-      if (rFn && !isValidEnglishName(rFn)) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_english_only'), [firstEls[idx]]);
-      if (rLn && !isValidEnglishName(rLn)) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_english_only'), [famEls[idx]]);
-      if (rFn) studentRows.push({ first_name: formatProperName(rFn), family_name: formatProperName(rLn), category_id: childCat });
+    const cards = document.querySelectorAll('#regStudentInputs .reg-child-card');
+    for (let idx = 0; idx < cards.length; idx++) {
+      const fEl = cards[idx].querySelector('.reg-st-first');
+      const lEl = cards[idx].querySelector('.reg-st-family');
+      const dEl = cards[idx].querySelector('.reg-st-dob');
+      const cEl = cards[idx].querySelector('.reg-st-cat');
+      const rFn = fEl.value.trim();
+      const rLn = lEl.value.trim();
+      const rDob = (dEl?.value || '').trim();
+      const rCat = (cEl?.value || '').trim();
+      if (!rFn && idx === 0) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [fEl]);
+      if (!rFn) continue;
+      if (!rLn) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [lEl]);
+      if (!isValidEnglishName(rFn)) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_english_only'), [fEl]);
+      if (!isValidEnglishName(rLn)) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_english_only'), [lEl]);
+      const missingChild = [];
+      if (!rDob) missingChild.push(dEl);
+      if (!rCat) missingChild.push(cEl);
+      if (missingChild.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), missingChild);
+      studentRows.push({ first_name: formatProperName(rFn), family_name: formatProperName(rLn), birth_date: rDob, category_id: rCat });
     }
-    if (!studentRows.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [firstEls[0]]);
+    if (!studentRows.length) return triggerFormValidationError('regSubmitBtn', 'regFormError', t('err_required_fields'), [cards[0]?.querySelector('.reg-st-first')]);
   }
 
   isBusyAction = true;
@@ -3050,7 +3276,8 @@ async function registerNewFamily() {
       const createdStudents = studentRows.map((s, idx) => {
         const stObj = {
           id: 's_' + Date.now() + idx, family_id: fam.id, first_name: s.first_name, family_name: s.family_name,
-          contact_phone: phone, category_id: s.category_id, venue_id: defVenue, remaining_classes: 0, total_attended: 0, is_active: true
+          contact_phone: phone, category_id: s.category_id, venue_id: defVenue, birth_date: s.birth_date || null,
+          remaining_classes: 0, total_attended: 0, is_active: true, created_at: new Date().toISOString()
         };
         demoDB.students.push(stObj);
         return stObj;
@@ -3068,7 +3295,7 @@ async function registerNewFamily() {
         p_venue_id: defVenue
       });
       if (error || !res?.ok || !res?.family) {
-        return triggerFormValidationError('regSubmitBtn', 'regFormError', error?.message || res?.error || 'Registration failed.', [phoneEl]);
+        return triggerFormValidationError('regSubmitBtn', 'regFormError', error?.message || res?.error || t('err_reg_failed'), [phoneEl]);
       }
       currentFamily = res.family;
       currentMemberToken = res.token;
@@ -3168,7 +3395,7 @@ async function renderMemberDashboard() {
   ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = displayParent);
   ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = currentFamily.phone);
 
-  const [notifs, notices, cats, venues, coaches, allSchedules] = await Promise.all([getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules()]);
+  const [notifs, notices, cats, venues, coaches, allSchedules, clubSettings] = await Promise.all([getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings()]);
   const readIds = getReadNotifIds();
   const today = getTodayRiyadh();
 
@@ -3234,6 +3461,30 @@ async function renderMemberDashboard() {
         </div>
       </div>`;
   }).join('');
+
+  const waBox = document.getElementById('memberClubWhatsAppBox');
+  if (waBox) {
+    const waUrl = normalizeWhatsAppUrl(clubSettings?.club_whatsapp);
+    if (waUrl) {
+      waBox.innerHTML = `
+        <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 bg-white hover:bg-emerald-50/40 active:scale-[0.99] rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-sm">
+              ${getWhatsAppIconSvg('w-5 h-5')}
+            </span>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(t('wa_group_title'))}</div>
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(t('wa_group_sub'))}</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </a>`;
+      waBox.classList.remove('hidden');
+    } else {
+      waBox.innerHTML = '';
+      waBox.classList.add('hidden');
+    }
+  }
 
   const activeMemberNotices = filterActiveNotices(notices, allSchedules, today);
   const memberNoticesSec = document.getElementById('memberHomeNoticesSection');
@@ -3365,7 +3616,7 @@ async function submitSeparateAccount() {
         p_phone: phone,
         p_pin: pin_code
       });
-      if (error || !res?.ok) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error?.message || res?.error || 'Transfer failed.', [phoneEl]);
+      if (error || !res?.ok) return triggerFormValidationError('sepSubmitBtn', 'sepFormError', error?.message || res?.error || t('err_transfer_failed'), [phoneEl]);
     }
 
     closeModal('separateAccountModal');
@@ -3518,7 +3769,7 @@ async function openFamilyCheckinModal() {
   vSel.classList.toggle('sel-arrow-fix', !isVenueLocked);
 
   const today = getTodayRiyadh();
-  document.getElementById('checkinTodayDateLabel').textContent = `Date: ${today}`;
+  document.getElementById('checkinTodayDateLabel').textContent = `${t('start_date')}: ${formatHumanDate(today)}`;
 
   let students = [], logs = [];
   if (IS_DEMO) {
@@ -3653,15 +3904,20 @@ async function submitFamilyCheckin() {
   }
 }
 
-function openAddSiblingModal() {
+async function openAddSiblingModal() {
   adminTargetFamilyForSibling = null;
   clearAllFormErrors('addSiblingModal', 'addSiblingError');
+  const cats = await getCategories();
   document.getElementById('newSiblingFirst').value = '';
   document.getElementById('newSiblingFamily').value = currentFamily?.parent_family_name || '';
+  const dobEl = document.getElementById('newSiblingBirthDate');
+  const catEl = document.getElementById('newSiblingCategory');
+  if (dobEl) dobEl.value = '';
+  if (catEl) catEl.innerHTML = buildCategorySelectOptionsHtml(cats);
   openModal('addSiblingModal');
 }
 
-function openAdminAddSiblingForFamily() {
+async function openAdminAddSiblingForFamily() {
   const familyId = document.getElementById('editStFamilyId').value;
   const phone = document.getElementById('editStPhone').value.trim();
   const familyName = document.getElementById('editStFamilyName').value.trim();
@@ -3672,8 +3928,13 @@ function openAdminAddSiblingForFamily() {
   adminTargetFamilyForSibling = { familyId, phone, familyName, venueId, categoryId };
   closeModal('studentDetailModal');
   clearAllFormErrors('addSiblingModal', 'addSiblingError');
+  const cats = await getCategories();
   document.getElementById('newSiblingFirst').value = '';
   document.getElementById('newSiblingFamily').value = familyName;
+  const dobEl = document.getElementById('newSiblingBirthDate');
+  const catEl = document.getElementById('newSiblingCategory');
+  if (dobEl) dobEl.value = '';
+  if (catEl) catEl.innerHTML = buildCategorySelectOptionsHtml(cats, categoryId);
   openModal('addSiblingModal');
 }
 
@@ -3682,8 +3943,13 @@ async function addSibling() {
   clearAllFormErrors('addSiblingModal', 'addSiblingError');
   const firstEl = document.getElementById('newSiblingFirst');
   const famEl = document.getElementById('newSiblingFamily');
+  const dobEl = document.getElementById('newSiblingBirthDate');
+  const catEl = document.getElementById('newSiblingCategory');
   const rawFn = firstEl.value.trim();
   const rawLn = famEl.value.trim();
+  const dob = (dobEl?.value || '').trim();
+  const selectedCat = (catEl?.value || '').trim();
+  const isAdminAdd = Boolean(adminTargetFamilyForSibling);
 
   if (!rawFn || !rawLn) {
     const missing = [];
@@ -3693,32 +3959,35 @@ async function addSibling() {
   }
   if (!isValidEnglishName(rawFn)) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', t('err_english_only'), [firstEl]);
   if (!isValidEnglishName(rawLn)) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', t('err_english_only'), [famEl]);
+  const missingMeta = [];
+  if (!isAdminAdd && !dob) missingMeta.push(dobEl);
+  if (!selectedCat) missingMeta.push(catEl);
+  if (missingMeta.length) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', t('err_required_fields'), missingMeta);
 
   isBusyAction = true;
   setButtonLoading('addSiblingBtn', true, 'Saving...');
   try {
     const first_name = formatProperName(rawFn);
     const family_name = formatProperName(rawLn);
-    const [cats, venues] = await Promise.all([getCategories(), getVenues()]);
+    const venues = await getVenues();
 
-    const isAdminAdd = Boolean(adminTargetFamilyForSibling);
     const targetFamilyId = isAdminAdd ? adminTargetFamilyForSibling.familyId : currentFamily.id;
     const targetPhone = isAdminAdd ? adminTargetFamilyForSibling.phone : currentFamily.phone;
     const targetVenueId = (isAdminAdd && adminTargetFamilyForSibling.venueId) ? adminTargetFamilyForSibling.venueId : venues[0]?.id;
-    const targetCatId = (isAdminAdd && adminTargetFamilyForSibling.categoryId) ? adminTargetFamilyForSibling.categoryId : cats[0]?.id;
+    const targetCatId = selectedCat;
 
     let createdSt = null;
     if (IS_DEMO) {
       createdSt = {
         id: 's_' + Date.now(), family_id: targetFamilyId, first_name, family_name,
-        contact_phone: targetPhone, category_id: targetCatId, venue_id: targetVenueId,
-        remaining_classes: 0, total_attended: 0, is_active: true
+        contact_phone: targetPhone, category_id: targetCatId, venue_id: targetVenueId, birth_date: dob || null,
+        remaining_classes: 0, total_attended: 0, is_active: true, created_at: new Date().toISOString()
       };
       demoDB.students.push(createdSt);
     } else {
       const { data, error } = await sb.from('students').insert({
         family_id: targetFamilyId, first_name, family_name,
-        contact_phone: targetPhone, category_id: targetCatId, venue_id: targetVenueId,
+        contact_phone: targetPhone, category_id: targetCatId, venue_id: targetVenueId, birth_date: dob || null,
         remaining_classes: 0, total_attended: 0, is_active: true
       }).select().single();
       if (error) return triggerFormValidationError('addSiblingBtn', 'addSiblingError', error.message);
@@ -3762,7 +4031,7 @@ async function updateFamilyPin() {
     if (IS_DEMO) currentFamily.pin_code = newPin;
     else {
       const { data: res, error } = await sb.rpc('member_change_pin', { p_new_pin: newPin });
-      if (error || !res?.ok) return triggerFormValidationError('updatePinBtn', 'updatePinError', error?.message || res?.error || 'Failed to update PIN.');
+      if (error || !res?.ok) return triggerFormValidationError('updatePinBtn', 'updatePinError', error?.message || res?.error || t('err_pin_update_failed'));
       currentFamily.pin_code = newPin;
       if (res.token) {
         currentMemberToken = res.token;
@@ -3825,7 +4094,7 @@ async function saveSelfProfile() {
         p_family: parent_family_name,
         p_phone: phone
       });
-      if (error || !res?.ok) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error?.message || res?.error || 'Update failed.');
+      if (error || !res?.ok) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error?.message || res?.error || t('err_update_failed'));
       if (res.family) currentFamily = res.family;
       else Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
     }
@@ -3863,12 +4132,12 @@ async function handleStaffLogin() {
 
     if (IS_DEMO) {
       const found = demoDB.coaches.find(c => (c.email || '').toLowerCase() === email);
-      if (!found) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Coach account not found.', [emailEl]);
+      if (!found) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', t('err_coach_not_found'), [emailEl]);
       const savedCred = getDemoStaffCred(email);
       const isOwnerFirstPin = email === OWNER_EMAIL && !savedCred?.password && password === '0000';
       const isPwOk = savedCred?.password && password === savedCred.password;
       if (!isOwnerFirstPin && !isPwOk) {
-        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', 'Invalid email or password.', [emailEl, passEl]);
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', t('err_invalid_staff_creds'), [emailEl, passEl]);
       }
       isFirstLogin = isOwnerFirstPin || Boolean(found.must_change_password);
       currentStaffToken = 'demo_token_' + Date.now();
@@ -3878,11 +4147,11 @@ async function handleStaffLogin() {
       if (rpcErr) {
         const msg = (rpcErr.code === 'PGRST202' || rpcErr.code === '42883')
           ? 'Setup required: Please run supabase_staff_auth.sql in Supabase SQL Editor first.'
-          : `Login Error: ${rpcErr.message}`;
+          : `${currentLang === 'ja' ? 'ログインエラー' : 'Login Error'}: ${rpcErr.message}`;
         return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', msg, [emailEl]);
       }
       if (!res || !res.ok || !res.coach) {
-        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', res?.error || 'Invalid email or password.', [emailEl, passEl]);
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', res?.error || t('err_invalid_staff_creds'), [emailEl, passEl]);
       }
 
       const coachRow = res.coach;
@@ -3934,22 +4203,22 @@ async function handleStaffChangePassword() {
 
   if (!validateStrongPassword(pw1)) {
     pw1El.classList.add('input-error');
-    msgEl.textContent = 'Password must be 8+ chars with uppercase, lowercase, and numbers.';
+    msgEl.textContent = t('err_weak_password');
     msgEl.className = 'text-xs font-bold text-rose-600';
     msgEl.classList.remove('hidden');
     return;
   }
   if (pw1 !== pw2) {
     pw2El.classList.add('input-error');
-    msgEl.textContent = 'Passwords do not match.';
+    msgEl.textContent = t('err_pw_mismatch');
     msgEl.className = 'text-xs font-bold text-rose-600';
     msgEl.classList.remove('hidden');
     return;
   }
 
   const ok = await showCustomConfirm({
-    title: 'Change Password',
-    message: 'Save this new password for your staff login?',
+    title: t('confirm_change_pw_title'),
+    message: t('confirm_change_pw_msg'),
     confirmLabel: t('confirm_btn'),
     actionType: 'change'
   });
@@ -3965,7 +4234,7 @@ async function handleStaffChangePassword() {
     } else {
       const { data: res, error } = await sb.rpc('staff_change_password', { p_token: currentStaffToken, p_new_password: pw1 });
       if (error || !res?.ok) {
-        msgEl.textContent = error?.message || res?.error || 'Failed to update password.';
+        msgEl.textContent = error?.message || res?.error || t('err_pw_update_failed');
         msgEl.className = 'text-xs font-bold text-rose-600';
         msgEl.classList.remove('hidden');
         return;
@@ -3975,7 +4244,7 @@ async function handleStaffChangePassword() {
     if (firstAlert) firstAlert.classList.add('hidden');
     pw1El.value = '';
     pw2El.value = '';
-    msgEl.textContent = 'Password updated successfully.';
+    msgEl.textContent = t('msg_pw_updated');
     msgEl.className = 'text-xs font-bold text-emerald-700';
     msgEl.classList.remove('hidden');
     showToast('Updated', 'Staff password saved');
@@ -4003,17 +4272,17 @@ async function handleOwnerInviteCoach() {
     if (!rawFn) fnEl.classList.add('input-error');
     if (!rawLn) lnEl.classList.add('input-error');
     if (!email) emEl.classList.add('input-error');
-    errEl.textContent = 'First Name, Family Name, and Email are required.';
+    errEl.textContent = t('err_invite_required');
     errEl.classList.remove('hidden');
     return;
   }
   if (!isValidEnglishName(rawFn)) { fnEl.classList.add('input-error'); errEl.textContent = t('err_english_only'); errEl.classList.remove('hidden'); return; }
   if (!isValidEnglishName(rawLn)) { lnEl.classList.add('input-error'); errEl.textContent = t('err_english_only'); errEl.classList.remove('hidden'); return; }
-  if (email === OWNER_EMAIL) { emEl.classList.add('input-error'); errEl.textContent = 'Owner email is fixed.'; errEl.classList.remove('hidden'); return; }
+  if (email === OWNER_EMAIL) { emEl.classList.add('input-error'); errEl.textContent = t('err_owner_email_fixed'); errEl.classList.remove('hidden'); return; }
 
   const existingCoaches = await getCoaches();
-  if (existingCoaches.some(c => (c.email || '').toLowerCase() === email)) { emEl.classList.add('input-error'); errEl.textContent = 'This email is already registered.'; errEl.classList.remove('hidden'); return; }
-  if (requestedRole === 'co_owner' && existingCoaches.some(c => c.role === 'co_owner')) { errEl.textContent = 'Only 1 Co-Owner is allowed.'; errEl.classList.remove('hidden'); return; }
+  if (existingCoaches.some(c => (c.email || '').toLowerCase() === email)) { emEl.classList.add('input-error'); errEl.textContent = t('err_email_registered'); errEl.classList.remove('hidden'); return; }
+  if (requestedRole === 'co_owner' && existingCoaches.some(c => c.role === 'co_owner')) { errEl.textContent = t('err_co_owner_limit'); errEl.classList.remove('hidden'); return; }
 
   isBusyAction = true;
   setButtonLoading('inviteCoachSubmitBtn', true, 'Saving...');
@@ -4039,7 +4308,7 @@ async function handleOwnerInviteCoach() {
         p_initial_password: generatedPw
       });
       if (error || !res?.ok) {
-        errEl.textContent = error?.message || res?.error || 'Failed to create coach account.';
+        errEl.textContent = error?.message || res?.error || t('err_create_coach_failed');
         errEl.classList.remove('hidden');
         return;
       }
@@ -4284,6 +4553,7 @@ async function renderAdminHomeCheckin() {
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-extrabold text-xs text-slate-900 notranslate">${escapeHtml(s.first_name)}</span>
+            ${isNewStudent(s) ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold notranslate">NEW</span>' : ''}
             ${getCatBadgeHTML(cat)}
           </div>
           <div class="text-[10px] text-slate-500 mt-0.5"><span class="notranslate">${escapeHtml(venue ? venue.name : '')}</span> &bull; <strong class="${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-700' : 'text-slate-700')}">${rem} ${escapeHtml(t('left_unit'))}</strong></div>
@@ -4350,6 +4620,14 @@ async function renderAdminDirectory() {
     return full.includes(query) || ph.toLowerCase().includes(query);
   });
 
+  filtered.sort((a, b) => {
+    const aNew = isNewStudent(a) ? 1 : 0;
+    const bNew = isNewStudent(b) ? 1 : 0;
+    if (bNew !== aNew) return bNew - aNew;
+    if (aNew && bNew) return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+    return String(a.first_name || '').localeCompare(String(b.first_name || ''));
+  });
+
   document.getElementById('adminDirectoryList').innerHTML = filtered.map(s => {
     const fam = IS_DEMO ? cachedAllFamilies.find(f => String(f.id) === String(s.family_id)) : s;
     const cat = cats.find(c => String(c.id) === String(s.category_id));
@@ -4357,6 +4635,7 @@ async function renderAdminDirectory() {
     const rem = Number(s.remaining_classes || 0);
     const isRed = rem <= 1;
     const isYellow = rem === 2;
+    const ageLbl = formatAgeLabel(s.birth_date);
 
     return `
       <div onclick="openStudentDetailModal('${escapeJsStr(s.id)}')" class="cursor-pointer active:scale-[0.99] bg-white rounded-2xl p-4 shadow-sm border ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition space-y-2.5">
@@ -4364,9 +4643,10 @@ async function renderAdminDirectory() {
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-extrabold text-sm text-slate-900 notranslate">${escapeHtml(s.first_name)} <span class="font-normal text-slate-500">${escapeHtml(s.family_name || '')}</span></span>
+              ${isNewStudent(s) ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold notranslate">NEW</span>' : ''}
               ${getCatBadgeHTML(cat)}
             </div>
-            <div class="text-[11px] text-slate-500 mt-1"><span class="ltr-lock notranslate">${escapeHtml(s.contact_phone || fam?.phone || '')} &bull; ${escapeHtml(venue ? venue.name : '')}</span> &bull; ${escapeHtml(t('total_short_lbl'))}: ${s.total_attended}</div>
+            <div class="text-[11px] text-slate-500 mt-1"><span class="ltr-lock notranslate">${escapeHtml(s.contact_phone || fam?.phone || '')} &bull; ${escapeHtml(venue ? venue.name : '')}</span>${ageLbl ? ` &bull; ${escapeHtml(ageLbl)}` : ''} &bull; ${escapeHtml(t('total_short_lbl'))}: ${s.total_attended}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isRed ? 'bg-rose-100 text-rose-700' : (isYellow ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800')}">${rem} ${escapeHtml(t('left_unit'))}</span>
@@ -4450,7 +4730,7 @@ async function adminCheckIn(studentId, familyId, studentName, currentRem, isSpec
       });
     } else {
       const { data: cur, error: stErr } = await sb.from('students').select('remaining_classes, total_attended').eq('id', studentId).single();
-      if (stErr || !cur) return showToast('Error', stErr?.message || 'Student not found');
+      if (stErr || !cur) return showToast('Error', stErr?.message || t('err_student_not_found'));
       if (Number(cur.remaining_classes || 0) <= 0) return showToast('0 Left', 'Add class pass first');
       const { data: attRow, error: attErr } = await sb
         .from('attendance_logs')
@@ -4499,6 +4779,9 @@ async function openStudentDetailModal(studentId) {
   document.getElementById('editStFirstName').value = st.first_name;
   document.getElementById('editStFamilyName').value = st.family_name || '';
   document.getElementById('editStPhone').value = st.contact_phone || fam?.phone || '';
+  const editDobEl = document.getElementById('editStBirthDate');
+  if (editDobEl) editDobEl.value = st.birth_date || '';
+  updateEditStudentAgeBadge();
   document.getElementById('editStVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${String(v.id) === String(st.venue_id) ? 'selected' : ''}>${v.name}</option>`).join('');
   await syncEditStudentCats(st.category_id);
 
@@ -4574,12 +4857,14 @@ async function saveStudentDetails() {
   isBusyAction = true;
   setButtonLoading('saveStDetailBtn', true, 'Saving...');
   try {
+    const editDobVal = (document.getElementById('editStBirthDate')?.value || '').trim();
     const payload = {
       first_name: formatProperName(rawFn),
       family_name: formatProperName(rawLn),
       contact_phone: phone,
       venue_id: document.getElementById('editStVenue').value,
-      category_id: document.getElementById('editStCategory').value
+      category_id: document.getElementById('editStCategory').value,
+      birth_date: editDobVal || null
     };
 
     if (IS_DEMO) {
@@ -4629,6 +4914,7 @@ function setAdmAccountType(type) {
   admAccountType = type;
   document.getElementById('admTypeAdultBtn').className = type === 'adult' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
   document.getElementById('admTypeFamilyBtn').className = type === 'family' ? 'py-2 rounded-lg bg-slate-900 text-white transition' : 'py-2 rounded-lg text-slate-600 transition';
+  document.getElementById('admSelfDobBox')?.classList.toggle('hidden', type !== 'adult');
   document.getElementById('admChildRowBox').classList.toggle('hidden', type === 'adult');
   document.getElementById('admAccountNameLabel').textContent = type === 'adult' ? t('member_name_label') : t('parent_name_label');
 }
@@ -4636,11 +4922,14 @@ function setAdmAccountType(type) {
 function addAdmStudentRow(isFirst = false) {
   const box = document.getElementById('admStudentInputs');
   const row = document.createElement('div');
-  row.className = 'flex items-center gap-1.5';
+  row.className = 'adm-child-card space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200';
   row.innerHTML = `
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="adm-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="adm-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
+    <div class="flex items-center gap-1.5">
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="adm-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="adm-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+      ${isFirst ? '' : `<button type="button" onclick="this.closest('.adm-child-card').remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
+    </div>
+    <input type="date" dir="ltr" class="adm-st-dob w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
   `;
   box.appendChild(row);
 }
@@ -4651,6 +4940,8 @@ async function openAdminAddStudentModal() {
   document.getElementById('admParentFamily').value = '';
   document.getElementById('admPhone').value = '';
   document.getElementById('admPin').value = '';
+  const admDobEl = document.getElementById('admSelfBirthDate');
+  if (admDobEl) admDobEl.value = '';
   document.getElementById('admStudentInputs').innerHTML = '';
   addAdmStudentRow(true);
   setAdmAccountType('adult');
@@ -4701,20 +4992,24 @@ async function adminCreateStudent() {
   let studentListToCreate = [];
 
   if (admAccountType === 'adult') {
-    studentListToCreate.push({ first_name: parent_first_name, family_name: parent_family_name });
+    const admDob = (document.getElementById('admSelfBirthDate')?.value || '').trim();
+    studentListToCreate.push({ first_name: parent_first_name, family_name: parent_family_name, birth_date: admDob || null });
   } else {
-    const firstEls = document.querySelectorAll('.adm-st-first');
-    const famEls = document.querySelectorAll('.adm-st-family');
-    for (let idx = 0; idx < firstEls.length; idx++) {
-      const rFn = firstEls[idx].value.trim();
-      const rLn = famEls[idx].value.trim();
-      if (!rFn && idx === 0) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [firstEls[idx]]);
-      if (rFn && !rLn) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [famEls[idx]]);
-      if (rFn && !isValidEnglishName(rFn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [firstEls[idx]]);
-      if (rLn && !isValidEnglishName(rLn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [famEls[idx]]);
-      if (rFn) studentListToCreate.push({ first_name: formatProperName(rFn), family_name: formatProperName(rLn) });
+    const cards = document.querySelectorAll('#admStudentInputs .adm-child-card');
+    for (let idx = 0; idx < cards.length; idx++) {
+      const fEl = cards[idx].querySelector('.adm-st-first');
+      const lEl = cards[idx].querySelector('.adm-st-family');
+      const dEl = cards[idx].querySelector('.adm-st-dob');
+      const rFn = fEl.value.trim();
+      const rLn = lEl.value.trim();
+      const rDob = (dEl?.value || '').trim();
+      if (!rFn && idx === 0) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [fEl]);
+      if (rFn && !rLn) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [lEl]);
+      if (rFn && !isValidEnglishName(rFn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [fEl]);
+      if (rLn && !isValidEnglishName(rLn)) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_english_only'), [lEl]);
+      if (rFn) studentListToCreate.push({ first_name: formatProperName(rFn), family_name: formatProperName(rLn), birth_date: rDob || null });
     }
-    if (!studentListToCreate.length) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [firstEls[0]]);
+    if (!studentListToCreate.length) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', t('err_required_fields'), [cards[0]?.querySelector('.adm-st-first')]);
   }
 
   isBusyAction = true;
@@ -4731,7 +5026,8 @@ async function adminCreateStudent() {
       createdStudents = studentListToCreate.map((stItem, i) => {
         const stObj = {
           id: 's_' + Date.now() + '_' + i, family_id: fam.id, first_name: stItem.first_name, family_name: stItem.family_name,
-          contact_phone: phone, venue_id: venue_id || null, category_id: category_id || null, remaining_classes: 0, total_attended: 0, is_active: true
+          contact_phone: phone, venue_id: venue_id || null, category_id: category_id || null, birth_date: stItem.birth_date || null,
+          remaining_classes: 0, total_attended: 0, is_active: true, created_at: new Date().toISOString()
         };
         demoDB.students.push(stObj);
         return stObj;
@@ -4746,7 +5042,8 @@ async function adminCreateStudent() {
       } else linkedExisting = true;
       const rows = studentListToCreate.map(stItem => ({
         family_id: fam.id, first_name: stItem.first_name, family_name: stItem.family_name, contact_phone: phone,
-        venue_id: venue_id || null, category_id: category_id || null, remaining_classes: 0, total_attended: 0, is_active: true
+        venue_id: venue_id || null, category_id: category_id || null, birth_date: stItem.birth_date || null,
+        remaining_classes: 0, total_attended: 0, is_active: true
       }));
       const { data: insertedSt, error: sErr } = await sb.from('students').insert(rows).select();
       if (sErr) return triggerFormValidationError('admCreateStBtn', 'admCreateStError', sErr.message);
@@ -4897,7 +5194,7 @@ async function addSchedule() {
         const { data: sc, error: scErr } = await sb.from('schedules').insert({
           event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note, note_ja: note_ja || null
         }).select().single();
-        if (scErr) return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', `DB Error: ${scErr.message}`);
+        if (scErr) return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', `${currentLang === 'ja' ? '保存エラー' : 'DB Error'}: ${scErr.message}`);
         if (sc && alsoNotifyBell) {
           await upsertScheduleAnnouncementAndBell(sc.id, autoTitleEn, autoBodyEn, autoTitleJa, autoBodyJa);
         }
@@ -5228,7 +5525,7 @@ async function submitPayment() {
     if (rawScreenshot) {
       try { screenshot_url = await uploadImageToStorage('payment-receipts', rawScreenshot); }
       catch (upErr) {
-        if (errEl) { errEl.textContent = `Upload Error: ${upErr.message}`; errEl.classList.remove('hidden'); }
+        if (errEl) { errEl.textContent = `${currentLang === 'ja' ? '画像アップロードエラー' : 'Upload Error'}: ${upErr.message}`; errEl.classList.remove('hidden'); }
         return;
       }
     }
@@ -5357,7 +5654,7 @@ async function submitPrepaidPayment() {
     if (rawScreenshot) {
       try { screenshot_url = await uploadImageToStorage('payment-receipts', rawScreenshot); }
       catch (upErr) {
-        return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', `Upload Error: ${upErr.message}`);
+        return triggerFormValidationError('submitPrepaidBtn', 'prepaidFormError', `${currentLang === 'ja' ? '画像アップロードエラー' : 'Upload Error'}: ${upErr.message}`);
       }
     }
     if (IS_DEMO) {
@@ -5616,7 +5913,7 @@ async function renderAdminFinance() {
   document.getElementById('adminAuditLogsList').innerHTML = audits.length
     ? audits.map(a => `
       <div class="py-2 flex items-center justify-between">
-        <div><strong>${escapeHtml(a.actor_name)}</strong>: ${escapeHtml(a.action_type)} (${escapeHtml(a.student_name)}) - <span class="text-slate-500">${escapeHtml(a.reason || '')}</span></div>
+        <div><strong>${escapeHtml(a.actor_name)}</strong>: ${escapeHtml(formatAuditActionLabel(a.action_type))} (${escapeHtml(a.student_name)}) - <span class="text-slate-500">${escapeHtml(a.reason || '')}</span></div>
         <span class="font-bold ${a.delta_classes > 0 ? 'text-emerald-600' : 'text-rose-600'} ltr-lock">${a.delta_classes > 0 ? '+' : ''}${a.delta_classes}</span>
       </div>`).join('')
     : `<p class="py-2 text-slate-400">${escapeHtml(t('no_adjustments'))}</p>`;
@@ -5813,6 +6110,8 @@ async function renderAdminSettings() {
 
   const clubIgInput = document.getElementById('clubInstagramInput');
   if (clubIgInput) clubIgInput.value = clubSettings?.club_instagram || '';
+  const clubWaInput = document.getElementById('clubWhatsAppInput');
+  if (clubWaInput) clubWaInput.value = clubSettings?.club_whatsapp || '';
 
   document.getElementById('adminVenuesList').innerHTML = venues.map(v => {
     const linkedBadges = (v.category_ids || []).map(cid => getCatBadgeHTML(cats.find(c => String(c.id) === String(cid)))).join(' ');
@@ -5863,28 +6162,45 @@ function openVenueQrModal(venueId, venueName) {
 
 async function saveClubSocialSettings() {
   if (isBusyAction) return;
-  const inputEl = document.getElementById('clubInstagramInput');
-  const raw = (inputEl?.value || '').trim();
-  const normalized = raw ? normalizeInstagramUrl(raw) : '';
-  if (raw && !normalized) {
-    inputEl.classList.add('input-error');
+  const igEl = document.getElementById('clubInstagramInput');
+  const waEl = document.getElementById('clubWhatsAppInput');
+  const rawIg = (igEl?.value || '').trim();
+  const rawWa = (waEl?.value || '').trim();
+  const normalizedIg = rawIg ? normalizeInstagramUrl(rawIg) : '';
+  const normalizedWa = rawWa ? normalizeWhatsAppUrl(rawWa) : '';
+
+  if (rawIg && !normalizedIg) {
+    igEl.classList.add('input-error');
     showToast('Invalid Instagram', currentLang === 'ja' ? '@ユーザー名 または instagram.com のURLを入力してください' : 'Enter @username or an instagram.com URL');
     return;
   }
-  if (inputEl) clearFieldError(inputEl);
+  if (rawWa && !normalizedWa) {
+    waEl.classList.add('input-error');
+    showToast('Invalid URL', currentLang === 'ja' ? 'https://chat.whatsapp.com/... 等のWhatsAppリンクを入力してください' : 'Enter a valid WhatsApp link (https://chat.whatsapp.com/...)');
+    return;
+  }
+  if (igEl) clearFieldError(igEl);
+  if (waEl) clearFieldError(waEl);
+
   isBusyAction = true;
   setButtonLoading('saveClubSocialBtn', true, 'Saving...');
   try {
+    const nowIso = new Date().toISOString();
     if (IS_DEMO) {
       demoDB.club_settings = demoDB.club_settings || {};
-      demoDB.club_settings.club_instagram = normalized;
+      demoDB.club_settings.club_instagram = normalizedIg;
+      demoDB.club_settings.club_whatsapp = normalizedWa;
     } else {
-      const { error } = await sb.from('club_settings').upsert({ key: 'club_instagram', value: normalized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      const { error } = await sb.from('club_settings').upsert([
+        { key: 'club_instagram', value: normalizedIg, updated_at: nowIso },
+        { key: 'club_whatsapp', value: normalizedWa, updated_at: nowIso }
+      ], { onConflict: 'key' });
       if (error) return showToast('Error', error.message);
     }
     clearMasterCache('clubSettings');
-    if (inputEl) inputEl.value = normalized;
-    showToast('Saved', normalized ? getInstagramHandle(normalized) : (currentLang === 'ja' ? '非表示にしました' : 'Hidden from login page'));
+    if (igEl) igEl.value = normalizedIg;
+    if (waEl) waEl.value = normalizedWa;
+    showToast('Saved', currentLang === 'ja' ? 'SNS設定を保存しました' : 'Club SNS settings updated');
   } finally {
     setButtonLoading('saveClubSocialBtn', false);
     isBusyAction = false;
@@ -6032,6 +6348,12 @@ function openCoachModal(coach = null) {
   document.getElementById('editCoachTitle').value = coach ? (coach.title_rank || '') : '';
   document.getElementById('editCoachCareer').value = coach ? (coach.career || '') : '';
   document.getElementById('editCoachMessage').value = coach ? (coach.message || '') : '';
+  const tj = document.getElementById('editCoachTitleJa');
+  const cj = document.getElementById('editCoachCareerJa');
+  const mj = document.getElementById('editCoachMessageJa');
+  if (tj) tj.value = coach ? (coach.title_rank_ja || '') : '';
+  if (cj) cj.value = coach ? (coach.career_ja || '') : '';
+  if (mj) mj.value = coach ? (coach.message_ja || '') : '';
   document.getElementById('editCoachInstagram').value = coach ? (coach.instagram_url || '') : '';
   document.getElementById('editCoachPhotoUrl').value = coach ? (coach.photo_url || '') : '';
 
@@ -6119,7 +6441,7 @@ async function saveCoachProfile() {
     if (rawPhotoUrl) {
       try { uploadedPhotoUrl = await uploadImageToStorage('coach-photos', rawPhotoUrl); }
       catch (upErr) {
-        return triggerFormValidationError('saveCoachBtn', 'saveCoachError', `Photo Upload Error: ${upErr.message}`);
+        return triggerFormValidationError('saveCoachBtn', 'saveCoachError', `${currentLang === 'ja' ? '写真アップロードエラー' : 'Photo Upload Error'}: ${upErr.message}`);
       }
     }
     const igEl = document.getElementById('editCoachInstagram');
@@ -6134,6 +6456,9 @@ async function saveCoachProfile() {
       title_rank: document.getElementById('editCoachTitle').value.trim(),
       career: document.getElementById('editCoachCareer').value.trim(),
       message: document.getElementById('editCoachMessage').value.trim(),
+      title_rank_ja: (document.getElementById('editCoachTitleJa')?.value || '').trim() || null,
+      career_ja: (document.getElementById('editCoachCareerJa')?.value || '').trim() || null,
+      message_ja: (document.getElementById('editCoachMessageJa')?.value || '').trim() || null,
       instagram_url,
       photo_url: uploadedPhotoUrl
     };
@@ -6292,7 +6617,7 @@ function closeModal(id) {
 }
 
 const JA_TOAST_MAP = {
-  'Added!': '追加しました', 'Copied!': 'コピーしました', 'Saved': '保存しました', 'Updated': '更新しました',
+  'Added!': '追加しました', 'Copied!': 'コピーしました', 'Saved': '保存しました', 'Updated': '更新しました', 'Registered': '登録しました',
   'Deleted': '削除しました', 'Added': '追加しました', 'Created': '作成しました', 'Published': '公開しました',
   'Duplicated': '複製しました', 'Cancelled': '取り消しました', 'Restored': '元に戻しました',
   'Checked In': '出席を記録しました', 'Undone': '出席を取り消しました', 'Adjusted': '回数を調整しました',
