@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2025" />
+  <meta name="app-build" content="20261208-2030" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -657,62 +657,15 @@
           </div>
         </div>
 
-        <div id="admin-tab-settings" class="hidden space-y-5">
-          <div id="firstLoginPwAlert" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 text-xs text-amber-950 font-bold leading-relaxed" data-i18n="first_login_pw_alert">
-            First-time login detected. Please set your own strong password below. Once updated, the initial password can no longer be used.
-          </div>
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900 text-sm" data-i18n="staff_change_pw_title">Change Staff Password</h3>
-              <span class="text-[11px] text-slate-400" data-i18n="pw_rule_hint">8+ chars, A-Z, a-z, 0-9</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="relative">
-                <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="new_pw_placeholder" placeholder="New password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
-                <button type="button" onclick="toggleInputVisibility('staffNewPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                </button>
-              </div>
-              <div class="relative">
-                <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="confirm_pw_placeholder" placeholder="Confirm new password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
-                <button type="button" onclick="toggleInputVisibility('staffConfirmPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                </button>
-              </div>
-              <button id="staffChangePwBtn" type="button" onclick="handleStaffChangePassword()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold" data-i18n="update_pw_btn">Update Password</button>
-            </div>
-            <p id="staffChangePwMsg" class="hidden text-xs font-bold"></p>
+        <div id="admin-tab-settings" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 grid grid-cols-2 sm:flex gap-1.5">
+            <button type="button" id="settingsSubBtn_coaches" onclick="switchAdminSettingsSubTab('coaches')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold transition text-center" data-i18n="settings_sub_coaches">Coaches</button>
+            <button type="button" id="settingsSubBtn_notices" onclick="switchAdminSettingsSubTab('notices')" class="flex-1 py-2 px-3 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition text-center" data-i18n="settings_sub_notices">Notices</button>
+            <button type="button" id="settingsSubBtn_club" onclick="switchAdminSettingsSubTab('club')" class="flex-1 py-2 px-3 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition text-center" data-i18n="settings_sub_club">Venues & SNS</button>
+            <button type="button" id="settingsSubBtn_password" onclick="switchAdminSettingsSubTab('password')" class="flex-1 py-2 px-3 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition text-center" data-i18n="settings_sub_password">Password</button>
           </div>
 
-          <div id="ownerCoachInviteCard" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-amber-300 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-slate-900 text-sm" data-i18n="invite_coach_title">Register Staff Account & Issue Password</h3>
-              <span class="text-[11px] font-bold text-amber-700" data-i18n="owner_role_rule">Owner: 1 fixed / Co-Owner: Max 1</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <input id="inviteCoachFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
-              <input id="inviteCoachFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
-              <input id="inviteCoachEmail" type="email" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="email_label" placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
-              <select id="inviteCoachRole" class="sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                <option value="coach" data-i18n="role_coach">Coach</option>
-                <option value="co_owner" data-i18n="role_co_owner">Co-Owner (Max 1)</option>
-              </select>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="inviteCoachSubmitBtn" type="button" onclick="handleOwnerInviteCoach()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold" data-i18n="create_staff_btn">+ Create Account & Generate Password</button>
-              <span id="inviteCoachError" class="hidden text-xs font-bold text-rose-600"></span>
-            </div>
-            <div id="issuedCoachCredentialBox" class="hidden p-3.5 rounded-xl bg-slate-900 text-white space-y-2 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-bold text-amber-400" data-i18n="issued_creds_title">Issued Credentials (Share with Coach)</div>
-                <button type="button" onclick="copyIssuedCoachCredentials()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition" data-i18n="copy_creds_btn">Copy for WhatsApp</button>
-              </div>
-              <div><span data-i18n="issued_email_lbl">Email</span>: <span id="issuedCoachEmailText" class="font-mono select-all"></span></div>
-              <div><span data-i18n="issued_pw_lbl">Initial Password</span>: <span id="issuedCoachPwText" class="font-mono text-amber-300 font-bold select-all"></span></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <div id="settings-sub-coaches" class="space-y-4">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_coaches">Coaches & Profiles</h3>
@@ -720,6 +673,36 @@
               <div id="adminCoachesList" class="space-y-2.5"></div>
             </div>
 
+            <div id="ownerCoachInviteCard" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-amber-300 space-y-3">
+              <div class="space-y-0.5">
+                <h3 class="font-bold text-slate-900 text-sm" data-i18n="invite_coach_title">Register Staff Account & Issue Password</h3>
+                <div class="text-[11px] font-bold text-amber-700" data-i18n="owner_role_rule">Owner: 1 fixed / Co-Owner: Max 1</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input id="inviteCoachFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+                <input id="inviteCoachFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+                <input id="inviteCoachEmail" type="email" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="email_label" placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+                <select id="inviteCoachRole" class="sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                  <option value="coach" data-i18n="role_coach">Coach</option>
+                  <option value="co_owner" data-i18n="role_co_owner">Co-Owner (Max 1)</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="inviteCoachSubmitBtn" type="button" onclick="handleOwnerInviteCoach()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold" data-i18n="create_staff_btn">+ Create Account & Generate Password</button>
+                <span id="inviteCoachError" class="hidden text-xs font-bold text-rose-600"></span>
+              </div>
+              <div id="issuedCoachCredentialBox" class="hidden p-3.5 rounded-xl bg-slate-900 text-white space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-amber-400" data-i18n="issued_creds_title">Issued Credentials (Share with Coach)</div>
+                  <button type="button" onclick="copyIssuedCoachCredentials()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition" data-i18n="copy_creds_btn">Copy for WhatsApp</button>
+                </div>
+                <div><span data-i18n="issued_email_lbl">Email</span>: <span id="issuedCoachEmailText" class="font-mono select-all"></span></div>
+                <div><span data-i18n="issued_pw_lbl">Initial Password</span>: <span id="issuedCoachPwText" class="font-mono text-amber-300 font-bold select-all"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="settings-sub-notices" class="hidden space-y-4">
             <div id="adminNoticesCard" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_notices">Club Notices</h3>
@@ -729,56 +712,87 @@
             </div>
           </div>
 
-          <div id="ownerOnlySettingsGrid" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5">
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
-              <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <input id="newVenueName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_venue_placeholder" placeholder="New venue name..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
-                <input id="newVenueMapUrl" type="url" dir="ltr" data-i18n-placeholder="venue_map_placeholder" placeholder="Google Maps URL (Optional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs ltr-lock outline-none" />
-                <div>
-                  <span class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="select_venue_cats">Linked Categories:</span>
-                  <div id="newVenueCatCheckboxes" class="flex flex-wrap gap-2"></div>
+          <div id="settings-sub-club" class="hidden space-y-4">
+            <div id="ownerOnlySettingsGrid" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5">
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
+                <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <input id="newVenueName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_venue_placeholder" placeholder="New venue name..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                  <input id="newVenueMapUrl" type="url" dir="ltr" data-i18n-placeholder="venue_map_placeholder" placeholder="Google Maps URL (Optional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs ltr-lock outline-none" />
+                  <div>
+                    <span class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="select_venue_cats">Linked Categories:</span>
+                    <div id="newVenueCatCheckboxes" class="flex flex-wrap gap-2"></div>
+                  </div>
+                  <button id="addVenueBtn" type="button" onclick="addVenue()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_venue_plus_btn">+ Add Venue</button>
                 </div>
-                <button id="addVenueBtn" type="button" onclick="addVenue()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_venue_plus_btn">+ Add Venue</button>
+                <div id="adminVenuesList" class="space-y-2"></div>
               </div>
-              <div id="adminVenuesList" class="space-y-2"></div>
+
+              <div class="space-y-5">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                  <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
+                  <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                    <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                      <option value="blue" data-i18n="color_blue">Blue</option>
+                      <option value="emerald" data-i18n="color_emerald">Emerald</option>
+                      <option value="amber" data-i18n="color_amber">Amber</option>
+                      <option value="purple" data-i18n="color_purple">Purple</option>
+                      <option value="rose" data-i18n="color_rose">Rose</option>
+                      <option value="indigo" data-i18n="color_indigo">Indigo</option>
+                    </select>
+                    <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_member_btn">Add</button>
+                  </div>
+                  <div id="adminCategoriesList" class="space-y-2"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-sm" data-i18n="club_social_title">Club Official SNS</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="club_social_sub">Shown when entered. Leave blank to hide.</p>
+                  </div>
+                  <div class="space-y-2.5">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="club_ig_label">Instagram (Shown on Login Page)</label>
+                      <input id="clubInstagramInput" type="text" dir="ltr" data-i18n-placeholder="club_ig_placeholder" placeholder="@japanjudoclub or Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="club_wa_label">WhatsApp Group URL (Members Only, After Login)</label>
+                      <input id="clubWhatsAppInput" type="url" dir="ltr" data-i18n-placeholder="club_wa_placeholder" placeholder="https://chat.whatsapp.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                    </div>
+                    <button id="saveClubSocialBtn" type="button" onclick="saveClubSocialSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition" data-i18n="save_btn">Save</button>
+                  </div>
+                </div>
+              </div>
             </div>
+          </div>
 
-            <div class="space-y-5">
-              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
-                <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                  <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
-                  <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-                    <option value="blue" data-i18n="color_blue">Blue</option>
-                    <option value="emerald" data-i18n="color_emerald">Emerald</option>
-                    <option value="amber" data-i18n="color_amber">Amber</option>
-                    <option value="purple" data-i18n="color_purple">Purple</option>
-                    <option value="rose" data-i18n="color_rose">Rose</option>
-                    <option value="indigo" data-i18n="color_indigo">Indigo</option>
-                  </select>
-                  <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_member_btn">Add</button>
-                </div>
-                <div id="adminCategoriesList" class="space-y-2"></div>
+          <div id="settings-sub-password" class="hidden space-y-4">
+            <div id="firstLoginPwAlert" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 text-xs text-amber-950 font-bold leading-relaxed" data-i18n="first_login_pw_alert">
+              First-time login detected. Please set your own strong password below. Once updated, the initial password can no longer be used.
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+              <div class="space-y-0.5">
+                <h3 class="font-bold text-slate-900 text-sm" data-i18n="staff_change_pw_title">Change Password</h3>
+                <p id="pwTargetAccountNote" class="text-[11px] text-slate-500"></p>
+                <p class="text-[11px] text-slate-400" data-i18n="pw_rule_hint">8+ chars, A-Z, a-z, 0-9</p>
               </div>
-
-              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <div>
-                  <h3 class="font-bold text-slate-900 text-sm" data-i18n="club_social_title">Club Official SNS</h3>
-                  <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="club_social_sub">Shown when entered. Leave blank to hide.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="relative">
+                  <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="new_pw_placeholder" placeholder="New password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                  <button type="button" onclick="toggleInputVisibility('staffNewPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  </button>
                 </div>
-                <div class="space-y-2.5">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="club_ig_label">Instagram (Shown on Login Page)</label>
-                    <input id="clubInstagramInput" type="text" dir="ltr" data-i18n-placeholder="club_ig_placeholder" placeholder="@japanjudoclub or Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="club_wa_label">WhatsApp Group URL (Members Only, After Login)</label>
-                    <input id="clubWhatsAppInput" type="url" dir="ltr" data-i18n-placeholder="club_wa_placeholder" placeholder="https://chat.whatsapp.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
-                  </div>
-                  <button id="saveClubSocialBtn" type="button" onclick="saveClubSocialSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition" data-i18n="save_btn">Save</button>
+                <div class="relative">
+                  <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="confirm_pw_placeholder" placeholder="Confirm new password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                  <button type="button" onclick="toggleInputVisibility('staffConfirmPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  </button>
                 </div>
+                <button id="staffChangePwBtn" type="button" onclick="handleStaffChangePassword()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold" data-i18n="update_pw_btn">Update Password</button>
               </div>
+              <p id="staffChangePwMsg" class="hidden text-xs font-bold"></p>
             </div>
           </div>
         </div>
@@ -2074,7 +2088,7 @@ const i18n = {
     link_prepaid_title: "Assign Pre-paid Pass to Student",
     fin_venue_breakdown: "Venue Breakdown (Revenue & Check-ins)",
     payment_ledger: "Payment & Pass Ledger", audit_log_title: "Coach Adjustment & Undo Audit History",
-    staff_change_pw_title: "Change Staff Password", update_pw_btn: "Update Password", invite_coach_title: "Register Staff Account & Issue Password",
+    staff_change_pw_title: "Change Password", update_pw_btn: "Update Password", invite_coach_title: "Register Staff Account & Issue Password",
     manage_coaches: "Coaches & Profiles", manage_venues: "Training Venues & Check-in QR", new_venue_placeholder: "New venue name...",
     select_venue_cats: "Linked Categories:", manage_categories: "Categories", manage_notices: "Club Notices",
     student_detail_title: "Student Details & Edit", first_name_label: "First Name", family_name_label: "Family Name",
@@ -2216,7 +2230,8 @@ const i18n = {
     err_create_coach_failed: "Failed to create coach account.",
     confirm_change_pw_title: "Change Password",
     confirm_change_pw_msg: "Save this new password for your staff login?",
-    err_student_not_found: "Student not found"
+    err_student_not_found: "Student not found",
+    settings_sub_coaches: "Coaches", settings_sub_notices: "Notices", settings_sub_club: "Venues & SNS", settings_sub_password: "Password"
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2270,7 +2285,7 @@ const i18n = {
     link_prepaid_title: "登録済み生徒へ手動で紐づけ",
     fin_venue_breakdown: "練習場所別の売上・出席人数内訳",
     payment_ledger: "入金・回数券履歴（行をタップで詳細・スクショ確認）", audit_log_title: "コーチによる出席取消・回数調整の監査履歴",
-    staff_change_pw_title: "スタッフパスワード変更", update_pw_btn: "パスワードを更新", invite_coach_title: "コーチアカウント発行・初期パスワード生成",
+    staff_change_pw_title: "パスワード変更", update_pw_btn: "パスワードを更新", invite_coach_title: "コーチアカウント発行・初期パスワード生成",
     manage_coaches: "コーチ設定・プロフィール", manage_venues: "練習場所の設定 ＆ チェックインQR", new_venue_placeholder: "新しい練習場所名...",
     select_venue_cats: "実施するカテゴリー：", manage_categories: "カテゴリーの設定", manage_notices: "お知らせ設定",
     student_detail_title: "生徒詳細・情報編集", first_name_label: "First Name（名）", family_name_label: "Family Name（姓）",
@@ -2412,7 +2427,8 @@ const i18n = {
     err_create_coach_failed: "コーチアカウントの作成に失敗しました。",
     confirm_change_pw_title: "パスワード変更",
     confirm_change_pw_msg: "この新しいパスワードでスタッフログインを更新しますか？",
-    err_student_not_found: "生徒が見つかりません"
+    err_student_not_found: "生徒が見つかりません",
+    settings_sub_coaches: "コーチ", settings_sub_notices: "お知らせ", settings_sub_club: "会場・SNS", settings_sub_password: "パスワード"
   }
 };
 
@@ -2803,6 +2819,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
             if (sRes.first_login) {
               switchAdminTab('settings');
+              switchAdminSettingsSubTab('password');
             } else {
               let savedAdminTab = 'home';
               try { savedAdminTab = localStorage.getItem('judoAdminTab') || 'home'; } catch {}
@@ -4309,6 +4326,7 @@ async function handleStaffLogin() {
     if (firstAlert) firstAlert.classList.toggle('hidden', !isFirstLogin);
     if (isFirstLogin) {
       switchAdminTab('settings');
+      switchAdminSettingsSubTab('password');
       showToast('Set New Password', currentLang === 'ja' ? '新しいパスワードを設定してください' : 'Please set your new password now');
     }
   } finally {
@@ -4548,6 +4566,24 @@ async function deleteStaffCoach(coachId) {
   showToast('Deleted', `${coachName} removed`);
 }
 
+function switchAdminSettingsSubTab(subTab) {
+  const isOwnerOrCo = isOwnerOrCoOwner();
+  const allowed = isOwnerOrCo ? ['coaches', 'notices', 'club', 'password'] : ['coaches', 'password'];
+  const target = allowed.includes(subTab) ? subTab : 'coaches';
+  try { localStorage.setItem('judoAdminSettingsSubTab', target); } catch {}
+  ['coaches', 'notices', 'club', 'password'].forEach(k => {
+    const panel = document.getElementById(`settings-sub-${k}`);
+    const btn = document.getElementById(`settingsSubBtn_${k}`);
+    if (panel) panel.classList.toggle('hidden', k !== target);
+    if (btn) {
+      const hideCls = !allowed.includes(k) ? ' hidden' : '';
+      btn.className = (k === target
+        ? 'flex-1 py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold transition text-center'
+        : 'flex-1 py-2 px-3 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-bold transition text-center') + hideCls;
+    }
+  });
+}
+
 function switchAdminTab(tab) {
   try { localStorage.setItem('judoAdminTab', tab); } catch {}
   ['home', 'students', 'schedules', 'finance', 'settings'].forEach(tb => {
@@ -4610,6 +4646,16 @@ async function renderAdminDashboard() {
   document.getElementById('ownerCoachInviteCard').classList.toggle('hidden', !isStrictOwner());
   document.getElementById('adminNoticesCard').classList.toggle('hidden', !isOwnerOrCo);
   document.getElementById('ownerOnlySettingsGrid').classList.toggle('hidden', !isOwnerOrCo);
+  document.getElementById('settingsSubBtn_notices')?.classList.toggle('hidden', !isOwnerOrCo);
+  document.getElementById('settingsSubBtn_club')?.classList.toggle('hidden', !isOwnerOrCo);
+  const pwNote = document.getElementById('pwTargetAccountNote');
+  if (pwNote && currentAdmin) {
+    const nm = `${currentAdmin.first_name} ${currentAdmin.family_name || ''}`.trim();
+    pwNote.textContent = currentLang === 'ja' ? `対象アカウント：${nm}（現在ログイン中）` : `Logged in as: ${nm}`;
+  }
+  let savedSubTab = 'coaches';
+  try { savedSubTab = localStorage.getItem('judoAdminSettingsSubTab') || 'coaches'; } catch {}
+  switchAdminSettingsSubTab(savedSubTab);
 
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
   const vOpts = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
@@ -6774,6 +6820,7 @@ async function logout() {
   localStorage.removeItem('judoMemberToken');
   localStorage.removeItem('judoStaffToken');
   localStorage.removeItem('judoAdminTab');
+  localStorage.removeItem('judoAdminSettingsSubTab');
   localStorage.removeItem('judoMemberTab');
   clearMasterCache('coaches');
   document.getElementById('headerBellBtn').classList.add('hidden');
