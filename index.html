@@ -86,23 +86,18 @@
         <span id="bellUnreadBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
       </button>
 
-      <select id="mobileLangSelect" onchange="setLang(this.value)" class="sm:hidden bg-slate-900 border border-slate-700 text-amber-400 rounded-lg px-2 py-1.5 text-xs font-extrabold outline-none">
-        <option value="en">EN</option>
-        <option value="ja">日本語</option>
-      </select>
-
-      <div class="hidden sm:flex bg-slate-900 border border-slate-800 rounded-lg p-1 text-xs font-bold">
-        <button type="button" onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950">EN</button>
-        <button type="button" onclick="setLang('ja')" id="lang-ja" class="px-2.5 py-1 rounded-md text-slate-300">日本語</button>
+      <div class="flex bg-slate-900 border border-slate-800 rounded-lg p-0.5 sm:p-1 text-[11px] sm:text-xs font-bold shrink-0">
+        <button type="button" onclick="setLang('en')" id="lang-en" class="px-2 sm:px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 transition">EN</button>
+        <button type="button" onclick="setLang('ja')" id="lang-ja" class="px-2 sm:px-2.5 py-1 rounded-md text-slate-300 transition">日本語</button>
       </div>
 
-      <button type="button" onclick="openModal('guideModal')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-amber-400">
+      <button type="button" onclick="openModal('guideModal')" aria-label="How to Use" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-amber-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       </button>
     </div>
   </div>
 
-  <div id="pwaBanner" class="bg-slate-900 border-t border-slate-800 px-4 py-1.5 text-xs text-slate-300">
+  <div id="pwaBanner" class="lg:hidden bg-slate-900 border-t border-slate-800 px-4 py-1.5 text-xs text-slate-300">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
       <button type="button" onclick="openModal('pwaModal')" class="flex items-center gap-2 text-left font-medium hover:text-amber-400">
         <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
@@ -125,7 +120,7 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number</label>
-            <input id="loginPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900 transition" />
+            <input id="loginPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900 transition" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
@@ -271,11 +266,11 @@
                 <button type="button" onclick="changeCalMonth(1)" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">&rarr;</button>
               </div>
               <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500">
-                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                <div data-i18n="wd_sun">Sun</div><div data-i18n="wd_mon">Mon</div><div data-i18n="wd_tue">Tue</div><div data-i18n="wd_wed">Wed</div><div data-i18n="wd_thu">Thu</div><div data-i18n="wd_fri">Fri</div><div data-i18n="wd_sat">Sat</div>
               </div>
               <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
               <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                <span class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> Class <span class="inline-block w-2 h-2 rounded-full bg-rose-500 ml-2"></span> Event / Cancelled</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span><span data-i18n="cal_legend_class">Class</span><span class="inline-block w-2 h-2 rounded-full bg-rose-500 ml-2"></span><span data-i18n="cal_legend_event">Event / Cancelled</span></span>
                 <button type="button" onclick="clearCalFilter()" class="text-amber-600 font-bold underline" data-i18n="show_all_dates">Show All Dates</button>
               </div>
             </div>
@@ -492,9 +487,9 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="repeat_weeks">Repeat</label>
                 <select id="schedRepeat" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                  <option value="1">1 Day Only</option>
-                  <option value="4">4 Weeks (Weekly)</option>
-                  <option value="8">8 Weeks (Weekly)</option>
+                  <option value="1" data-i18n="repeat_1_day">1 Day Only</option>
+                  <option value="4" data-i18n="repeat_4_weeks">4 Weeks (Weekly)</option>
+                  <option value="8" data-i18n="repeat_8_weeks">8 Weeks (Weekly)</option>
                 </select>
               </div>
             </div>
@@ -532,8 +527,8 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Class Type</label>
               <select id="schedStatus" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-                <option value="normal">CLASS</option>
-                <option value="special">TOURNAMENT / EVENT</option>
+                <option value="normal" data-i18n="sched_type_normal">CLASS</option>
+                <option value="special" data-i18n="sched_type_special">TOURNAMENT / EVENT</option>
               </select>
             </div>
 
@@ -544,7 +539,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note (Optional)</label>
-              <input id="schedNote" type="text" placeholder="Optional details..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="schedNote" type="text" data-i18n-placeholder="optional_details_placeholder" placeholder="Optional details..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
             </div>
 
             <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-bold text-amber-950">
@@ -659,17 +654,17 @@
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="staff_change_pw_title">Change Staff Password</h3>
-              <span class="text-[11px] text-slate-400">8+ chars, A-Z, a-z, 0-9</span>
+              <span class="text-[11px] text-slate-400" data-i18n="pw_rule_hint">8+ chars, A-Z, a-z, 0-9</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div class="relative">
-                <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="New password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="new_pw_placeholder" placeholder="New password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
                 <button type="button" onclick="toggleInputVisibility('staffNewPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                 </button>
               </div>
               <div class="relative">
-                <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Confirm new password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="confirm_pw_placeholder" placeholder="Confirm new password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
                 <button type="button" onclick="toggleInputVisibility('staffConfirmPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                 </button>
@@ -682,24 +677,24 @@
           <div id="ownerCoachInviteCard" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-amber-300 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="invite_coach_title">Register Staff Account & Issue Password</h3>
-              <span class="text-[11px] font-bold text-amber-700">Owner: 1 fixed / Co-Owner: Max 1</span>
+              <span class="text-[11px] font-bold text-amber-700" data-i18n="owner_role_rule">Owner: 1 fixed / Co-Owner: Max 1</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <input id="inviteCoachFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
-              <input id="inviteCoachFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
-              <input id="inviteCoachEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+              <input id="inviteCoachFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+              <input id="inviteCoachFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+              <input id="inviteCoachEmail" type="email" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="email_label" placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
               <select id="inviteCoachRole" class="sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                <option value="coach">Coach</option>
-                <option value="co_owner">Co-Owner (Max 1)</option>
+                <option value="coach" data-i18n="role_coach">Coach</option>
+                <option value="co_owner" data-i18n="role_co_owner">Co-Owner (Max 1)</option>
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="inviteCoachSubmitBtn" type="button" onclick="handleOwnerInviteCoach()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">+ Create Account & Generate Password</button>
+              <button id="inviteCoachSubmitBtn" type="button" onclick="handleOwnerInviteCoach()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold" data-i18n="create_staff_btn">+ Create Account & Generate Password</button>
               <span id="inviteCoachError" class="hidden text-xs font-bold text-rose-600"></span>
             </div>
             <div id="issuedCoachCredentialBox" class="hidden p-3.5 rounded-xl bg-slate-900 text-white space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-bold text-amber-400">Issued Credentials (Share with Coach)</div>
+                <div class="font-bold text-amber-400" data-i18n="issued_creds_title">Issued Credentials (Share with Coach)</div>
                 <button type="button" onclick="copyIssuedCoachCredentials()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition" data-i18n="copy_creds_btn">Copy for WhatsApp</button>
               </div>
               <div>Email: <span id="issuedCoachEmailText" class="font-mono select-all"></span></div>
@@ -718,7 +713,7 @@
             <div id="adminNoticesCard" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_notices">Club Notices</h3>
-                <button type="button" onclick="openAddNoticeModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add Notice</button>
+                <button type="button" onclick="openAddNoticeModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_notice_plus_btn">+ Add Notice</button>
               </div>
               <div id="adminNoticesList" class="space-y-2"></div>
             </div>
@@ -734,7 +729,7 @@
                   <span class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="select_venue_cats">Linked Categories:</span>
                   <div id="newVenueCatCheckboxes" class="flex flex-wrap gap-2"></div>
                 </div>
-                <button id="addVenueBtn" type="button" onclick="addVenue()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add Venue</button>
+                <button id="addVenueBtn" type="button" onclick="addVenue()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_venue_plus_btn">+ Add Venue</button>
               </div>
               <div id="adminVenuesList" class="space-y-2"></div>
             </div>
@@ -743,16 +738,16 @@
               <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
                 <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                  <input id="newCatName" type="text" oninput="clearFieldError(this)" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                  <input id="newCatName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_cat_placeholder" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
                   <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-                    <option value="blue">Blue</option>
-                    <option value="emerald">Emerald</option>
-                    <option value="amber">Amber</option>
-                    <option value="purple">Purple</option>
-                    <option value="rose">Rose</option>
-                    <option value="indigo">Indigo</option>
+                    <option value="blue" data-i18n="color_blue">Blue</option>
+                    <option value="emerald" data-i18n="color_emerald">Emerald</option>
+                    <option value="amber" data-i18n="color_amber">Amber</option>
+                    <option value="purple" data-i18n="color_purple">Purple</option>
+                    <option value="rose" data-i18n="color_rose">Rose</option>
+                    <option value="indigo" data-i18n="color_indigo">Indigo</option>
                   </select>
-                  <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Add</button>
+                  <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold" data-i18n="add_member_btn">Add</button>
                 </div>
                 <div id="adminCategoriesList" class="space-y-2"></div>
               </div>
@@ -763,7 +758,7 @@
                   <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="club_social_sub">Shown on the login page when entered. Leave blank to hide.</p>
                 </div>
                 <div class="flex gap-2">
-                  <input id="clubInstagramInput" type="text" dir="ltr" placeholder="@japanjudoclub or Instagram URL" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                  <input id="clubInstagramInput" type="text" dir="ltr" data-i18n-placeholder="club_ig_placeholder" placeholder="@japanjudoclub or Instagram URL" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
                   <button id="saveClubSocialBtn" type="button" onclick="saveClubSocialSettings()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0" data-i18n="save_btn">Save</button>
                 </div>
               </div>
@@ -814,7 +809,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="new_reg_title">New Registration</h3>
-      <button type="button" onclick="closeModal('registerFamilyModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('registerFamilyModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
 
     <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
@@ -833,7 +828,7 @@
 
     <div>
       <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="phone_label">Phone Number</label>
-      <input id="regPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+      <input id="regPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
 
     <div>
@@ -852,7 +847,7 @@
         <button onclick="addRegStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
       </div>
       <div id="regStudentInputs" class="space-y-2"></div>
-      <p class="text-[10px] text-slate-400 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
 
     <button id="regSubmitBtn" type="button" onclick="registerNewFamily()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="create_account_btn">Create Account</button>
@@ -864,7 +859,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="new_student_btn">New Student</h3>
-      <button type="button" onclick="closeModal('adminAddStudentModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('adminAddStudentModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
 
     <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
@@ -875,17 +870,17 @@
     <div>
       <label id="admAccountNameLabel" class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="member_name_label">Member Name</label>
       <div class="grid grid-cols-2 gap-2">
-        <input id="admParentFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-        <input id="admParentFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="admParentFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="admParentFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
 
     <div>
       <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="phone_label">Phone & PIN</label>
       <div class="flex gap-2 ltr-lock" dir="ltr">
-        <input id="admPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-        <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-28 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock transition" />
+        <input id="admPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="admPin" type="text" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-28 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs text-center ltr-lock transition" />
       </div>
     </div>
 
@@ -895,7 +890,7 @@
         <button onclick="addAdmStudentRow()" type="button" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
       </div>
       <div id="admStudentInputs" class="space-y-2"></div>
-      <p class="text-[10px] text-slate-400 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
@@ -917,7 +912,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="separate_account_btn">Transfer Child to Own Phone</h3>
-      <button type="button" onclick="closeModal('separateAccountModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('separateAccountModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <p class="text-xs text-slate-500 leading-relaxed" data-i18n="separate_hint">Remaining passes and full attendance history will be transferred intact to their own login.</p>
     <div>
@@ -926,11 +921,11 @@
     </div>
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_phone_label">Member's New Phone Number</label>
-      <input id="sepPhoneInput" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0509876543" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+      <input id="sepPhoneInput" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0509876543" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="new_pin_label">New 4-Digit PIN</label>
-      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
+      <input id="sepPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock transition" />
     </div>
     <button id="sepSubmitBtn" type="button" onclick="submitSeparateAccount()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="confirm_transfer_btn">Transfer Account</button>
     <p id="sepFormError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -941,7 +936,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="edit_sched_title">Change Schedule</h3>
-      <button type="button" onclick="closeModal('editScheduleModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('editScheduleModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="editSchedId" />
     <div>
@@ -979,8 +974,8 @@
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="status_type">Class Type</label>
       <select id="editSchedStatus" class="w-full sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
-        <option value="normal">CLASS</option>
-        <option value="special">TOURNAMENT / EVENT</option>
+        <option value="normal" data-i18n="sched_type_normal">CLASS</option>
+        <option value="special" data-i18n="sched_type_special">TOURNAMENT / EVENT</option>
       </select>
     </div>
     <div>
@@ -1007,7 +1002,7 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3.5 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="edit_att_title">Edit Attendance Record</h3>
-      <button type="button" onclick="closeModal('editAttendanceModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('editAttendanceModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="editAttLogId" />
     <div id="editAttStudentLabel" class="font-extrabold text-sm text-slate-900"></div>
@@ -1034,7 +1029,7 @@
         <h3 id="mcdFullName" class="font-extrabold text-lg text-slate-900">Full Name</h3>
         <div id="mcdBadges" class="flex items-center gap-2 mt-1"></div>
       </div>
-      <button type="button" onclick="closeModal('memberChildDetailModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('memberChildDetailModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-center">
       <div>
@@ -1062,7 +1057,7 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl text-center">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 id="qrModalVenueTitle" class="font-extrabold text-base text-slate-900">Venue Check-in QR</h3>
-      <button type="button" onclick="closeModal('venueQrModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('venueQrModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <p class="text-xs text-slate-500" data-i18n="qr_print_hint">Display at the venue entrance. Scanning unlocks the check-in button.</p>
     <div class="bg-white p-4 rounded-2xl border-2 border-slate-900 inline-block mx-auto shadow-sm">
@@ -1080,7 +1075,7 @@
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
       <div id="sdCategoryBadge" class="flex items-center gap-2 flex-wrap"></div>
-      <button type="button" onclick="closeModal('scheduleDetailModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('scheduleDetailModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div class="space-y-2.5">
       <div id="sdDateTime" class="font-extrabold text-base text-slate-900"></div>
@@ -1104,11 +1099,11 @@
 <div id="coachDetailViewModal" class="hidden fixed inset-0 bg-slate-950/80 z-[60] flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl ltr-lock" dir="ltr">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Instructor Profile</span>
-      <button type="button" onclick="closeModal('coachDetailViewModal')" class="text-slate-400 text-xl">&times;</button>
+      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="instructor_profile_title">Instructor Profile</span>
+      <button type="button" onclick="closeModal('coachDetailViewModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div id="coachDetailViewBody" class="space-y-3"></div>
-    <button type="button" onclick="closeModal('coachDetailViewModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Close</button>
+    <button type="button" onclick="closeModal('coachDetailViewModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs" data-i18n="close_btn">Close</button>
   </div>
 </div>
 
@@ -1116,7 +1111,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
       <h3 class="font-bold text-base text-slate-900" data-i18n="student_detail_title">Student Details & Edit</h3>
-      <button type="button" onclick="closeModal('studentDetailModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('studentDetailModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="editStId" />
     <input type="hidden" id="editStFamilyId" />
@@ -1131,11 +1126,11 @@
           <input id="editStFamilyName" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold ltr-lock transition" />
         </div>
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="contact_phone_label">Parent or Student Phone</label>
-      <input id="editStPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+      <input id="editStPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
     <div class="grid grid-cols-2 gap-2.5">
       <div>
@@ -1162,7 +1157,7 @@
     </div>
 
     <div class="flex gap-2 pt-1">
-      <button type="button" onclick="softDeleteStudent()" class="px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs notranslate">Delete</button>
+      <button type="button" onclick="softDeleteStudent()" class="px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" data-i18n="delete_btn">Delete</button>
       <button id="saveStDetailBtn" type="button" onclick="saveStudentDetails()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
     </div>
     <p id="saveStDetailError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1173,7 +1168,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="coach_profile_modal">Coach Profile</h3>
-      <button type="button" onclick="closeModal('coachModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('coachModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="editCoachId" />
     <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl">
@@ -1196,7 +1191,7 @@
           <input id="editCoachFamilyName" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
         </div>
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="rank_title">Rank & Title</label>
@@ -1212,7 +1207,7 @@
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_instagram_label">Instagram (Optional)</label>
-      <input id="editCoachInstagram" type="text" dir="ltr" placeholder="@username or Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
+      <input id="editCoachInstagram" type="text" dir="ltr" data-i18n-placeholder="coach_ig_placeholder" placeholder="@username or Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
     </div>
     <button id="saveCoachBtn" type="button" onclick="saveCoachProfile()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
     <p id="saveCoachError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1242,7 +1237,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
       <h3 class="font-bold text-base text-slate-900" data-i18n="modal_add_pass_title">Add Class Pass / Bank Transfer</h3>
-      <button type="button" onclick="closeModal('paymentModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('paymentModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="payStudentId" />
     <div class="bg-slate-50 p-3 rounded-xl flex items-center justify-between">
@@ -1250,7 +1245,7 @@
         <div class="text-xs text-slate-500" data-i18n="student_label">Student</div>
         <div id="payStudentName" class="font-bold text-base text-slate-900">Student</div>
       </div>
-      <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-extrabold">Bank Transfer</span>
+      <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-extrabold" data-i18n="bank_transfer_lbl">Bank Transfer</span>
     </div>
     <div class="grid grid-cols-2 gap-3">
       <div>
@@ -1281,7 +1276,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
       <h3 class="font-bold text-base text-slate-900" data-i18n="prepaid_modal_title">Register Pre-paid Transfer</h3>
-      <button type="button" onclick="closeModal('prepaidPaymentModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('prepaidPaymentModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="prepaid_modal_hint">Enter participant full name(s) for unregistered members. Passes will be credited automatically when they register (even on separate devices).</p>
 
@@ -1291,7 +1286,7 @@
         <button type="button" onclick="addPrepaidStudentRow()" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
       </div>
       <div id="prepaidStudentInputs" class="space-y-2"></div>
-      <p class="text-[10px] text-slate-400 ltr-lock">English Only (First & Family Name)</p>
+      <p class="text-[10px] text-slate-400" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
 
     <div class="grid grid-cols-2 gap-2.5">
@@ -1330,7 +1325,7 @@
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[85vh] flex flex-col">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
       <h3 class="font-bold text-base text-slate-900" data-i18n="link_prepaid_title">Assign Pre-paid Pass to Student</h3>
-      <button type="button" onclick="closeModal('linkPrepaidModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('linkPrepaidModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="linkPrepaidPassId" />
     <div id="linkPrepaidTargetInfo" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs font-bold text-amber-950"></div>
@@ -1343,7 +1338,7 @@
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="payment_detail_title">Payment Details</h3>
-      <button type="button" onclick="closeModal('paymentDetailModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('paymentDetailModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div id="paymentDetailBody" class="space-y-2.5 text-xs"></div>
     <button type="button" onclick="closeModal('paymentDetailModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs" data-i18n="close_btn">Close</button>
@@ -1357,7 +1352,7 @@
         <h3 class="font-bold text-base text-slate-900" data-i18n="select_checkin_title">Select Members to Check In</h3>
         <p id="checkinTodayDateLabel" class="text-xs font-mono text-emerald-700 font-bold ltr-lock mt-0.5"></p>
       </div>
-      <button type="button" onclick="closeModal('familyCheckinModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('familyCheckinModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div id="checkinStepSelect" class="space-y-3">
       <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
@@ -1406,7 +1401,7 @@
       <h3 class="font-bold text-base text-slate-900" data-i18n="notifications_title">Notifications</h3>
       <div class="flex items-center gap-2">
         <button type="button" onclick="markAllNotificationsRead()" class="text-xs font-bold text-amber-600 underline" data-i18n="mark_all_read">Mark all read</button>
-        <button type="button" onclick="closeModal('notificationModal')" class="text-slate-400 text-xl">&times;</button>
+        <button type="button" onclick="closeModal('notificationModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
       </div>
     </div>
     <div id="notificationListBox" class="overflow-y-auto space-y-2 divide-y divide-slate-100 text-xs"></div>
@@ -1417,17 +1412,17 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="staff_login_title">Staff / Coach Login</h3>
-      <button type="button" onclick="closeModal('staffLoginModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('staffLoginModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div class="space-y-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="email_label">Email</label>
-        <input id="staffEmail" type="email" dir="ltr" oninput="clearFieldError(this)" placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <input id="staffEmail" type="email" autocomplete="email" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="email_label" placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="password_label">Password</label>
         <div class="relative">
-          <input id="staffPassword" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Password" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+          <input id="staffPassword" type="password" autocomplete="current-password" dir="ltr" oninput="clearFieldError(this)" data-i18n-placeholder="password_label" placeholder="Password" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
           <button type="button" onclick="toggleInputVisibility('staffPassword', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
           </button>
@@ -1443,7 +1438,7 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="adjust_modal_title">Manual Class Adjustment</h3>
-      <button type="button" onclick="closeModal('adjustClassModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('adjustClassModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="adjStudentId" />
     <div id="adjStudentName" class="font-bold text-sm text-slate-800"></div>
@@ -1453,7 +1448,7 @@
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="adjust_reason_label">Reason (Recorded in Audit Log)</label>
-      <input id="adjReason" type="text" placeholder="Reason..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <input id="adjReason" type="text" data-i18n-placeholder="reason_placeholder" placeholder="Reason..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
     </div>
     <button id="saveAdjustBtn" type="button" onclick="submitManualAdjustment()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="save_btn">Save</button>
   </div>
@@ -1463,14 +1458,14 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="add_family_member">Add Family Member</h3>
-      <button type="button" onclick="closeModal('addSiblingModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('addSiblingModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div>
       <div class="grid grid-cols-2 gap-2">
-        <input id="newSiblingFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
-        <input id="newSiblingFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <input id="newSiblingFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <input id="newSiblingFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
     <button id="addSiblingBtn" type="button" onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="add_member_btn">Add</button>
     <p id="addSiblingError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1481,7 +1476,7 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</h3>
-      <button type="button" onclick="closeModal('changePinModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('changePinModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div class="relative">
       <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock transition" />
@@ -1498,16 +1493,16 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="edit_family_info">Edit Contact Info</h3>
-      <button type="button" onclick="closeModal('editSelfProfileModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('editSelfProfileModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div>
       <div class="grid grid-cols-2 gap-2">
-        <input id="selfEditFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
-        <input id="selfEditFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <input id="selfEditFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <input id="selfEditFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
-    <input id="selfEditPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+    <input id="selfEditPhone" type="tel" autocomplete="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     <button id="saveSelfBtn" type="button" onclick="saveSelfProfile()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
     <p id="saveSelfError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
@@ -1517,10 +1512,10 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="add_notice_btn">Add Notice</h3>
-      <button type="button" onclick="closeModal('addNoticeModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('addNoticeModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
-    <input id="noticeTitle" type="text" oninput="clearFieldError(this)" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm transition" />
-    <textarea id="noticeBodyEn" rows="3" oninput="clearFieldError(this)" placeholder="Notice text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
+    <input id="noticeTitle" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="notice_title_placeholder" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm transition" />
+    <textarea id="noticeBodyEn" rows="3" oninput="clearFieldError(this)" data-i18n-placeholder="notice_body_placeholder" placeholder="Notice text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
     <button id="publishNoticeBtn" type="button" onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="publish_btn">Publish</button>
     <p id="publishNoticeError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
@@ -1533,7 +1528,7 @@
         <h3 class="font-bold text-base text-slate-900 leading-tight" data-i18n="pwa_guide_title">Add to Home Screen</h3>
         <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="pwa_modal_sub">Open like an app in 1 tap at the dojo</p>
       </div>
-      <button type="button" onclick="closeModal('pwaModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('pwaModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <button id="pwaNativeInstallBtn" type="button" onclick="triggerNativePwaInstall()" class="hidden w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs shadow-sm transition" data-i18n="pwa_install_now_btn">+ Add to Home Screen Now</button>
     <div id="pwaGuideContent" class="space-y-3 text-xs text-slate-700 leading-relaxed"></div>
@@ -1548,7 +1543,7 @@
   <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="how_to_use_title">How to Use</h3>
-      <button type="button" onclick="closeModal('guideModal')" class="text-slate-400 text-xl">&times;</button>
+      <button type="button" onclick="closeModal('guideModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div id="guideContent" class="space-y-3 text-xs text-slate-700 leading-relaxed"></div>
     <button type="button" onclick="closeModal('guideModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs" data-i18n="close_btn">Close</button>
@@ -1858,7 +1853,8 @@ function showCustomConfirm({ title, message, confirmLabel, isDanger = false, act
     titleEl.textContent = title;
     msgEl.textContent = message;
     cancelBtn.textContent = t('cancel_btn');
-    confirmBtn.textContent = confirmLabel || t('confirm_btn');
+    const resolvedConfirmLabel = confirmLabel === 'Delete' ? t('delete_btn') : (confirmLabel === 'Confirm' ? t('confirm_btn') : (confirmLabel || t('confirm_btn')));
+    confirmBtn.textContent = resolvedConfirmLabel;
 
     const resolvedType = actionType || (isDanger ? 'delete' : 'change');
 
@@ -1877,9 +1873,11 @@ function showCustomConfirm({ title, message, confirmLabel, isDanger = false, act
     }
 
     modal.classList.remove('hidden');
+    syncModalBodyScrollLock();
 
     const cleanup = (result) => {
       modal.classList.add('hidden');
+      syncModalBodyScrollLock();
       cancelBtn.onclick = null;
       confirmBtn.onclick = null;
       resolve(result);
@@ -2036,7 +2034,48 @@ const i18n = {
     club_social_sub: "Shown on the login page when entered. Leave blank to hide.",
     open_maps_btn: "Open in Maps",
     coach_instagram_label: "Instagram (Optional)",
-    no_upcoming_classes: "No upcoming classes posted."
+    no_upcoming_classes: "No upcoming classes posted.",
+    instructor_profile_title: "Instructor Profile",
+    wd_sun: "Sun", wd_mon: "Mon", wd_tue: "Tue", wd_wed: "Wed", wd_thu: "Thu", wd_fri: "Fri", wd_sat: "Sat",
+    cal_legend_class: "Class", cal_legend_event: "Event / Cancelled",
+    repeat_1_day: "1 Day Only", repeat_4_weeks: "4 Weeks (Weekly)", repeat_8_weeks: "8 Weeks (Weekly)",
+    sched_type_normal: "CLASS", sched_type_special: "TOURNAMENT / EVENT",
+    optional_details_placeholder: "Optional details...",
+    pw_rule_hint: "8+ chars, A-Z, a-z, 0-9",
+    new_pw_placeholder: "New password", confirm_pw_placeholder: "Confirm new password",
+    owner_role_rule: "Owner: 1 fixed / Co-Owner: Max 1",
+    role_coach: "Coach", role_co_owner: "Co-Owner (Max 1)",
+    create_staff_btn: "+ Create Account & Generate Password",
+    issued_creds_title: "Issued Credentials (Share with Coach)",
+    add_notice_plus_btn: "+ Add Notice", add_venue_plus_btn: "+ Add Venue",
+    new_cat_placeholder: "Category name...",
+    color_blue: "Blue", color_emerald: "Emerald", color_amber: "Amber", color_purple: "Purple", color_rose: "Rose", color_indigo: "Indigo",
+    club_ig_placeholder: "@japanjudoclub or Instagram URL",
+    coach_ig_placeholder: "@username or Instagram URL",
+    child_first_placeholder: "Child First Name",
+    reason_placeholder: "Reason...",
+    notice_title_placeholder: "Title", notice_body_placeholder: "Notice text...",
+    bank_transfer_lbl: "Bank Transfer", prepaid_transfer_lbl: "Pre-paid Transfer",
+    delete_btn: "Delete", all_members: "All Members", all_venues: "All Venues", all_categories: "All Categories",
+    no_upcoming_sched: "No upcoming schedule.", no_past_sched: "No past schedules.",
+    no_classes_on_date: "No classes on selected date.", no_records_filter: "No records found for this filter.",
+    no_cat_upcoming: "No upcoming classes for this category.", no_att_dates: "No attendance dates yet.",
+    no_announcements: "No announcements.", no_matching_students: "No matching students.",
+    no_att_logs_date: "No attendance logs found for this date.", no_students_found: "No students found.",
+    no_reg_students: "No registered students found.", no_payments_filter: "No payments found for this filter.",
+    no_adjustments: "No adjustments recorded.",
+    btn_checkin: "Check In", btn_2nd_class: "2nd Class", badge_max_2_day: "Max 2/day",
+    btn_add_pass: "+ Pass", btn_edit: "Edit", btn_undo_plus1: "Undo (+1)", btn_adjust: "± Adjust",
+    btn_duplicate: "Duplicate", btn_change: "Change", btn_undo_cancel: "Undo Cancel", btn_cancel_class: "Cancel",
+    btn_link: "Link", btn_assign: "Assign", badge_prepaid: "Pre-paid", badge_2nd: "2nd",
+    left_unit: "left", total_short_lbl: "Total", note_short_lbl: "Note",
+    pd_members: "Member(s)", pd_venue: "Venue", pd_amount: "Amount", pd_method: "Method",
+    pd_note: "Note", pd_recorded_by: "Recorded By", pd_date_riyadh: "Date (Riyadh)",
+    pd_screenshot: "Bank Transfer Screenshot", pd_checking_receipt: "Checking receipt image...",
+    pd_breakdown: "Participant Breakdown", pd_claimed: "Claimed", pd_pending_link: "Pending (Link)",
+    pd_void_btn: "Cancel Payment & Deduct Passes",
+    can_edit_students_lbl: "Can Edit Students", set_coach_btn: "Set Coach", set_co_owner_btn: "Set Co-Owner",
+    reset_pw_btn: "Reset PW", link_cat_opt: "+ Link Cat", qr_code_btn: "QR Code", map_url_btn: "Map URL", map_badge: "Map"
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2150,7 +2189,48 @@ const i18n = {
     club_social_sub: "入力するとトップ画面に表示されます（空欄なら非表示）。",
     open_maps_btn: "地図を開く",
     coach_instagram_label: "Instagram（任意）",
-    no_upcoming_classes: "現在公開中のスケジュールはありません。"
+    no_upcoming_classes: "現在公開中のスケジュールはありません。",
+    instructor_profile_title: "指導スタッフ紹介",
+    wd_sun: "日", wd_mon: "月", wd_tue: "火", wd_wed: "水", wd_thu: "木", wd_fri: "金", wd_sat: "土",
+    cal_legend_class: "通常クラス", cal_legend_event: "イベント・休講",
+    repeat_1_day: "1日のみ", repeat_4_weeks: "4週間（毎週）", repeat_8_weeks: "8週間（毎週）",
+    sched_type_normal: "通常クラス", sched_type_special: "大会・特別イベント",
+    optional_details_placeholder: "補足事項など（任意）...",
+    pw_rule_hint: "8文字以上・大文字/小文字/数字を含む",
+    new_pw_placeholder: "新しいパスワード", confirm_pw_placeholder: "新しいパスワード（確認）",
+    owner_role_rule: "オーナー1名固定 / 共同オーナー最大1名",
+    role_coach: "コーチ", role_co_owner: "共同オーナー（最大1名）",
+    create_staff_btn: "+ アカウント作成＆初期パスワード発行",
+    issued_creds_title: "発行されたログイン情報（コーチへ共有）",
+    add_notice_plus_btn: "+ お知らせを追加", add_venue_plus_btn: "+ 練習場所を追加",
+    new_cat_placeholder: "カテゴリー名...",
+    color_blue: "青", color_emerald: "緑", color_amber: "黄", color_purple: "紫", color_rose: "赤", color_indigo: "紺",
+    club_ig_placeholder: "@japanjudoclub または Instagram URL",
+    coach_ig_placeholder: "@ユーザー名 または Instagram URL",
+    child_first_placeholder: "お子様の名（英語）",
+    reason_placeholder: "調整理由を入力...",
+    notice_title_placeholder: "タイトル", notice_body_placeholder: "お知らせ本文...",
+    bank_transfer_lbl: "銀行振込", prepaid_transfer_lbl: "事前入金",
+    delete_btn: "削除", all_members: "全員", all_venues: "すべての練習場所", all_categories: "すべてのカテゴリー",
+    no_upcoming_sched: "今後の予定はありません。", no_past_sched: "過去の予定はありません。",
+    no_classes_on_date: "この日のクラス予定はありません。", no_records_filter: "該当する履歴はありません。",
+    no_cat_upcoming: "このカテゴリーの直近予定はありません。", no_att_dates: "まだ出席記録がありません。",
+    no_announcements: "お知らせはありません。", no_matching_students: "該当する生徒がいません。",
+    no_att_logs_date: "この日の出席ログはありません。", no_students_found: "登録生徒が見つかりません。",
+    no_reg_students: "該当する登録済み生徒がいません。", no_payments_filter: "該当する入金履歴はありません。",
+    no_adjustments: "調整履歴はありません。",
+    btn_checkin: "出席", btn_2nd_class: "2クラス目", badge_max_2_day: "本日上限",
+    btn_add_pass: "+ 回数券", btn_edit: "編集", btn_undo_plus1: "取消 (+1)", btn_adjust: "± 調整",
+    btn_duplicate: "複製", btn_change: "変更", btn_undo_cancel: "休講解除", btn_cancel_class: "休講",
+    btn_link: "紐づけ", btn_assign: "付与", badge_prepaid: "事前入金", badge_2nd: "2回目",
+    left_unit: "回残り", total_short_lbl: "累計", note_short_lbl: "メモ",
+    pd_members: "対象メンバー", pd_venue: "練習場所", pd_amount: "金額", pd_method: "支払方法",
+    pd_note: "メモ", pd_recorded_by: "記録者", pd_date_riyadh: "記録日時（リヤド）",
+    pd_screenshot: "銀行振込スクリーンショット", pd_checking_receipt: "画像を確認中...",
+    pd_breakdown: "参加者ごとの内訳", pd_claimed: "受取済み", pd_pending_link: "未受取（紐づけ）",
+    pd_void_btn: "この入金を取り消して回数券を差し戻す",
+    can_edit_students_lbl: "生徒編集権限", set_coach_btn: "コーチに変更", set_co_owner_btn: "共同オーナーに昇格",
+    reset_pw_btn: "PW再発行", link_cat_opt: "+ カテゴリー紐づけ", qr_code_btn: "QRコード", map_url_btn: "地図URL", map_badge: "地図あり"
   }
 };
 
@@ -2482,10 +2562,10 @@ function setLang(lang) {
   document.documentElement.dir = 'ltr';
   ['en', 'ja'].forEach(l => {
     const btn = document.getElementById(`lang-${l}`);
-    if (btn) btn.className = l === safeLang ? 'px-2.5 py-1 rounded-md bg-amber-500 text-slate-950' : 'px-2.5 py-1 rounded-md text-slate-300';
+    if (btn) btn.className = l === safeLang
+      ? 'px-2 sm:px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 transition'
+      : 'px-2 sm:px-2.5 py-1 rounded-md text-slate-300 transition';
   });
-  const mobLangSel = document.getElementById('mobileLangSelect');
-  if (mobLangSel) mobLangSel.value = safeLang;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     if (i18n[safeLang] && i18n[safeLang][k]) el.textContent = i18n[safeLang][k];
@@ -2497,7 +2577,7 @@ function setLang(lang) {
   const pastLbl = document.getElementById('togglePastSchedLabel');
   if (pastLbl) pastLbl.textContent = showPastSchedulesFlag ? t('hide_past_schedules') : t('view_past_schedules');
   renderGuides();
-  if (currentFamily) renderMemberDashboard();
+  if (currentFamily) { renderMemberDashboard(); renderCalendarGrid(); }
   else if (currentAdmin) renderAdminDashboard();
   else renderPublicHome();
 }
@@ -2867,8 +2947,8 @@ function addRegStudentRow(isFirst = false) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-1.5';
   row.innerHTML = `
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Child First Name" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="reg-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
     ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
   `;
   box.appendChild(row);
@@ -3136,16 +3216,16 @@ async function renderMemberDashboard() {
   }
 
   document.getElementById('memberHomeScheduleList').innerHTML = upcoming.slice(0, 2)
-    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, isScheduleNewForMember(s))).join('') || '<p class="text-xs text-slate-400">No upcoming schedule.</p>';
+    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, isScheduleNewForMember(s))).join('') || `<p class="text-xs text-slate-400">${escapeHtml(t('no_upcoming_sched'))}</p>`;
 
   const filteredSched = selectedCalDate ? allSchedules.filter(s => s.event_date === selectedCalDate) : upcoming;
   document.getElementById('memberFullScheduleList').innerHTML = filteredSched
-    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, isScheduleNewForMember(s))).join('') || '<p class="text-xs text-slate-400">No classes on selected date.</p>';
+    .map(s => renderScheduleCardHTML(s, cats, venues, coaches, isScheduleNewForMember(s))).join('') || `<p class="text-xs text-slate-400">${escapeHtml(t('no_classes_on_date'))}</p>`;
 
   const childSel = document.getElementById('histChildFilter');
   if (students.length >= 2) {
     const prevVal = childSel.value || 'all';
-    childSel.innerHTML = `<option value="all">All Members</option>` + students.map(s => `<option value="${s.id}" ${prevVal === s.id ? 'selected' : ''}>${s.first_name}</option>`).join('');
+    childSel.innerHTML = `<option value="all">${escapeHtml(t('all_members'))}</option>` + students.map(s => `<option value="${s.id}" ${prevVal === s.id ? 'selected' : ''}>${escapeHtml(s.first_name)}</option>`).join('');
     childSel.classList.remove('hidden');
   } else {
     childSel.classList.add('hidden');
@@ -3159,10 +3239,10 @@ async function renderMemberDashboard() {
 
   let mergedHistory = [
     ...attLogs.map(l => ({ student_id: l.student_id, date: l.attended_date, ts: l.created_at || l.attended_date, name: l.student_name || l.students?.first_name || '', detail: l.venue_name, delta: '-1', isPlus: false })),
-    ...payLogs.map(p => ({ student_id: p.student_id, date: formatDateRiyadh(p.created_at), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `Bank Transfer (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true })),
+    ...payLogs.map(p => ({ student_id: p.student_id, date: formatDateRiyadh(p.created_at), ts: p.created_at, name: p.student_name || p.students?.first_name || '', detail: `${t('bank_transfer_lbl')} (${p.amount_sar} SAR)`, delta: `+${p.classes_added}`, isPlus: true })),
     ...claimedPrepaid.map(pp => {
       const stObj = students.find(s => String(s.id) === String(pp.claimed_student_id));
-      return { student_id: pp.claimed_student_id, date: formatDateRiyadh(pp.claimed_at || pp.created_at), ts: pp.claimed_at || pp.created_at, name: stObj?.first_name || pp.first_name, detail: 'Pre-paid Transfer', delta: `+${pp.classes_count}`, isPlus: true };
+      return { student_id: pp.claimed_student_id, date: formatDateRiyadh(pp.claimed_at || pp.created_at), ts: pp.claimed_at || pp.created_at, name: stObj?.first_name || pp.first_name, detail: t('prepaid_transfer_lbl'), delta: `+${pp.classes_count}`, isPlus: true };
     })
   ];
 
@@ -3180,7 +3260,7 @@ async function renderMemberDashboard() {
           <span class="font-mono text-xs text-slate-400 ltr-lock">${escapeHtml(h.date)}</span>
         </div>
       </div>`).join('')
-    : '<p class="py-4 text-slate-400 text-center">No records found for this filter.</p>';
+    : `<p class="py-4 text-slate-400 text-center">${escapeHtml(t('no_records_filter'))}</p>`;
 }
 
 async function markAllUpcomingSchedulesSeen() {
@@ -3300,11 +3380,11 @@ async function openMemberChildDetail(studentId) {
   const catSchedules = allSchedules.filter(s => s.event_date >= today && (!st.category_id || String(s.category_id) === String(st.category_id))).slice(0, 3);
   document.getElementById('mcdUpcomingSchedules').innerHTML = catSchedules.length
     ? catSchedules.map(s => renderScheduleCardHTML(s, cats, venues, coaches, false)).join('')
-    : '<p class="text-xs text-slate-400">No upcoming classes for this category.</p>';
+    : `<p class="text-xs text-slate-400">${escapeHtml(t('no_cat_upcoming'))}</p>`;
 
   document.getElementById('mcdAttendanceDates').innerHTML = logs.length
     ? logs.map(l => `<div class="py-2 flex justify-between"><span class="font-mono font-bold text-slate-800 ltr-lock">${l.attended_date}</span><span class="text-slate-500 notranslate">${l.venue_name}</span></div>`).join('')
-    : '<p class="py-3 text-slate-400 text-center">No attendance dates yet.</p>';
+    : `<p class="py-3 text-slate-400 text-center">${escapeHtml(t('no_att_dates'))}</p>`;
 
   openModal('memberChildDetailModal');
 }
@@ -3330,7 +3410,7 @@ async function clearCalFilter() {
 async function renderCalendarGrid() {
   const schedules = await getSchedules();
   const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('calMonthLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
+  document.getElementById('calMonthLabel').textContent = currentLang === 'ja' ? `${calYear}年${calMonth + 1}月` : `${monthNames[calMonth]} ${calYear}`;
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   let html = '';
@@ -3380,7 +3460,7 @@ async function openNotificationModal() {
             <p class="text-slate-600 mt-0.5">${n.body || ''}</p>
           </div>`;
       }).join('')
-    : '<p class="py-4 text-center text-slate-400">No announcements.</p>';
+    : `<p class="py-4 text-center text-slate-400">${escapeHtml(t('no_announcements'))}</p>`;
   openModal('notificationModal');
 }
 function markSingleNotifRead(id) {
@@ -4096,14 +4176,14 @@ async function renderAdminDashboard() {
   document.getElementById('ownerOnlySettingsGrid').classList.toggle('hidden', !isOwnerOrCo);
 
   const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
-  const vOpts = `<option value="all">All Venues</option>` + venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
-  const cOpts = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  const vOpts = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+  const cOpts = `<option value="all">${escapeHtml(t('all_categories'))}</option>` + cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
 
   document.getElementById('homeVenueFilter').innerHTML = vOpts;
   document.getElementById('homeCategoryFilter').innerHTML = cOpts;
   document.getElementById('dirVenueFilter').innerHTML = vOpts;
   document.getElementById('dirCategoryFilter').innerHTML = cOpts;
-  document.getElementById('finVenueFilter').innerHTML = `<option value="all">All Venues</option>` + venues.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
+  document.getElementById('finVenueFilter').innerHTML = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + venues.map(v => `<option value="${v.name}">${escapeHtml(v.name)}</option>`).join('');
 
   document.getElementById('schedVenue').innerHTML = venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
   await syncSchedCategories();
@@ -4161,9 +4241,9 @@ async function renderAdminHomeCheckin() {
     const isYellow = rem === 2;
 
     let actionBtn = '';
-    if (countToday === 0) actionBtn = `<button type="button" onclick="adminCheckIn('${escapeJsStr(s.id)}', '${escapeJsStr(s.family_id)}', '${escapeJsStr(s.first_name)}', ${rem}, false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold notranslate">Check In</button>`;
-    else if (countToday === 1) actionBtn = `<button type="button" onclick="adminCheckIn('${escapeJsStr(s.id)}', '${escapeJsStr(s.family_id)}', '${escapeJsStr(s.first_name)}', ${rem}, true)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold notranslate">2nd Class</button>`;
-    else actionBtn = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold notranslate">Max 2/day</span>`;
+    if (countToday === 0) actionBtn = `<button type="button" onclick="adminCheckIn('${escapeJsStr(s.id)}', '${escapeJsStr(s.family_id)}', '${escapeJsStr(s.first_name)}', ${rem}, false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">${escapeHtml(t('btn_checkin'))}</button>`;
+    else if (countToday === 1) actionBtn = `<button type="button" onclick="adminCheckIn('${escapeJsStr(s.id)}', '${escapeJsStr(s.family_id)}', '${escapeJsStr(s.first_name)}', ${rem}, true)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">${escapeHtml(t('btn_2nd_class'))}</button>`;
+    else actionBtn = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold">${escapeHtml(t('badge_max_2_day'))}</span>`;
 
     return `
       <div class="p-3 rounded-xl border ${isRed ? 'border-rose-300 bg-rose-50/40' : (isYellow ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50/50')} flex items-center justify-between gap-2">
@@ -4172,14 +4252,14 @@ async function renderAdminHomeCheckin() {
             <span class="font-extrabold text-xs text-slate-900 notranslate">${escapeHtml(s.first_name)}</span>
             ${getCatBadgeHTML(cat)}
           </div>
-          <div class="text-[10px] text-slate-500 mt-0.5 notranslate">${escapeHtml(venue ? venue.name : '')} &bull; <strong class="${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-700' : 'text-slate-700')}">${rem} left</strong></div>
+          <div class="text-[10px] text-slate-500 mt-0.5"><span class="notranslate">${escapeHtml(venue ? venue.name : '')}</span> &bull; <strong class="${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-700' : 'text-slate-700')}">${rem} ${escapeHtml(t('left_unit'))}</strong></div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openPaymentModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold notranslate">+ Pass</button>
+          <button type="button" onclick="openPaymentModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">${escapeHtml(t('btn_add_pass'))}</button>
           ${actionBtn}
         </div>
       </div>`;
-  }).join('') || '<p class="text-xs text-slate-400 p-3">No matching students.</p>';
+  }).join('') || `<p class="text-xs text-slate-400 p-3">${escapeHtml(t('no_matching_students'))}</p>`;
 }
 
 function toggleAllAttDates() {
@@ -4206,16 +4286,16 @@ function renderAdminAttendanceLogs() {
           <div class="py-2.5 flex items-center justify-between gap-2">
             <div>
               <span class="font-bold text-slate-900 notranslate">${stName}</span>
-              ${l.is_special_second_class ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold notranslate">2nd</span>' : ''}
+              ${l.is_special_second_class ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(t('badge_2nd'))}</span>` : ''}
               <div class="text-[11px] text-slate-500 ltr-lock notranslate">${l.attended_date} &bull; ${l.venue_name}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${canEditAtt ? `<button type="button" onclick="openEditAttendanceModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] notranslate">Edit</button>` : ''}
-              <button type="button" onclick="undoAttendance('${l.id}', '${l.student_id}', '${stName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[11px] notranslate">Undo (+1)</button>
+              ${canEditAtt ? `<button type="button" onclick="openEditAttendanceModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px]">${escapeHtml(t('btn_edit'))}</button>` : ''}
+              <button type="button" onclick="undoAttendance('${l.id}', '${l.student_id}', '${stName.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[11px]">${escapeHtml(t('btn_undo_plus1'))}</button>
             </div>
           </div>`;
       }).join('')
-    : '<p class="py-6 text-slate-400 text-center">No attendance logs found for this date.</p>';
+    : `<p class="py-6 text-slate-400 text-center">${escapeHtml(t('no_att_logs_date'))}</p>`;
 }
 
 async function renderAdminDirectory() {
@@ -4252,19 +4332,19 @@ async function renderAdminDirectory() {
               <span class="font-extrabold text-sm text-slate-900 notranslate">${escapeHtml(s.first_name)} <span class="font-normal text-slate-500">${escapeHtml(s.family_name || '')}</span></span>
               ${getCatBadgeHTML(cat)}
             </div>
-            <div class="text-[11px] text-slate-500 mt-1 ltr-lock notranslate">${escapeHtml(s.contact_phone || fam?.phone || '')} &bull; ${escapeHtml(venue ? venue.name : '')} &bull; Total: ${s.total_attended}</div>
+            <div class="text-[11px] text-slate-500 mt-1"><span class="ltr-lock notranslate">${escapeHtml(s.contact_phone || fam?.phone || '')} &bull; ${escapeHtml(venue ? venue.name : '')}</span> &bull; ${escapeHtml(t('total_short_lbl'))}: ${s.total_attended}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold notranslate ${isRed ? 'bg-rose-100 text-rose-700' : (isYellow ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800')}">${rem} left</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isRed ? 'bg-rose-100 text-rose-700' : (isYellow ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800')}">${rem} ${escapeHtml(t('left_unit'))}</span>
             <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </div>
         </div>
         <div class="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
-          <button type="button" onclick="event.stopPropagation(); openAdjustModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold notranslate">± Adjust</button>
-          <button type="button" onclick="event.stopPropagation(); openPaymentModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold notranslate">+ Pass</button>
+          <button type="button" onclick="event.stopPropagation(); openAdjustModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">${escapeHtml(t('btn_adjust'))}</button>
+          <button type="button" onclick="event.stopPropagation(); openPaymentModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">${escapeHtml(t('btn_add_pass'))}</button>
         </div>
       </div>`;
-  }).join('') || '<p class="text-xs text-slate-400 col-span-2 text-center py-6">No students found.</p>';
+  }).join('') || `<p class="text-xs text-slate-400 col-span-2 text-center py-6">${escapeHtml(t('no_students_found'))}</p>`;
 }
 
 async function openEditAttendanceModal(logId) {
@@ -4524,8 +4604,8 @@ function addAdmStudentRow(isFirst = false) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-1.5';
   row.innerHTML = `
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Child First Name" class="adm-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="adm-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('child_first_placeholder'))}" class="adm-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="adm-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
     ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
   `;
   box.appendChild(row);
@@ -4991,12 +5071,12 @@ function renderAdminScheduleRowHTML(s, cats, venues) {
         <div class="text-xs text-slate-500 notranslate">${venue ? venue.name : ''}</div>
       </div>
       <div class="flex items-center gap-1.5 flex-wrap">
-        <button type="button" onclick="duplicateScheduleToForm('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold notranslate">Duplicate</button>
-        <button type="button" onclick="openEditScheduleModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold notranslate">Change</button>
+        <button type="button" onclick="duplicateScheduleToForm('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">${escapeHtml(t('btn_duplicate'))}</button>
+        <button type="button" onclick="openEditScheduleModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">${escapeHtml(t('btn_change'))}</button>
         ${isCancelled
-          ? `<button type="button" onclick="undoCancelSchedule('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold notranslate">Undo Cancel</button>`
-          : `<button type="button" onclick="cancelScheduleWithNotify('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold notranslate">Cancel</button>`}
-        <button type="button" onclick="deleteScheduleSilent('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold notranslate">Delete</button>
+          ? `<button type="button" onclick="undoCancelSchedule('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold">${escapeHtml(t('btn_undo_cancel'))}</button>`
+          : `<button type="button" onclick="cancelScheduleWithNotify('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">${escapeHtml(t('btn_cancel_class'))}</button>`}
+        <button type="button" onclick="deleteScheduleSilent('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">${escapeHtml(t('delete_btn'))}</button>
       </div>
     </div>`;
 }
@@ -5015,7 +5095,7 @@ async function renderAdminSchedules() {
 
   document.getElementById('adminSchedulesList').innerHTML = upcomingList.length
     ? upcomingList.map(s => renderAdminScheduleRowHTML(s, cats, venues)).join('')
-    : '<p class="text-xs text-slate-400">No upcoming schedules.</p>';
+    : `<p class="text-xs text-slate-400">${escapeHtml(t('no_upcoming_sched'))}</p>`;
 
   const pastBadge = document.getElementById('pastSchedCountBadge');
   const pastBox = document.getElementById('adminPastSchedulesList');
@@ -5026,7 +5106,7 @@ async function renderAdminSchedules() {
     pastBox.classList.toggle('hidden', !showPastSchedulesFlag);
     pastBox.innerHTML = pastList.length
       ? pastList.map(s => renderAdminScheduleRowHTML(s, cats, venues)).join('')
-      : '<p class="text-xs text-slate-400 py-2">No past schedules.</p>';
+      : `<p class="text-xs text-slate-400 py-2">${escapeHtml(t('no_past_sched'))}</p>`;
   }
 }
 
@@ -5159,8 +5239,8 @@ function addPrepaidStudentRow(isFirst = false) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-1.5';
   row.innerHTML = `
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="prepaid-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="prepaid-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('first_name_placeholder'))}" class="prepaid-st-first flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+    <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="prepaid-st-family flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
     ${isFirst ? '' : `<button type="button" onclick="this.parentElement.remove(); recalcPrepaidTotalHint();" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
   `;
   box.appendChild(row);
@@ -5288,11 +5368,11 @@ function renderLinkPrepaidStudentOptions() {
       <div class="p-3 rounded-xl border border-slate-200 hover:border-slate-400 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="font-bold text-xs text-slate-900 notranslate">${s.first_name} ${s.family_name || ''}</div>
-          <div class="text-[11px] text-slate-500 ltr-lock">${s.contact_phone || s.phone || ''} &bull; ${s.remaining_classes} left</div>
+          <div class="text-[11px] text-slate-500"><span class="ltr-lock">${s.contact_phone || s.phone || ''}</span> &bull; ${s.remaining_classes} ${escapeHtml(t('left_unit'))}</div>
         </div>
-        <button type="button" onclick="confirmLinkPrepaidToStudent('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 notranslate">Assign</button>
+        <button type="button" onclick="confirmLinkPrepaidToStudent('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">${escapeHtml(t('btn_assign'))}</button>
       </div>`).join('')
-    : '<p class="text-xs text-slate-400 text-center py-4">No registered students found.</p>';
+    : `<p class="text-xs text-slate-400 text-center py-4">${escapeHtml(t('no_reg_students'))}</p>`;
 }
 
 async function confirmLinkPrepaidToStudent(studentId) {
@@ -5393,7 +5473,7 @@ async function renderAdminFinance() {
           <div class="font-extrabold text-xs text-slate-900 truncate notranslate">${escapeHtml(pp.first_name)} ${escapeHtml(pp.family_name)}</div>
           <div class="text-[11px] text-amber-800 font-semibold">+${pp.classes_count} classes &bull; ${formatDateRiyadh(pp.created_at)}</div>
         </div>
-        <button type="button" onclick="openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 notranslate">Link</button>
+        <button type="button" onclick="openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0">${escapeHtml(t('btn_link'))}</button>
       </div>`).join('');
   } else {
     ppSection.classList.add('hidden');
@@ -5428,9 +5508,9 @@ async function renderAdminFinance() {
 
   document.getElementById('finKpiRevenue').textContent = `${totalRev.toLocaleString()} SAR`;
   document.getElementById('finKpiCheckins').textContent = filteredAtt.length;
-  document.getElementById('finKpiUniqueStudents').textContent = `${uniqueSt} unique students`;
+  document.getElementById('finKpiUniqueStudents').textContent = currentLang === 'ja' ? `${uniqueSt} 名（実人数）` : `${uniqueSt} unique students`;
   document.getElementById('finKpiPasses').textContent = totalPasses;
-  document.getElementById('finKpiTxCount').textContent = `${filteredPayments.length} transactions`;
+  document.getElementById('finKpiTxCount').textContent = currentLang === 'ja' ? `${filteredPayments.length} 件の入金` : `${filteredPayments.length} transactions`;
   document.getElementById('totalRevenueBadge').textContent = `${totalRev.toLocaleString()} SAR`;
 
   document.getElementById('finVenueBreakdownList').innerHTML = venues.map(v => {
@@ -5441,7 +5521,7 @@ async function renderAdminFinance() {
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
         <div>
           <div class="font-bold text-xs text-slate-900 notranslate">${escapeHtml(v.name)}</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">${vAtt.length} check-ins &bull; ${vPay.length} payments</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${currentLang === 'ja' ? `出席 ${vAtt.length}回 &bull; 入金 ${vPay.length}件` : `${vAtt.length} check-ins &bull; ${vPay.length} payments`}</div>
         </div>
         <div class="font-extrabold text-sm text-slate-900 ltr-lock notranslate">${vSum.toLocaleString()} SAR</div>
       </div>`;
@@ -5454,13 +5534,13 @@ async function renderAdminFinance() {
         return `
           <div onclick="openPaymentDetailModal('${escapeJsStr(p.id)}')" class="cursor-pointer active:scale-[0.99] py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between gap-2 transition">
             <div class="min-w-0 pr-2">
-              <div class="font-bold text-slate-900 notranslate flex items-center gap-1.5 flex-wrap">
-                <span class="truncate">${escapeHtml(displayName)}</span>
+              <div class="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                <span class="truncate notranslate">${escapeHtml(displayName)}</span>
                 <span class="text-emerald-700">(+${p.classes_added})</span>
-                ${isPrepaid ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">Pre-paid</span>' : ''}
+                ${isPrepaid ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">${escapeHtml(t('badge_prepaid'))}</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-500 notranslate">${escapeHtml(p.venue_name || '')} &bull; Transfer &bull; ${escapeHtml(p.received_by_name || '')}</div>
-              ${p.note ? `<div class="text-[11px] text-amber-700 truncate mt-0.5">Note: ${escapeHtml(p.note)}</div>` : ''}
+              <div class="text-[11px] text-slate-500"><span class="notranslate">${escapeHtml(p.venue_name || '')}</span> &bull; ${escapeHtml(t('bank_transfer_lbl'))} &bull; <span class="notranslate">${escapeHtml(p.received_by_name || '')}</span></div>
+              ${p.note ? `<div class="text-[11px] text-amber-700 truncate mt-0.5">${escapeHtml(t('note_short_lbl'))}: ${escapeHtml(p.note)}</div>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <div class="text-right">
@@ -5471,7 +5551,7 @@ async function renderAdminFinance() {
             </div>
           </div>`;
       }).join('')
-    : '<p class="py-4 text-slate-400 text-center">No payments found for this filter.</p>';
+    : `<p class="py-4 text-slate-400 text-center">${escapeHtml(t('no_payments_filter'))}</p>`;
 
   document.getElementById('adminAuditLogsList').innerHTML = audits.length
     ? audits.map(a => `
@@ -5479,7 +5559,7 @@ async function renderAdminFinance() {
         <div><strong>${escapeHtml(a.actor_name)}</strong>: ${escapeHtml(a.action_type)} (${escapeHtml(a.student_name)}) - <span class="text-slate-500">${escapeHtml(a.reason || '')}</span></div>
         <span class="font-bold ${a.delta_classes > 0 ? 'text-emerald-600' : 'text-rose-600'} ltr-lock">${a.delta_classes > 0 ? '+' : ''}${a.delta_classes}</span>
       </div>`).join('')
-    : '<p class="py-2 text-slate-400">No adjustments recorded.</p>';
+    : `<p class="py-2 text-slate-400">${escapeHtml(t('no_adjustments'))}</p>`;
 }
 
 function exportFinanceCSV() {
@@ -5517,30 +5597,30 @@ async function openPaymentDetailModal(paymentId) {
   }
   const breakdownHtml = linkedPrepaid.length
     ? `<div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200 space-y-1.5">
-        <div class="font-bold text-amber-950 text-[11px]">Participant Breakdown:</div>
+        <div class="font-bold text-amber-950 text-[11px]">${escapeHtml(t('pd_breakdown'))}:</div>
         ${linkedPrepaid.map(pp => `
           <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-100">
             <span class="font-bold text-slate-900 notranslate">${escapeHtml(pp.first_name)} ${escapeHtml(pp.family_name)} (+${pp.classes_count})</span>
             ${pp.status === 'claimed'
-              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Claimed</span>'
-              : `<button type="button" onclick="closeModal('paymentDetailModal'); openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">Pending (Link)</button>`}
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${escapeHtml(t('pd_claimed'))}</span>`
+              : `<button type="button" onclick="closeModal('paymentDetailModal'); openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">${escapeHtml(t('pd_pending_link'))}</button>`}
           </div>`).join('')}
       </div>`
     : '';
 
   document.getElementById('paymentDetailBody').innerHTML = `
     <div class="bg-slate-50 p-3.5 rounded-xl space-y-1.5 border border-slate-200">
-      <div><strong>Member(s):</strong> ${escapeHtml(p.student_name || p.payer_summary || '-')}</div>
-      <div><strong>Venue:</strong> ${escapeHtml(p.venue_name || '-')}</div>
-      <div><strong>Amount:</strong> <span class="ltr-lock font-bold">${Number(p.amount_sar).toLocaleString()} SAR (+${p.classes_added} classes)</span></div>
-      <div><strong>Method:</strong> Bank Transfer</div>
-      ${p.note ? `<div><strong>Note:</strong> ${escapeHtml(p.note)}</div>` : ''}
-      <div><strong>Recorded By:</strong> ${escapeHtml(p.received_by_name || '-')}</div>
-      <div><strong>Date (Riyadh):</strong> <span class="ltr-lock">${formatDateTimeRiyadh(p.created_at)}</span></div>
+      <div><strong>${escapeHtml(t('pd_members'))}:</strong> ${escapeHtml(p.student_name || p.payer_summary || '-')}</div>
+      <div><strong>${escapeHtml(t('pd_venue'))}:</strong> ${escapeHtml(p.venue_name || '-')}</div>
+      <div><strong>${escapeHtml(t('pd_amount'))}:</strong> <span class="ltr-lock font-bold">${Number(p.amount_sar).toLocaleString()} SAR (+${p.classes_added})</span></div>
+      <div><strong>${escapeHtml(t('pd_method'))}:</strong> ${escapeHtml(t('bank_transfer_lbl'))}</div>
+      ${p.note ? `<div><strong>${escapeHtml(t('pd_note'))}:</strong> ${escapeHtml(p.note)}</div>` : ''}
+      <div><strong>${escapeHtml(t('pd_recorded_by'))}:</strong> ${escapeHtml(p.received_by_name || '-')}</div>
+      <div><strong>${escapeHtml(t('pd_date_riyadh'))}:</strong> <span class="ltr-lock">${formatDateTimeRiyadh(p.created_at)}</span></div>
     </div>
     ${breakdownHtml}
-    <div id="paymentDetailReceiptBox">${IS_DEMO && p.screenshot_url ? `<div><div class="font-bold text-slate-700 mb-1.5">Bank Transfer Screenshot:</div><img src="${p.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>` : (!IS_DEMO ? '<p class="text-[11px] text-slate-400">Checking receipt image...</p>' : '')}</div>
-    ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs notranslate">Cancel Payment & Deduct Passes</button>` : ''}
+    <div id="paymentDetailReceiptBox">${IS_DEMO && p.screenshot_url ? `<div><div class="font-bold text-slate-700 mb-1.5">${escapeHtml(t('pd_screenshot'))}:</div><img src="${p.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>` : (!IS_DEMO ? `<p class="text-[11px] text-slate-400">${escapeHtml(t('pd_checking_receipt'))}</p>` : '')}</div>
+    ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">${escapeHtml(t('pd_void_btn'))}</button>` : ''}
   `;
   openModal('paymentDetailModal');
 
@@ -5549,7 +5629,7 @@ async function openPaymentDetailModal(paymentId) {
     const box = document.getElementById('paymentDetailReceiptBox');
     if (box) {
       box.innerHTML = imgRow?.screenshot_url
-        ? `<div><div class="font-bold text-slate-700 mb-1.5">Bank Transfer Screenshot:</div><img src="${imgRow.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>`
+        ? `<div><div class="font-bold text-slate-700 mb-1.5">${escapeHtml(t('pd_screenshot'))}:</div><img src="${imgRow.screenshot_url}" class="w-full rounded-xl border border-slate-300" /></div>`
         : '';
     }
   }
@@ -5642,11 +5722,11 @@ async function renderAdminSettings() {
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-          ${strictOwner && isRegularCoach ? `<button type="button" onclick="toggleCoachCanEditStudents('${c.id}', ${canEditFlag})" class="px-2 py-1 rounded-lg border text-[11px] font-bold notranslate ${canEditFlag ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-600'}">Can Edit Students: ${canEditFlag ? 'ON' : 'OFF'}</button>` : ''}
-          ${strictOwner && !isRowOwner ? `<button type="button" onclick="toggleCoachCoOwnerRole('${c.id}', '${c.role || 'coach'}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold notranslate">${c.role === 'co_owner' ? 'Set Coach' : 'Set Co-Owner'}</button>` : ''}
-          ${strictOwner && !isRowOwner ? `<button type="button" onclick="resetStaffCoachPassword('${escapeJsStr(c.email)}', '${escapeJsStr(c.first_name)}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold notranslate">Reset PW</button>` : ''}
-          ${canEdit ? `<button type="button" onclick="openCoachModalById('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold notranslate">Edit</button>` : ''}
-          ${strictOwner && !isRowOwner ? `<button type="button" onclick="deleteStaffCoach('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold notranslate">Delete</button>` : ''}
+          ${strictOwner && isRegularCoach ? `<button type="button" onclick="toggleCoachCanEditStudents('${c.id}', ${canEditFlag})" class="px-2 py-1 rounded-lg border text-[11px] font-bold ${canEditFlag ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-300 text-slate-600'}">${escapeHtml(t('can_edit_students_lbl'))}: ${canEditFlag ? 'ON' : 'OFF'}</button>` : ''}
+          ${strictOwner && !isRowOwner ? `<button type="button" onclick="toggleCoachCoOwnerRole('${c.id}', '${c.role || 'coach'}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">${escapeHtml(c.role === 'co_owner' ? t('set_coach_btn') : t('set_co_owner_btn'))}</button>` : ''}
+          ${strictOwner && !isRowOwner ? `<button type="button" onclick="resetStaffCoachPassword('${escapeJsStr(c.email)}', '${escapeJsStr(c.first_name)}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">${escapeHtml(t('reset_pw_btn'))}</button>` : ''}
+          ${canEdit ? `<button type="button" onclick="openCoachModalById('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">${escapeHtml(t('btn_edit'))}</button>` : ''}
+          ${strictOwner && !isRowOwner ? `<button type="button" onclick="deleteStaffCoach('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">${escapeHtml(t('delete_btn'))}</button>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -5654,10 +5734,10 @@ async function renderAdminSettings() {
   document.getElementById('adminNoticesList').innerHTML = notices.map(n => `
     <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="font-bold text-xs text-slate-800 truncate">${n.title}</div>
-        <div class="text-[11px] text-slate-500 truncate">${n.body_en}</div>
+        <div class="font-bold text-xs text-slate-800 truncate">${escapeHtml(n.title)}</div>
+        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(n.body_en)}</div>
       </div>
-      <button type="button" onclick="deleteNotice('${n.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px] font-bold shrink-0 notranslate">Delete</button>
+      <button type="button" onclick="deleteNotice('${n.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px] font-bold shrink-0">${escapeHtml(t('delete_btn'))}</button>
     </div>`).join('');
 
   if (!isOwnerOrCo) return;
@@ -5675,7 +5755,7 @@ async function renderAdminSettings() {
     const linkedBadges = (v.category_ids || []).map(cid => getCatBadgeHTML(cats.find(c => String(c.id) === String(cid)))).join(' ');
     const unlinkedCats = cats.filter(c => !(v.category_ids || []).map(String).includes(String(c.id)));
     const linkSelect = unlinkedCats.length
-      ? `<select onchange="linkCatToVenue('${v.id}', this.value)" class="sel-arrow-fix px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold"><option value="">+ Link Cat</option>${unlinkedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>`
+      ? `<select onchange="linkCatToVenue('${v.id}', this.value)" class="sel-arrow-fix px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold"><option value="">${escapeHtml(t('link_cat_opt'))}</option>${unlinkedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>`
       : '';
     const hasMap = !!normalizeSafeHttpUrl(v.map_url);
     return `
@@ -5684,15 +5764,15 @@ async function renderAdminSettings() {
           <div class="space-y-1">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-xs text-slate-900 notranslate">${escapeHtml(v.name)}</span>
-              ${hasMap ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Map</span>` : ''}
+              ${hasMap ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${escapeHtml(t('map_badge'))}</span>` : ''}
             </div>
             <div class="flex flex-wrap gap-1">${linkedBadges}</div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="openVenueQrModal('${escapeJsStr(v.id)}', '${escapeJsStr(v.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-bold notranslate">QR Code</button>
-            <button type="button" onclick="toggleVenueMapEditor('${escapeJsStr(v.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold notranslate">Map URL</button>
+            <button type="button" onclick="openVenueQrModal('${escapeJsStr(v.id)}', '${escapeJsStr(v.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-bold">${escapeHtml(t('qr_code_btn'))}</button>
+            <button type="button" onclick="toggleVenueMapEditor('${escapeJsStr(v.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold">${escapeHtml(t('map_url_btn'))}</button>
             ${linkSelect}
-            <button type="button" onclick="softDeleteVenue('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold notranslate">Delete</button>
+            <button type="button" onclick="softDeleteVenue('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">${escapeHtml(t('delete_btn'))}</button>
           </div>
         </div>
         <div id="venueMapEditor_${v.id}" class="hidden flex gap-1.5 pt-1 border-t border-slate-200">
@@ -6118,6 +6198,11 @@ async function logout() {
   await renderPublicHome();
 }
 
+function syncModalBodyScrollLock() {
+  const anyOpen = Array.from(document.querySelectorAll('div[id$="Modal"], #giantSuccessOverlay'))
+    .some(el => !el.classList.contains('hidden'));
+  document.body.style.overflow = anyOpen ? 'hidden' : '';
+}
 function openModal(id) {
   const el = document.getElementById(id);
   if (el) {
@@ -6125,6 +6210,7 @@ function openModal(id) {
     el.classList.remove('modal-backdrop-anim');
     void el.offsetWidth;
     el.classList.add('modal-backdrop-anim');
+    syncModalBodyScrollLock();
   }
 }
 function closeModal(id) {
@@ -6132,14 +6218,54 @@ function closeModal(id) {
   if (el) {
     el.classList.add('hidden');
     el.classList.remove('modal-backdrop-anim');
+    syncModalBodyScrollLock();
   }
+}
+
+const JA_TOAST_MAP = {
+  'Added!': '追加しました', 'Copied!': 'コピーしました', 'Saved': '保存しました', 'Updated': '更新しました',
+  'Deleted': '削除しました', 'Added': '追加しました', 'Created': '作成しました', 'Published': '公開しました',
+  'Duplicated': '複製しました', 'Cancelled': '取り消しました', 'Restored': '元に戻しました',
+  'Checked In': '出席を記録しました', 'Undone': '出席を取り消しました', 'Adjusted': '回数を調整しました',
+  'Pass Added': '回数券を追加しました', 'Assigned': '紐づけました', 'Linked': '紐づけました',
+  'Exported': 'CSVを出力しました', 'Transferred': 'アカウントを移行しました', 'PIN Updated': 'PINを変更しました',
+  'PIN Reset': 'PINを再設定しました', 'Password Issued': '初期パスワードを発行しました',
+  'Pre-paid Pass Applied!': '事前入金が反映されました', 'Pre-paid Recorded': '事前入金を記録しました',
+  'No Selection': 'メンバー未選択', 'Check-in Failed': 'チェックイン失敗', 'Partial Warning': '一部エラー',
+  'Error': 'エラー', '0 Left': '残数0回', 'No Data': 'データなし', 'Already Claimed': '受取済みです',
+  'Limit Reached': '上限に達しています', 'Invalid Instagram': 'Instagramの形式を確認', 'Invalid URL': 'URLの形式を確認',
+  'Account & passes moved': '残回数と履歴を引き継ぎました', 'Contact details saved': '連絡先を保存しました',
+  'Staff password saved': 'スタッフパスワードを変更しました', 'Select at least one member': '1名以上選択してください',
+  'Add class pass first': '先に回数券を追加してください', 'Attendance record updated': '出席記録を更新しました',
+  'Student & family contact synced': '生徒・連絡先情報を保存しました', 'Student removed': '生徒を削除しました',
+  '+1 class restored': '残回数を1回戻しました', 'Logged in Audit History': '監査履歴に記録しました',
+  'Copied to form (+7 days)': '7日後の日付で入力欄へコピーしました', 'Members notified': '会員へ通知しました',
+  'Class restored & notice removed': '通常開催に戻し休講通知を削除しました', 'Entry & linked notice removed': '予定と連動通知を削除しました',
+  'This pre-paid pass was already assigned': 'この事前入金はすでに受取済みです',
+  'No payment records to export': '出力できる入金履歴がありません', 'CSV downloaded': 'CSVをダウンロードしました',
+  'Payment & passes reverted': '入金記録と回数券を差し戻しました', 'Category added to venue': 'カテゴリーを紐づけました',
+  'Venue removed': '練習場所を削除しました', 'Profile updated & synced': 'プロフィールを更新しました',
+  'Notice & notification sent': 'お知らせを公開・通知しました', 'Notice removed': 'お知らせを削除しました',
+  'Map URL updated': '地図URLを保存しました', 'Map URL cleared': '地図URLを削除しました',
+  'Only 1 Co-Owner is allowed': '共同オーナーは最大1名までです', 'Set New Password': '新しいパスワードを設定してください'
+};
+function localizeToastText(text) {
+  if (currentLang !== 'ja' || !text) return text || '';
+  const s = String(text);
+  if (JA_TOAST_MAP[s]) return JA_TOAST_MAP[s];
+  return s
+    .replace(/\+(\d+)\s+classes credited/i, '+$1回分が自動付与されました')
+    .replace(/\+(\d+)\s+classes/i, '+$1回 追加')
+    .replace(/\(-1 class\)/i, '（-1回）')
+    .replace(/(\d+)\s+class\(es\) published/i, '$1件の予定を公開しました')
+    .replace(/(\d+)\s+member\(s\)/i, '$1名分');
 }
 
 function showToast(title, sub) {
   const overlay = document.getElementById('toastOverlay');
   if (!overlay) return;
-  document.getElementById('toastTitle').textContent = title;
-  document.getElementById('toastSub').textContent = sub;
+  document.getElementById('toastTitle').textContent = localizeToastText(title);
+  document.getElementById('toastSub').textContent = localizeToastText(sub);
   overlay.classList.remove('hidden');
   setTimeout(() => overlay.classList.add('hidden'), 1800);
 }
