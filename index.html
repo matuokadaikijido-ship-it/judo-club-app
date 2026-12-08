@@ -537,9 +537,10 @@
               <div id="schedCoachesCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 max-h-36 overflow-y-auto"></div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note (Optional)</label>
-              <input id="schedNote" type="text" data-i18n-placeholder="optional_details_placeholder" placeholder="Optional details..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-600" data-i18n="note_optional">Note (Optional)</label>
+              <input id="schedNote" type="text" data-i18n-placeholder="optional_details_en_placeholder" placeholder="English note (optional)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="schedNoteJa" type="text" data-i18n-placeholder="optional_details_ja_placeholder" placeholder="Japanese note (optional — shows EN if blank)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs" />
             </div>
 
             <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-bold text-amber-950">
@@ -982,9 +983,10 @@
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_in_charge">Coach(es)</label>
       <div id="editSchedCoachesBox" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 max-h-32 overflow-y-auto"></div>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="note_optional">Note</label>
-      <input id="editSchedNote" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+    <div class="space-y-1.5">
+      <label class="block text-xs font-semibold text-slate-600" data-i18n="note_optional">Note</label>
+      <input id="editSchedNote" type="text" data-i18n-placeholder="optional_details_en_placeholder" placeholder="English note (optional)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+      <input id="editSchedNoteJa" type="text" data-i18n-placeholder="optional_details_ja_placeholder" placeholder="Japanese note (optional — shows EN if blank)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs" />
     </div>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="edit_notify_mode_lbl">Notice & Bell Action</label>
@@ -1514,8 +1516,19 @@
       <h3 class="font-bold text-base text-slate-900" data-i18n="add_notice_btn">Add Notice</h3>
       <button type="button" onclick="closeModal('addNoticeModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
-    <input id="noticeTitle" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="notice_title_placeholder" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm transition" />
-    <textarea id="noticeBodyEn" rows="3" oninput="clearFieldError(this)" data-i18n-placeholder="notice_body_placeholder" placeholder="Notice text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
+    <div class="space-y-2">
+      <div class="text-[11px] font-bold text-slate-500" data-i18n="notice_en_section">English (Required)</div>
+      <input id="noticeTitle" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="notice_title_placeholder" placeholder="Title" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm transition" />
+      <textarea id="noticeBodyEn" rows="3" oninput="clearFieldError(this)" data-i18n-placeholder="notice_body_placeholder" placeholder="Notice text..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs transition"></textarea>
+    </div>
+    <div class="space-y-2 pt-2 border-t border-slate-100">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-500" data-i18n="notice_ja_section">Japanese (Optional)</span>
+        <span class="text-[10px] text-slate-400" data-i18n="ja_fallback_hint">Shows English if left blank</span>
+      </div>
+      <input id="noticeTitleJa" type="text" data-i18n-placeholder="notice_title_ja_placeholder" placeholder="Japanese title (optional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-sm transition" />
+      <textarea id="noticeBodyJa" rows="3" data-i18n-placeholder="notice_body_ja_placeholder" placeholder="Japanese notice text (optional)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs transition"></textarea>
+    </div>
     <button id="publishNoticeBtn" type="button" onclick="addNotice()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="publish_btn">Publish</button>
     <p id="publishNoticeError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
@@ -2075,7 +2088,14 @@ const i18n = {
     pd_breakdown: "Participant Breakdown", pd_claimed: "Claimed", pd_pending_link: "Pending (Link)",
     pd_void_btn: "Cancel Payment & Deduct Passes",
     can_edit_students_lbl: "Can Edit Students", set_coach_btn: "Set Coach", set_co_owner_btn: "Set Co-Owner",
-    reset_pw_btn: "Reset PW", link_cat_opt: "+ Link Cat", qr_code_btn: "QR Code", map_url_btn: "Map URL", map_badge: "Map"
+    reset_pw_btn: "Reset PW", link_cat_opt: "+ Link Cat", qr_code_btn: "QR Code", map_url_btn: "Map URL", map_badge: "Map",
+    optional_details_en_placeholder: "English note (optional)...",
+    optional_details_ja_placeholder: "Japanese note (optional — shows EN if blank)",
+    notice_en_section: "English (Required)",
+    notice_ja_section: "Japanese (Optional)",
+    ja_fallback_hint: "Shows English if left blank",
+    notice_title_ja_placeholder: "Japanese title (optional)",
+    notice_body_ja_placeholder: "Japanese notice text (optional)..."
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2230,11 +2250,24 @@ const i18n = {
     pd_breakdown: "参加者ごとの内訳", pd_claimed: "受取済み", pd_pending_link: "未受取（紐づけ）",
     pd_void_btn: "この入金を取り消して回数券を差し戻す",
     can_edit_students_lbl: "生徒編集権限", set_coach_btn: "コーチに変更", set_co_owner_btn: "共同オーナーに昇格",
-    reset_pw_btn: "PW再発行", link_cat_opt: "+ カテゴリー紐づけ", qr_code_btn: "QRコード", map_url_btn: "地図URL", map_badge: "地図あり"
+    reset_pw_btn: "PW再発行", link_cat_opt: "+ カテゴリー紐づけ", qr_code_btn: "QRコード", map_url_btn: "地図URL", map_badge: "地図あり",
+    optional_details_en_placeholder: "備考・英語（任意）...",
+    optional_details_ja_placeholder: "備考・日本語（任意・空欄なら英語を表示）",
+    notice_en_section: "英語（必須）",
+    notice_ja_section: "日本語（任意）",
+    ja_fallback_hint: "空欄なら英語のみ表示されます",
+    notice_title_ja_placeholder: "日本語タイトル（任意）",
+    notice_body_ja_placeholder: "日本語のお知らせ本文（任意）..."
   }
 };
 
 function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key; }
+function pickLocalized(enVal, jaVal) {
+  const en = String(enVal || '').trim();
+  const ja = String(jaVal || '').trim();
+  if (currentLang === 'ja') return ja || en;
+  return en || ja;
+}
 function getLowPassText(rem) {
   const n = Number(rem || 0);
   if (currentLang === 'ja') return `残数${n}回 - 回数券の更新をお願いします`;
@@ -2679,21 +2712,21 @@ async function getNotifications() {
   return data || [];
 }
 
-async function upsertScheduleAnnouncementAndBell(scheduleId, title, bodyEn) {
+async function upsertScheduleAnnouncementAndBell(scheduleId, title, bodyEn, titleJa = '', bodyJa = '') {
   if (IS_DEMO) {
     demoDB.announcements = demoDB.announcements.filter(a => a.linked_schedule_id !== scheduleId);
     demoDB.notifications = demoDB.notifications.filter(n => n.source_id !== scheduleId);
     const annId = 'a_' + Date.now() + Math.random().toString(36).slice(2, 6);
-    demoDB.announcements.unshift({ id: annId, linked_schedule_id: scheduleId, title, body_en: bodyEn, body_ar: '', created_at: new Date().toISOString() });
-    demoDB.notifications.unshift({ id: 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), source_type: 'notice', source_id: scheduleId, title, body: bodyEn, created_at: new Date().toISOString() });
+    demoDB.announcements.unshift({ id: annId, linked_schedule_id: scheduleId, title, body_en: bodyEn, title_ja: titleJa || null, body_ja: bodyJa || null, body_ar: '', created_at: new Date().toISOString() });
+    demoDB.notifications.unshift({ id: 'n_' + Date.now() + Math.random().toString(36).slice(2, 6), source_type: 'notice', source_id: scheduleId, title, body: bodyEn, title_ja: titleJa || null, body_ja: bodyJa || null, created_at: new Date().toISOString() });
   } else {
     await Promise.all([
       sb.from('announcements').delete().eq('linked_schedule_id', scheduleId),
       sb.from('notifications').delete().eq('source_id', scheduleId)
     ]);
     await Promise.all([
-      sb.from('announcements').insert({ linked_schedule_id: scheduleId, title, body_en: bodyEn }),
-      sb.from('notifications').insert({ source_type: 'notice', source_id: scheduleId, title, body: bodyEn })
+      sb.from('announcements').insert({ linked_schedule_id: scheduleId, title, body_en: bodyEn, title_ja: titleJa || null, body_ja: bodyJa || null }),
+      sb.from('notifications').insert({ source_type: 'notice', source_id: scheduleId, title, body: bodyEn, title_ja: titleJa || null, body_ja: bodyJa || null })
     ]);
   }
 }
@@ -2810,7 +2843,8 @@ async function openScheduleDetailModal(schedId) {
     : '<span class="text-xs text-slate-400">-</span>';
 
   const noteBox = document.getElementById('sdNoteBox');
-  if (s.note) { noteBox.textContent = s.note; noteBox.classList.remove('hidden'); }
+  const noteText = pickLocalized(s.note, s.note_ja);
+  if (noteText) { noteBox.textContent = noteText; noteBox.classList.remove('hidden'); }
   else noteBox.classList.add('hidden');
 
   openModal('scheduleDetailModal');
@@ -2913,8 +2947,8 @@ async function renderPublicHome() {
     pubNoticesSec.classList.remove('hidden');
     document.getElementById('publicAnnouncementsList').innerHTML = activeNotices.slice(0, 3).map(n => `
       <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
-        <div class="font-bold text-xs text-slate-900">${escapeHtml(n.title)}</div>
-        <div class="text-xs text-slate-600">${escapeHtml(n.body_en)}</div>
+        <div class="font-bold text-xs text-slate-900">${escapeHtml(pickLocalized(n.title, n.title_ja))}</div>
+        <div class="text-xs text-slate-600">${escapeHtml(pickLocalized(n.body_en, n.body_ja))}</div>
       </div>
     `).join('');
   } else {
@@ -3208,8 +3242,8 @@ async function renderMemberDashboard() {
     memberNoticesSec.classList.remove('hidden');
     noticesBox.innerHTML = activeMemberNotices.slice(0, 3).map(n => `
       <div onclick="openNotificationModal()" class="cursor-pointer p-3 rounded-xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition space-y-0.5">
-        <div class="font-bold text-xs text-slate-900">${escapeHtml(n.title)}</div>
-        <div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(n.body_en)}</div>
+        <div class="font-bold text-xs text-slate-900">${escapeHtml(pickLocalized(n.title, n.title_ja))}</div>
+        <div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(pickLocalized(n.body_en, n.body_ja))}</div>
       </div>`).join('');
   } else {
     memberNoticesSec.classList.add('hidden');
@@ -3454,10 +3488,10 @@ async function openNotificationModal() {
         return `
           <div onclick="markSingleNotifRead('${n.id}')" class="py-2.5 px-2 rounded-xl ${isUnread ? 'bg-amber-50/70' : ''} cursor-pointer">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">${n.title}</span>
+              <span class="font-bold text-slate-900">${escapeHtml(pickLocalized(n.title, n.title_ja))}</span>
               ${isUnread ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold notranslate">NEW</span>' : ''}
             </div>
-            <p class="text-slate-600 mt-0.5">${n.body || ''}</p>
+            <p class="text-slate-600 mt-0.5">${escapeHtml(pickLocalized(n.body, n.body_ja))}</p>
           </div>`;
       }).join('')
     : `<p class="py-4 text-center text-slate-400">${escapeHtml(t('no_announcements'))}</p>`;
@@ -4833,6 +4867,7 @@ async function addSchedule() {
   const status_type = document.getElementById('schedStatus').value;
   const coach_ids = Array.from(document.querySelectorAll('.sched-coach-cb:checked')).map(cb => cb.value);
   const note = document.getElementById('schedNote').value.trim();
+  const note_ja = (document.getElementById('schedNoteJa')?.value || '').trim();
   const alsoNotifyBell = document.getElementById('schedAlsoNotifyBell').checked;
 
   if (!startDate) return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', t('err_required_fields'), [dateEl]);
@@ -4847,23 +4882,30 @@ async function addSchedule() {
 
     for (let w = 0; w < repeatWeeks; w++) {
       const event_date = addDaysToDateStr(startDate, w * 7);
+      const jaNotePart = note_ja || note;
+      const autoTitleEn = `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`;
+      const autoBodyEn = `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`;
+      const autoTitleJa = `${status_type === 'special' ? '特別イベント' : 'クラス予定追加'}：${catName}`;
+      const autoBodyJa = `${event_date} (${time_range}) @ ${venueName}${jaNotePart ? ' - ' + jaNotePart : ''}`;
       if (IS_DEMO) {
         const id = 'sc_' + Date.now() + w;
-        demoDB.schedules.push({ id, event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note, updated_at: nowIso });
+        demoDB.schedules.push({ id, event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note, note_ja: note_ja || null, updated_at: nowIso });
         if (alsoNotifyBell) {
-          await upsertScheduleAnnouncementAndBell(id, `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`, `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`);
+          await upsertScheduleAnnouncementAndBell(id, autoTitleEn, autoBodyEn, autoTitleJa, autoBodyJa);
         }
       } else {
         const { data: sc, error: scErr } = await sb.from('schedules').insert({
-          event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note
+          event_date, time_range, category_id: category_id || null, venue_id: venue_id || null, coach_ids, status_type, note, note_ja: note_ja || null
         }).select().single();
         if (scErr) return triggerFormValidationError('saveSchedSubmitBtn', 'saveSchedError', `DB Error: ${scErr.message}`);
         if (sc && alsoNotifyBell) {
-          await upsertScheduleAnnouncementAndBell(sc.id, `${status_type === 'special' ? 'Special Event' : 'New Class'}: ${catName}`, `${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`);
+          await upsertScheduleAnnouncementAndBell(sc.id, autoTitleEn, autoBodyEn, autoTitleJa, autoBodyJa);
         }
       }
     }
     document.getElementById('schedNote').value = '';
+    const schedNoteJaEl = document.getElementById('schedNoteJa');
+    if (schedNoteJaEl) schedNoteJaEl.value = '';
     document.getElementById('schedRepeat').value = '1';
     document.getElementById('schedStatus').value = 'normal';
     document.getElementById('schedAlsoNotifyBell').checked = false;
@@ -4888,6 +4930,8 @@ async function duplicateScheduleToForm(schedId) {
   if (s.category_id) document.getElementById('schedCategory').value = s.category_id;
   document.getElementById('schedStatus').value = s.status_type === 'special' ? 'special' : 'normal';
   document.getElementById('schedNote').value = s.note || '';
+  const schedNoteJaEl = document.getElementById('schedNoteJa');
+  if (schedNoteJaEl) schedNoteJaEl.value = s.note_ja || '';
 
   const match = s.time_range.match(/(\d+):(\d+)\s*(AM|PM)\s*-\s*(\d+):(\d+)\s*(AM|PM)/i);
   if (match) {
@@ -4914,6 +4958,8 @@ async function openEditScheduleModal(schedId) {
   document.getElementById('editSchedId').value = s.id;
   document.getElementById('editSchedDate').value = s.event_date;
   document.getElementById('editSchedNote').value = s.note || '';
+  const editNoteJaEl = document.getElementById('editSchedNoteJa');
+  if (editNoteJaEl) editNoteJaEl.value = s.note_ja || '';
   document.getElementById('editSchedStatus').value = s.status_type === 'special' ? 'special' : 'normal';
   document.getElementById('editSchedNotifyMode').value = 'update_notice';
   document.getElementById('editSchedVenue').innerHTML = venues.map(v => `<option value="${v.id}" ${String(v.id) === String(s.venue_id) ? 'selected' : ''}>${v.name}</option>`).join('');
@@ -4955,6 +5001,7 @@ async function saveEditedSchedule() {
   const status_type = document.getElementById('editSchedStatus').value;
   const coach_ids = Array.from(document.querySelectorAll('.edit-sched-coach-cb:checked')).map(cb => cb.value);
   const note = document.getElementById('editSchedNote').value.trim();
+  const note_ja = (document.getElementById('editSchedNoteJa')?.value || '').trim();
   const notifyMode = document.getElementById('editSchedNotifyMode').value;
 
   if (!event_date) return;
@@ -4969,14 +5016,21 @@ async function saveEditedSchedule() {
 
     if (IS_DEMO) {
       const idx = demoDB.schedules.findIndex(x => String(x.id) === String(id));
-      if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type, updated_at: nowIso };
+      if (idx > -1) demoDB.schedules[idx] = { ...demoDB.schedules[idx], event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, note_ja: note_ja || null, status_type, updated_at: nowIso };
     } else {
-      const { error } = await sb.from('schedules').update({ event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, status_type, updated_at: nowIso }).eq('id', id);
+      const { error } = await sb.from('schedules').update({ event_date, time_range, venue_id: venue_id || null, category_id: category_id || null, coach_ids, note, note_ja: note_ja || null, status_type, updated_at: nowIso }).eq('id', id);
       if (error) return triggerFormValidationError('saveEditSchedBtn', 'saveEditSchedError', error.message);
     }
 
+    const jaNotePart = note_ja || note;
     if (notifyMode === 'clear_notice') await removeScheduleAnnouncementAndBell(id);
-    else await upsertScheduleAnnouncementAndBell(id, `Schedule Changed: ${catName}`, `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`);
+    else await upsertScheduleAnnouncementAndBell(
+      id,
+      `Schedule Changed: ${catName}`,
+      `Updated to ${event_date} (${time_range}) @ ${venueName}${note ? ' - ' + note : ''}`,
+      `スケジュール変更：${catName}`,
+      `${event_date} (${time_range}) @ ${venueName} に変更されました。${jaNotePart ? '（' + jaNotePart + '）' : ''}`
+    );
 
     closeModal('editScheduleModal');
     await renderAdminSchedules();
@@ -5005,7 +5059,13 @@ async function cancelScheduleWithNotify(schedId) {
 
     if (IS_DEMO) { s.status_type = 'cancelled'; s.updated_at = nowIso; }
     else await sb.from('schedules').update({ status_type: 'cancelled', updated_at: nowIso }).eq('id', schedId);
-    await upsertScheduleAnnouncementAndBell(schedId, `CANCELLED: ${catName}`, `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`);
+    await upsertScheduleAnnouncementAndBell(
+      schedId,
+      `CANCELLED: ${catName}`,
+      `${s.event_date} (${s.time_range}) @ ${venueName} has been cancelled.`,
+      `休講のお知らせ：${catName}`,
+      `${s.event_date} (${s.time_range}) @ ${venueName} は休講となりました。`
+    );
     await renderAdminSchedules();
     showToast('Cancelled', 'Members notified');
     renderAdminSettings();
@@ -5734,8 +5794,11 @@ async function renderAdminSettings() {
   document.getElementById('adminNoticesList').innerHTML = notices.map(n => `
     <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="font-bold text-xs text-slate-800 truncate">${escapeHtml(n.title)}</div>
-        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(n.body_en)}</div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-bold text-xs text-slate-800 truncate">${escapeHtml(pickLocalized(n.title, n.title_ja))}</span>
+          ${(n.title_ja || n.body_ja) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0 notranslate">JP</span>' : ''}
+        </div>
+        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(pickLocalized(n.body_en, n.body_ja))}</div>
       </div>
       <button type="button" onclick="deleteNotice('${n.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px] font-bold shrink-0">${escapeHtml(t('delete_btn'))}</button>
     </div>`).join('');
@@ -6101,6 +6164,10 @@ function openAddNoticeModal() {
   clearAllFormErrors('addNoticeModal', 'publishNoticeError');
   document.getElementById('noticeTitle').value = '';
   document.getElementById('noticeBodyEn').value = '';
+  const tj = document.getElementById('noticeTitleJa');
+  const bj = document.getElementById('noticeBodyJa');
+  if (tj) tj.value = '';
+  if (bj) bj.value = '';
   openModal('addNoticeModal');
 }
 
@@ -6111,6 +6178,8 @@ async function addNotice() {
   const bodyEl = document.getElementById('noticeBodyEn');
   const title = titleEl.value.trim();
   const body_en = bodyEl.value.trim();
+  const title_ja = (document.getElementById('noticeTitleJa')?.value || '').trim();
+  const body_ja = (document.getElementById('noticeBodyJa')?.value || '').trim();
   const body_ar = '';
   const invalid = [];
   if (!title) invalid.push(titleEl);
@@ -6122,12 +6191,12 @@ async function addNotice() {
   try {
     if (IS_DEMO) {
       const id = 'a_' + Date.now();
-      demoDB.announcements.unshift({ id, linked_schedule_id: null, title, body_en, body_ar, created_at: new Date().toISOString() });
-      demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'notice', source_id: id, title, body: body_en, created_at: new Date().toISOString() });
+      demoDB.announcements.unshift({ id, linked_schedule_id: null, title, body_en, title_ja: title_ja || null, body_ja: body_ja || null, body_ar, created_at: new Date().toISOString() });
+      demoDB.notifications.unshift({ id: 'n_' + Date.now(), source_type: 'notice', source_id: id, title, body: body_en, title_ja: title_ja || null, body_ja: body_ja || null, created_at: new Date().toISOString() });
     } else {
-      const { data: n, error } = await sb.from('announcements').insert({ title, body_en, body_ar }).select().single();
+      const { data: n, error } = await sb.from('announcements').insert({ title, body_en, title_ja: title_ja || null, body_ja: body_ja || null, body_ar }).select().single();
       if (error) return triggerFormValidationError('publishNoticeBtn', 'publishNoticeError', error.message);
-      if (n) await sb.from('notifications').insert({ source_type: 'notice', source_id: n.id, title, body: body_en });
+      if (n) await sb.from('notifications').insert({ source_type: 'notice', source_id: n.id, title, body: body_en, title_ja: title_ja || null, body_ja: body_ja || null });
     }
     closeModal('addNoticeModal');
     await renderAdminSettings();
