@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2355" />
+  <meta name="app-build" content="20261209-0020" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261208-2355" />
+  <link rel="stylesheet" href="/styles.css?v=20261209-0020" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -112,9 +112,9 @@
   </style>
 </head>
 <body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased" style="background-color:#F7F7F5;color:#0f172a;">
-<div id="appSplash" style="display:none;position:fixed;inset:0;z-index:9999;background:#faf9f8;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity 0.22s ease-out;">
-  <img src="/icon-192.png?v=4" alt="JAPAN JUDO CLUB" width="112" height="112" style="width:112px;height:112px;object-fit:contain;display:block;" />
-  <div style="width:24px;height:24px;border-radius:9999px;border:2.5px solid #e2e8f0;border-top-color:#0f172a;animation:jjcSplashSpin 0.85s linear infinite;"></div>
+<div id="appSplash" style="display:none;position:fixed;inset:0;z-index:9999;background:#faf9f8;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,2.5vw,32px);transition:opacity 0.22s ease-out;">
+  <img src="/icon-512.png?v=4" alt="JAPAN JUDO CLUB" width="200" height="200" style="width:clamp(120px,16vw,200px);height:clamp(120px,16vw,200px);object-fit:contain;display:block;" />
+  <div style="width:clamp(26px,2.2vw,34px);height:clamp(26px,2.2vw,34px);border-radius:9999px;border:3px solid #e2e8f0;border-top-color:#0f172a;animation:jjcSplashSpin 0.85s linear infinite;"></div>
 </div>
 <script>
 (function(){
@@ -1581,7 +1581,7 @@
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
       <h3 class="font-bold text-base text-slate-900" data-i18n="staff_login_title">Staff / Coach Login</h3>
-      <button type="button" onclick="closeModal('staffLoginModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
+      <button id="staffLoginCloseBtn" type="button" onclick="closeModal('staffLoginModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <div class="space-y-3">
       <div>
@@ -1861,6 +1861,7 @@ let admAccountType = 'adult';
 let attFilterShowAll = false;
 let showPastSchedulesFlag = false;
 let isBusyAction = false;
+let isStaffLoggingIn = false;
 
 const urlParams = new URLSearchParams(window.location.search);
 let IS_QR_MODE = urlParams.get('checkin') === '1' || urlParams.get('qr') === '1';
@@ -3560,20 +3561,10 @@ async function openCoachProfileDetail(coachId) {
   openModal('coachDetailViewModal');
 }
 
-async function renderPublicHome() {
+function paintPublicHomeUI(schedules, cats, venues, coaches, notices, clubSettings) {
   const schedBox = document.getElementById('publicScheduleList');
-  const coachBox = document.getElementById('publicCoachesList');
-  if (schedBox && !schedBox.children.length) {
-    schedBox.innerHTML = `<div class="h-24 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-24 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
-  }
-  if (coachBox && !coachBox.children.length) {
-    coachBox.innerHTML = `<div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
-  }
   const today = getTodayRiyadh();
-  const [schedules, cats, venues, coaches, notices, clubSettings] = await Promise.all([
-    getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices(), getClubSettings()
-  ]);
-  const upcoming = schedules.filter(s => s.event_date >= today).slice(0, 4);
+  const upcoming = (schedules || []).filter(s => s.event_date >= today).slice(0, 4);
 
   if (schedBox) {
     schedBox.className = upcoming.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 md:grid-cols-2 gap-3';
@@ -3582,22 +3573,25 @@ async function renderPublicHome() {
       : `<p class="text-xs text-slate-400 px-1">${escapeHtml(t('no_upcoming_classes'))}</p>`;
   }
 
-  document.getElementById('publicCoachesList').innerHTML = coaches.map(c => {
-    const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
-    const initials = c.first_name.slice(0, 2).toUpperCase();
-    const avatar = c.photo_url
-      ? `<img src="${c.photo_url}" class="w-12 h-12 min-w-[48px] min-h-[48px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
-      : `<div class="w-12 h-12 min-w-[48px] min-h-[48px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-sm shrink-0">${initials}</div>`;
-    return `
-      <div onclick="openCoachProfileDetail('${c.id}')" class="cursor-pointer bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-slate-400 ltr-lock transition" dir="ltr">
-        <div class="flex items-center gap-3">
-          ${avatar}
-          <h4 class="font-extrabold text-base text-slate-900 truncate flex-1 notranslate">${escapeHtml(fullName)}</h4>
-          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+  const coachBox = document.getElementById('publicCoachesList');
+  if (coachBox) {
+    coachBox.innerHTML = (coaches || []).map(c => {
+      const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
+      const initials = (c.first_name || 'JP').slice(0, 2).toUpperCase();
+      const avatar = c.photo_url
+        ? `<img src="${c.photo_url}" class="w-12 h-12 min-w-[48px] min-h-[48px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
+        : `<div class="w-12 h-12 min-w-[48px] min-h-[48px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-sm shrink-0">${initials}</div>`;
+      return `
+        <div onclick="openCoachProfileDetail('${c.id}')" class="cursor-pointer bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-slate-400 ltr-lock transition" dir="ltr">
+          <div class="flex items-center gap-3">
+            ${avatar}
+            <h4 class="font-extrabold text-base text-slate-900 truncate flex-1 notranslate">${escapeHtml(fullName)}</h4>
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
         </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 
   const socialFooter = document.getElementById('publicClubSocialFooter');
   if (socialFooter) {
@@ -3615,19 +3609,87 @@ async function renderPublicHome() {
     }
   }
 
-  const activeNotices = filterActiveNotices(notices, schedules, today);
+  const activeNotices = filterActiveNotices(notices || [], schedules || [], today);
   const pubNoticesSec = document.getElementById('publicNoticesSection');
-  if (activeNotices.length > 0) {
-    pubNoticesSec.classList.remove('hidden');
-    document.getElementById('publicAnnouncementsList').innerHTML = activeNotices.slice(0, 3).map(n => `
-      <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
-        <div class="font-bold text-xs text-slate-900">${escapeHtml(pickLocalized(n.title, n.title_ja))}</div>
-        <div class="text-xs text-slate-600">${escapeHtml(pickLocalized(n.body_en, n.body_ja))}</div>
-      </div>
-    `).join('');
-  } else {
-    pubNoticesSec.classList.add('hidden');
+  if (pubNoticesSec) {
+    if (activeNotices.length > 0) {
+      pubNoticesSec.classList.remove('hidden');
+      document.getElementById('publicAnnouncementsList').innerHTML = activeNotices.slice(0, 3).map(n => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
+          <div class="font-bold text-xs text-slate-900">${escapeHtml(pickLocalized(n.title, n.title_ja))}</div>
+          <div class="text-xs text-slate-600">${escapeHtml(pickLocalized(n.body_en, n.body_ja))}</div>
+        </div>
+      `).join('');
+    } else {
+      pubNoticesSec.classList.add('hidden');
+    }
   }
+}
+
+async function renderPublicHome() {
+  const schedBox = document.getElementById('publicScheduleList');
+  const coachBox = document.getElementById('publicCoachesList');
+  let paintedFromCache = false;
+  if (!IS_DEMO) {
+    try {
+      const raw = localStorage.getItem('judoPublicHomeCache');
+      if (raw) {
+        const snap = JSON.parse(raw);
+        if (snap && Array.isArray(snap.schedules) && Array.isArray(snap.coaches)) {
+          latestSchedulesCache = snap.schedules;
+          if (!masterCache.categories) masterCache.categories = snap.cats || [];
+          if (!masterCache.venues) masterCache.venues = snap.venues || [];
+          if (!masterCache.coaches) { masterCache.coaches = snap.coaches || []; masterCache.coachesMode = 'public'; }
+          paintPublicHomeUI(snap.schedules, snap.cats || [], snap.venues || [], snap.coaches || [], snap.notices || [], snap.clubSettings || {});
+          paintedFromCache = true;
+        }
+      }
+    } catch {}
+  }
+  if (!paintedFromCache) {
+    if (schedBox && !schedBox.children.length) {
+      schedBox.innerHTML = `<div class="h-24 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-24 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
+    }
+    if (coachBox && !coachBox.children.length) {
+      coachBox.innerHTML = `<div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
+    }
+  }
+
+  let schedules = [], cats = [], venues = [], coaches = [], notices = [], clubSettings = {};
+  if (!IS_DEMO && sb) {
+    try {
+      const { data: bundle, error } = await sb.rpc('get_public_home_bundle');
+      if (!error && bundle && Array.isArray(bundle.schedules)) {
+        schedules = bundle.schedules;
+        cats = Array.isArray(bundle.categories) ? bundle.categories : [];
+        venues = Array.isArray(bundle.venues) ? bundle.venues : [];
+        coaches = Array.isArray(bundle.coaches) ? bundle.coaches : [];
+        notices = Array.isArray(bundle.notices) ? bundle.notices : [];
+        clubSettings = bundle.club_settings || {};
+        latestSchedulesCache = schedules;
+        masterCache.categories = cats;
+        masterCache.venues = venues;
+        if (!currentStaffToken) { masterCache.coaches = coaches; masterCache.coachesMode = 'public'; }
+        if (!masterCache.clubSettings) masterCache.clubSettings = clubSettings;
+      } else {
+        [schedules, cats, venues, coaches, notices, clubSettings] = await Promise.all([
+          getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices(), getClubSettings()
+        ]);
+      }
+    } catch {
+      [schedules, cats, venues, coaches, notices, clubSettings] = await Promise.all([
+        getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices(), getClubSettings()
+      ]);
+    }
+    try {
+      localStorage.setItem('judoPublicHomeCache', JSON.stringify({ schedules, cats, venues, coaches, notices, clubSettings, ts: Date.now() }));
+    } catch {}
+  } else {
+    [schedules, cats, venues, coaches, notices, clubSettings] = await Promise.all([
+      getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices(), getClubSettings()
+    ]);
+  }
+  paintPublicHomeUI(schedules, cats, venues, coaches, notices, clubSettings);
 }
 
 function setRegAccountType(type) {
@@ -4670,7 +4732,23 @@ async function saveSelfProfile() {
     isBusyAction = false;
   }
 }
+function setStaffLoginLocked(locked) {
+  isStaffLoggingIn = Boolean(locked);
+  const closeBtn = document.getElementById('staffLoginCloseBtn');
+  if (closeBtn) {
+    closeBtn.disabled = isStaffLoggingIn;
+    closeBtn.classList.toggle('opacity-25', isStaffLoggingIn);
+    closeBtn.classList.toggle('pointer-events-none', isStaffLoggingIn);
+    closeBtn.classList.toggle('cursor-not-allowed', isStaffLoggingIn);
+  }
+  ['staffEmail', 'staffPassword'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = isStaffLoggingIn;
+  });
+}
+
 function openStaffLoginModal() {
+  setStaffLoginLocked(false);
   clearAllFormErrors('staffLoginModal', 'staffLoginError');
   document.getElementById('staffEmail').value = '';
   document.getElementById('staffPassword').value = '';
@@ -4690,6 +4768,7 @@ async function handleStaffLogin() {
   if (invalid.length) return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', t('err_required_fields'), invalid);
 
   isBusyAction = true;
+  setStaffLoginLocked(true);
   setButtonLoading('staffLoginSubmitBtn', true, 'Logging in...');
   try {
     let isFirstLogin = false;
@@ -4734,17 +4813,21 @@ async function handleStaffLogin() {
       };
     }
 
+    setStaffLoginLocked(false);
     closeModal('staffLoginModal');
     switchView('admin');
-    await renderAdminDashboard();
     const firstAlert = document.getElementById('firstLoginPwAlert');
     if (firstAlert) firstAlert.classList.toggle('hidden', !isFirstLogin);
     if (isFirstLogin) {
       switchAdminTab('settings');
       switchAdminSettingsSubTab('password');
       showToast('Set New Password', currentLang === 'ja' ? '新しいパスワードを設定してください' : 'Please set your new password now');
+    } else {
+      switchAdminTab('home');
     }
+    await renderAdminDashboard();
   } finally {
+    setStaffLoginLocked(false);
     setButtonLoading('staffLoginSubmitBtn', false);
     isBusyAction = false;
   }
@@ -5088,14 +5171,21 @@ async function renderAdminDashboard() {
   document.getElementById('schedVenue').innerHTML = venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
   await syncSchedCategories();
 
-  await Promise.all([
-    renderAdminHomeCheckin(),
-    renderAdminDirectory(),
-    renderAdminSchedules(),
-    renderAdminSettings(),
-    isOwnerOrCo ? renderAdminFinance() : Promise.resolve()
-  ]);
-  renderAdminAttendanceLogs();
+  let activeTab = 'home';
+  try { activeTab = localStorage.getItem('judoAdminTab') || 'home'; } catch {}
+  const tabRenderers = {
+    home: async () => { await renderAdminHomeCheckin(); renderAdminAttendanceLogs(); },
+    students: () => renderAdminDirectory(),
+    schedules: () => renderAdminSchedules(),
+    settings: () => renderAdminSettings(),
+    finance: () => isOwnerOrCo ? renderAdminFinance() : Promise.resolve()
+  };
+  const primaryFn = tabRenderers[activeTab] || tabRenderers.home;
+  await primaryFn();
+  const bgTasks = Object.entries(tabRenderers)
+    .filter(([k]) => k !== (tabRenderers[activeTab] ? activeTab : 'home'))
+    .map(([, fn]) => Promise.resolve().then(fn).catch(() => {}));
+  Promise.all(bgTasks);
 }
 
 async function syncSchedCategories() {
@@ -7307,6 +7397,7 @@ function openModal(id) {
   }
 }
 function closeModal(id) {
+  if (id === 'staffLoginModal' && isStaffLoggingIn) return;
   const el = document.getElementById(id);
   if (el) {
     el.classList.add('hidden');
