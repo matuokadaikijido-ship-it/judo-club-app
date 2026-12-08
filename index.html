@@ -137,9 +137,8 @@
           <p class="text-[11px] text-slate-400 text-center leading-relaxed" data-i18n="forgot_pin_hint">Forgot your 4-digit PIN? Please ask a coach to reset it.</p>
         </div>
 
-        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
-          <div id="publicClubSocialFooter" class="hidden"></div>
-          <button type="button" onclick="openStaffLoginModal()" title="Staff Login" aria-label="Staff Login" class="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
+        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-end">
+          <button type="button" onclick="openStaffLoginModal()" title="Staff Login" aria-label="Staff Login" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
             <span data-i18n="staff_portal_link">Staff</span>
           </button>
@@ -163,6 +162,8 @@
         <div id="publicAnnouncementsList" class="space-y-2"></div>
       </div>
     </div>
+
+    <div id="publicClubSocialFooter" class="hidden lg:col-span-12 pt-4 mt-1 border-t border-slate-200/80 flex flex-col items-center gap-2 pb-2"></div>
   </section>
 
   <section id="view-member" class="hidden">
@@ -192,6 +193,7 @@
             <span data-i18n="nav_settings">Settings</span>
           </button>
         </nav>
+        <div id="pcMemberSocialIcons" class="hidden pt-3 border-t border-slate-800 flex items-center justify-center gap-3"></div>
         <div class="pt-2 border-t border-slate-800">
           <button type="button" onclick="logout()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs" data-i18n="logout">Logout</button>
         </div>
@@ -240,8 +242,6 @@
             <div id="memberHomeAnnouncementsList" class="space-y-2"></div>
           </div>
 
-          <div id="memberClubWhatsAppBox" class="hidden"></div>
-
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="class_schedule_title">Upcoming Class Schedule</h3>
@@ -249,6 +249,8 @@
             </div>
             <div id="memberHomeScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
+
+          <div id="memberClubSocialDock" class="hidden pt-4 border-t border-slate-200/80 flex flex-col items-center gap-1.5 pb-1"></div>
         </div>
 
         <div id="member-tab-schedule" class="hidden space-y-4">
@@ -378,6 +380,7 @@
             <span data-i18n="tab_settings">Settings</span>
           </button>
         </nav>
+        <div id="pcMemberSocialIcons" class="hidden pt-3 border-t border-slate-800 flex items-center justify-center gap-3"></div>
         <div class="pt-2 border-t border-slate-800">
           <button type="button" onclick="logout()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs" data-i18n="logout">Logout</button>
         </div>
@@ -1124,13 +1127,10 @@
 </div>
 
 <div id="coachDetailViewModal" class="hidden fixed inset-0 bg-slate-950/80 z-[60] flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl ltr-lock" dir="ltr">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400" data-i18n="instructor_profile_title">Instructor Profile</span>
-      <button type="button" onclick="closeModal('coachDetailViewModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
-    </div>
-    <div id="coachDetailViewBody" class="space-y-3"></div>
-    <button type="button" onclick="closeModal('coachDetailViewModal')" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs" data-i18n="close_btn">Close</button>
+  <div class="relative bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+    <button type="button" onclick="closeModal('coachDetailViewModal')" aria-label="Close" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100/80 hover:bg-slate-200 text-slate-500 hover:text-slate-800 text-xl leading-none transition">&times;</button>
+    <div id="coachDetailViewBody" class="space-y-4"></div>
+    <button type="button" onclick="closeModal('coachDetailViewModal')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="close_btn">Close</button>
   </div>
 </div>
 
@@ -2499,11 +2499,37 @@ function filterActiveNotices(notices, schedules, today) {
     return s.event_date >= today;
   });
 }
-function getInstagramIconSvg(cls = 'w-3.5 h-3.5') {
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+function getInstagramAppIconSvg(uid = 'ig') {
+  return `<svg viewBox="0 0 100 100" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="jjc_ig_${uid}" cx="30%" cy="107%" r="135%">
+        <stop offset="0%" stop-color="#fdf497"/>
+        <stop offset="5%" stop-color="#fdf497"/>
+        <stop offset="45%" stop-color="#fd5949"/>
+        <stop offset="62%" stop-color="#d6249f"/>
+        <stop offset="92%" stop-color="#285AEB"/>
+      </radialGradient>
+    </defs>
+    <rect width="100" height="100" rx="22" fill="url(#jjc_ig_${uid})"/>
+    <rect x="16" y="16" width="68" height="68" rx="19" fill="none" stroke="#ffffff" stroke-width="7.2"/>
+    <circle cx="50" cy="50" r="16.5" fill="none" stroke="#ffffff" stroke-width="7.2"/>
+    <circle cx="69.5" cy="30.5" r="4.6" fill="#ffffff"/>
+  </svg>`;
 }
-function getWhatsAppIconSvg(cls = 'w-5 h-5') {
-  return `<svg class="${cls}" viewBox="0 0 32 32" fill="currentColor"><path d="M16.002 3.2c-7.058 0-12.8 5.742-12.8 12.8 0 2.26.592 4.464 1.716 6.404L3.2 28.8l6.588-1.726A12.74 12.74 0 0 0 16.002 28.8c7.058 0 12.8-5.742 12.8-12.8s-5.742-12.8-12.8-12.8zm7.47 18.082c-.314.886-1.832 1.694-2.536 1.798-.65.098-1.472.14-2.374-.148-.548-.174-1.252-.406-2.154-.796-3.79-1.636-6.266-5.458-6.456-5.712-.19-.254-1.54-2.048-1.54-3.908 0-1.86.976-2.774 1.322-3.152.346-.378.756-.472 1.008-.472.252 0 .504.002.724.014.232.012.544-.088.85.648.314.756 1.072 2.616 1.166 2.806.094.19.158.41.032.662-.126.252-.19.41-.378.63-.19.22-.398.492-.568.66-.19.188-.388.394-.166.772.222.378.984 1.622 2.112 2.628 1.452 1.294 2.676 1.696 3.054 1.886.378.19.598.158.818-.094.22-.252.944-1.102 1.196-1.48.252-.378.504-.316.85-.19.346.126 2.206 1.04 2.584 1.23.378.19.63.284.724.442.094.158.094.914-.22 1.8z"/></svg>`;
+function getWhatsAppAppIconSvg(uid = 'wa') {
+  return `<svg viewBox="0 0 100 100" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="jjc_wa_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#5FFC7B"/>
+        <stop offset="100%" stop-color="#28D146"/>
+      </linearGradient>
+    </defs>
+    <rect width="100" height="100" rx="22" fill="url(#jjc_wa_${uid})"/>
+    <g transform="translate(11, 11) scale(2.44)">
+      <path fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd" d="M16.05 2.4C8.55 2.4 2.45 8.5 2.45 16c0 2.52.69 4.97 2 7.11L2.2 30.1l7.2-2.16A13.55 13.55 0 0 0 16.05 29.6c7.5 0 13.6-6.1 13.6-13.6S23.55 2.4 16.05 2.4zm0 24.35a10.7 10.7 0 0 1-5.48-1.5l-.4-.24-4.27 1.28 1.31-4.16-.26-.42A10.7 10.7 0 0 1 5.25 16c0-5.95 4.85-10.8 10.8-10.8 5.95 0 10.8 4.85 10.8 10.8 0 5.95-4.85 10.75-10.8 10.75z"/>
+      <path fill="#ffffff" d="M22.02 19.04c-.33-.16-1.94-.96-2.24-1.07-.3-.11-.52-.16-.74.16-.22.33-.85 1.07-1.04 1.29-.19.22-.38.25-.71.08-.33-.16-1.39-.51-2.64-1.63-.98-.87-1.64-1.95-1.83-2.28-.19-.33-.02-.51.14-.67.15-.15.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.15 1.12-1.15 2.74s1.18 3.18 1.34 3.4c.16.22 2.31 3.53 5.61 4.95.78.34 1.4.54 1.87.69.79.25 1.5.21 2.07.13.63-.09 1.94-.79 2.22-1.56.27-.77.27-1.42.19-1.56-.08-.14-.3-.22-.63-.38z"/>
+    </g>
+  </svg>`;
 }
 function normalizeWhatsAppUrl(raw) {
   const val = String(raw || '').trim();
@@ -3040,8 +3066,8 @@ async function openCoachProfileDetail(coachId) {
   const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
   const initials = c.first_name.slice(0, 2).toUpperCase();
   const avatar = c.photo_url
-    ? `<img src="${c.photo_url}" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
-    : `<div class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
+    ? `<img src="${c.photo_url}" class="w-20 h-20 min-w-[80px] min-h-[80px] aspect-square rounded-full object-cover ring-4 ring-slate-100 shadow-sm shrink-0" />`
+    : `<div class="w-20 h-20 min-w-[80px] min-h-[80px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-xl ring-4 ring-slate-100 shadow-sm shrink-0">${initials}</div>`;
   const rankText = pickLocalized(c.title_rank, c.title_rank_ja);
   const careerText = pickLocalized(c.career, c.career_ja);
   const msgText = pickLocalized(c.message, c.message_ja);
@@ -3049,24 +3075,20 @@ async function openCoachProfileDetail(coachId) {
   const igUrl = normalizeInstagramUrl(c.instagram_url);
   const igHandle = getInstagramHandle(igUrl);
   const igHtml = igUrl ? `
-    <div class="pt-1">
-      <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition notranslate">
-        ${getInstagramIconSvg('w-3.5 h-3.5 text-slate-700')}
-        <span>${escapeHtml(igHandle)}</span>
-      </a>
-    </div>` : '';
+    <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-slate-700 hover:text-slate-950 transition notranslate">
+      <span class="block w-5 h-5 shrink-0">${getInstagramAppIconSvg('coach_modal')}</span>
+      <span>${escapeHtml(igHandle)}</span>
+    </a>` : '';
 
   document.getElementById('coachDetailViewBody').innerHTML = `
-    <div class="flex items-center gap-3.5">
+    <div class="flex flex-col items-center text-center pt-1 space-y-1.5">
       ${avatar}
-      <div class="min-w-0">
-        <h4 class="font-extrabold text-base text-slate-900 notranslate">${escapeHtml(fullName)}</h4>
-        <p class="text-xs font-semibold text-amber-700 mt-0.5">${escapeHtml(rankText)}</p>
-      </div>
+      <h4 class="font-extrabold text-lg text-slate-900 pt-1 notranslate">${escapeHtml(fullName)}</h4>
+      ${rankText ? `<p class="text-xs font-semibold text-amber-700 leading-snug px-2">${escapeHtml(rankText)}</p>` : ''}
+      ${igHtml}
     </div>
-    <div class="space-y-1 pt-1">${career}</div>
-    ${msgText ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${escapeHtml(msgText)}"</p>` : ''}
-    ${igHtml}
+    ${career ? `<div class="border-t border-slate-100 pt-3 space-y-1.5">${career}</div>` : ''}
+    ${msgText ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2.5 text-center">"${escapeHtml(msgText)}"</p>` : ''}
   `;
   openModal('coachDetailViewModal');
 }
@@ -3114,12 +3136,11 @@ async function renderPublicHome() {
   if (socialFooter) {
     const clubIg = normalizeInstagramUrl(clubSettings?.club_instagram);
     if (clubIg) {
-      const igHandle = getInstagramHandle(clubIg);
       socialFooter.innerHTML = `
-        <a href="${escapeHtml(clubIg)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition notranslate">
-          ${getInstagramIconSvg('w-3.5 h-3.5')}
-          <span>${escapeHtml(igHandle)}</span>
-        </a>`;
+        <a href="${escapeHtml(clubIg)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="block w-10 h-10 rounded-[10px] shadow-sm hover:scale-105 active:scale-95 transition">
+          ${getInstagramAppIconSvg('pub_footer')}
+        </a>
+        <div class="text-[10px] font-semibold tracking-widest text-slate-400 uppercase notranslate">JAPAN JUDO CLUB &middot; RIYADH</div>`;
       socialFooter.classList.remove('hidden');
     } else {
       socialFooter.innerHTML = '';
@@ -3462,27 +3483,40 @@ async function renderMemberDashboard() {
       </div>`;
   }).join('');
 
-  const waBox = document.getElementById('memberClubWhatsAppBox');
-  if (waBox) {
-    const waUrl = normalizeWhatsAppUrl(clubSettings?.club_whatsapp);
-    if (waUrl) {
-      waBox.innerHTML = `
-        <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 bg-white hover:bg-emerald-50/40 active:scale-[0.99] rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-emerald-300 transition">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-sm">
-              ${getWhatsAppIconSvg('w-5 h-5')}
-            </span>
-            <div class="min-w-0">
-              <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(t('wa_group_title'))}</div>
-              <div class="text-xs text-slate-500 truncate">${escapeHtml(t('wa_group_sub'))}</div>
-            </div>
-          </div>
-          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-        </a>`;
-      waBox.classList.remove('hidden');
+  const clubIgUrl = normalizeInstagramUrl(clubSettings?.club_instagram);
+  const clubWaUrl = normalizeWhatsAppUrl(clubSettings?.club_whatsapp);
+  const memberDock = document.getElementById('memberClubSocialDock');
+  const pcSideSocial = document.getElementById('pcMemberSocialIcons');
+
+  const buildIconLinks = (prefix, sizeCls) => {
+    let html = '';
+    if (clubIgUrl) {
+      html += `<a href="${escapeHtml(clubIgUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="block ${sizeCls} rounded-[10px] shadow-sm hover:scale-105 active:scale-95 transition">${getInstagramAppIconSvg(prefix + '_ig')}</a>`;
+    }
+    if (clubWaUrl) {
+      html += `<a href="${escapeHtml(clubWaUrl)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp" class="block ${sizeCls} rounded-[10px] shadow-sm hover:scale-105 active:scale-95 transition">${getWhatsAppAppIconSvg(prefix + '_wa')}</a>`;
+    }
+    return html;
+  };
+
+  if (memberDock) {
+    if (clubIgUrl || clubWaUrl) {
+      memberDock.innerHTML = `
+        <div class="flex items-center justify-center gap-4">${buildIconLinks('mob_dock', 'w-11 h-11')}</div>
+        <div class="text-[10px] font-semibold tracking-widest text-slate-400 uppercase notranslate">OFFICIAL</div>`;
+      memberDock.classList.remove('hidden');
     } else {
-      waBox.innerHTML = '';
-      waBox.classList.add('hidden');
+      memberDock.innerHTML = '';
+      memberDock.classList.add('hidden');
+    }
+  }
+  if (pcSideSocial) {
+    if (clubIgUrl || clubWaUrl) {
+      pcSideSocial.innerHTML = buildIconLinks('pc_side', 'w-9 h-9');
+      pcSideSocial.classList.remove('hidden');
+    } else {
+      pcSideSocial.innerHTML = '';
+      pcSideSocial.classList.add('hidden');
     }
   }
 
