@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2050" />
+  <meta name="app-build" content="20261208-2055" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -47,17 +47,33 @@
     }
     input[type="date"], input[type="time"], input[type="month"] {
       max-width: 100%;
-      min-width: 0;
+      min-width: 0 !important;
       min-height: 38px;
+      height: 38px;
       box-sizing: border-box;
       -webkit-appearance: none;
       appearance: none;
       background-color: #ffffff;
+      color: #0f172a;
       line-height: 1.25rem;
+      overflow: hidden;
     }
     input[type="date"].w-full, input[type="time"].w-full, input[type="month"].w-full {
       display: block;
-      width: 100%;
+      width: 100% !important;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+    input[type="date"]::-webkit-datetime-edit {
+      padding: 0;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     @keyframes btnShake {
       0%, 100% { transform: translateX(0); }
@@ -527,14 +543,14 @@
         <div id="admin-tab-schedules" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3.5">
             <h3 class="font-bold text-slate-900 text-base" data-i18n="add_schedule_title">Register Class Schedule</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="min-w-0">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="min-w-0 overflow-hidden">
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="start_date">Date</label>
-                <input id="schedDate" type="date" oninput="clearFieldError(this)" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock" />
+                <input id="schedDate" type="date" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 bg-white text-xs ltr-lock" />
               </div>
-              <div class="min-w-0">
+              <div class="min-w-0 overflow-hidden">
                 <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="repeat_weeks">Repeat</label>
-                <select id="schedRepeat" class="w-full min-w-0 sel-arrow-fix px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <select id="schedRepeat" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 bg-white text-xs font-semibold">
                   <option value="1" data-i18n="repeat_1_day">1 Day Only</option>
                   <option value="4" data-i18n="repeat_4_weeks">4 Weeks (Weekly)</option>
                   <option value="8" data-i18n="repeat_8_weeks">8 Weeks (Weekly)</option>
@@ -911,14 +927,14 @@
       </div>
     </div>
 
-    <div id="regSelfDetailsSection" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      <div class="min-w-0">
+    <div id="regSelfDetailsSection" class="grid grid-cols-2 gap-2">
+      <div class="min-w-0 overflow-hidden">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
-        <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+        <input id="regSelfBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       </div>
-      <div class="min-w-0">
+      <div class="min-w-0 overflow-hidden">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
-        <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+        <select id="regSelfCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
       </div>
     </div>
 
@@ -1579,14 +1595,14 @@
       </div>
       <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      <div class="min-w-0">
+    <div class="grid grid-cols-2 gap-2">
+      <div class="min-w-0 overflow-hidden">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="birth_date_label">Date of Birth</label>
-        <input id="newSiblingBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
+        <input id="newSiblingBirthDate" type="date" dir="ltr" oninput="clearFieldError(this)" class="w-full min-w-0 px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       </div>
-      <div class="min-w-0">
+      <div class="min-w-0 overflow-hidden">
         <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="class_select_label">Class</label>
-        <select id="newSiblingCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
+        <select id="newSiblingCategory" onchange="clearFieldError(this)" class="w-full min-w-0 sel-arrow-fix px-2.5 py-2 h-[38px] rounded-xl border border-slate-300 text-xs font-bold bg-white transition"></select>
       </div>
     </div>
     <button id="addSiblingBtn" type="button" onclick="addSibling()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="add_member_btn">Add</button>
@@ -3587,14 +3603,14 @@ async function addRegStudentRow(isFirst = false) {
       <input type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="reg-st-family flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs ltr-lock transition" />
       ${isFirst ? '' : `<button type="button" onclick="this.closest('.reg-child-card').remove()" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`}
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-      <div class="min-w-0">
+    <div class="grid grid-cols-2 gap-1.5">
+      <div class="min-w-0 overflow-hidden">
         <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('birth_date_label'))}</label>
-        <input type="date" dir="ltr" oninput="clearFieldError(this)" class="reg-st-dob w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
+        <input type="date" dir="ltr" oninput="clearFieldError(this)" class="reg-st-dob w-full min-w-0 px-2 py-1.5 h-[38px] rounded-lg border border-slate-300 bg-white text-xs ltr-lock transition" />
       </div>
-      <div class="min-w-0">
+      <div class="min-w-0 overflow-hidden">
         <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('class_select_label'))}</label>
-        <select onchange="clearFieldError(this)" class="reg-st-cat sel-arrow-fix w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold transition">${buildCategorySelectOptionsHtml(cats)}</select>
+        <select onchange="clearFieldError(this)" class="reg-st-cat sel-arrow-fix w-full min-w-0 px-2 py-1.5 h-[38px] rounded-lg border border-slate-300 bg-white text-xs font-bold transition">${buildCategorySelectOptionsHtml(cats)}</select>
       </div>
     </div>
   `;
