@@ -70,7 +70,7 @@
     .modal-backdrop-anim > div { animation: jjcModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen safe-pb">
+<body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased">
 
 <header class="bg-slate-950 text-white sticky top-0 z-40 border-b border-slate-800 shadow-sm">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
@@ -117,38 +117,34 @@
 
   <section id="view-login" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <div class="lg:col-span-5 space-y-4">
-      <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md border border-slate-800 space-y-2">
-        <span class="inline-block px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold tracking-wider uppercase" data-i18n="club_checkin_tag">MEMBER PORTAL</span>
-        <h2 class="text-xl font-extrabold tracking-tight" data-i18n="welcome_title">Welcome to Japan Judo Club</h2>
-        <p class="text-xs text-slate-300 leading-relaxed" data-i18n="welcome_sub">Log in with your phone number & 4-digit PIN to view schedules, check remaining passes, or check in for class.</p>
-      </div>
-
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wider" data-i18n="member_login">Member / Family Login</h3>
-          <button type="button" onclick="openRegisterModal()" class="text-xs font-bold text-amber-600 hover:text-amber-700 underline" data-i18n="new_member">+ New Registration</button>
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-slate-200/80 space-y-4">
+        <div class="space-y-1">
+          <h2 class="font-extrabold text-slate-900 text-lg tracking-tight" data-i18n="member_login">Member / Family Login</h2>
+          <p class="text-xs text-slate-500" data-i18n="login_short_sub">Check passes, schedules, and check in for class.</p>
         </div>
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="phone_label">Phone Number</label>
-            <input id="loginPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900 transition" />
+            <input id="loginPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm ltr-lock outline-none focus:border-slate-900 transition" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
             <div class="relative">
-              <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
+              <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-full px-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
               <button type="button" onclick="toggleInputVisibility('loginPin', this)" aria-label="Toggle PIN visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               </button>
             </div>
           </div>
           <button id="memberLoginSubmitBtn" type="button" onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
+          <button type="button" onclick="openRegisterModal()" class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-900 font-bold py-3 rounded-xl border border-slate-300 text-xs transition" data-i18n="new_member_full">First time here? Create Account</button>
           <p id="memberLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
           <p class="text-[11px] text-slate-400 text-center leading-relaxed" data-i18n="forgot_pin_hint">Forgot your 4-digit PIN? Please ask a coach to reset it.</p>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 flex justify-end">
-          <button type="button" onclick="openStaffLoginModal()" title="Staff Login" aria-label="Staff Login" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-slate-700 transition">
+        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+          <div id="publicClubSocialFooter" class="hidden"></div>
+          <button type="button" onclick="openStaffLoginModal()" title="Staff Login" aria-label="Staff Login" class="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
             <span data-i18n="staff_portal_link">Staff</span>
           </button>
@@ -733,6 +729,7 @@
               <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_venues">Training Venues & Check-in QR</h3>
               <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <input id="newVenueName" type="text" oninput="clearFieldError(this)" data-i18n-placeholder="new_venue_placeholder" placeholder="New venue name..." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                <input id="newVenueMapUrl" type="url" dir="ltr" data-i18n-placeholder="venue_map_placeholder" placeholder="Google Maps URL (Optional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs ltr-lock outline-none" />
                 <div>
                   <span class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="select_venue_cats">Linked Categories:</span>
                   <div id="newVenueCatCheckboxes" class="flex flex-wrap gap-2"></div>
@@ -742,21 +739,34 @@
               <div id="adminVenuesList" class="space-y-2"></div>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-              <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
-              <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <input id="newCatName" type="text" oninput="clearFieldError(this)" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
-                <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-                  <option value="blue">Blue</option>
-                  <option value="emerald">Emerald</option>
-                  <option value="amber">Amber</option>
-                  <option value="purple">Purple</option>
-                  <option value="rose">Rose</option>
-                  <option value="indigo">Indigo</option>
-                </select>
-                <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Add</button>
+            <div class="space-y-5">
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <h3 class="font-bold text-slate-900 text-sm" data-i18n="manage_categories">Categories</h3>
+                <div class="flex gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <input id="newCatName" type="text" oninput="clearFieldError(this)" placeholder="Category name..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+                  <select id="newCatColor" class="sel-arrow-fix px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                    <option value="blue">Blue</option>
+                    <option value="emerald">Emerald</option>
+                    <option value="amber">Amber</option>
+                    <option value="purple">Purple</option>
+                    <option value="rose">Rose</option>
+                    <option value="indigo">Indigo</option>
+                  </select>
+                  <button id="addCatBtn" type="button" onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Add</button>
+                </div>
+                <div id="adminCategoriesList" class="space-y-2"></div>
               </div>
-              <div id="adminCategoriesList" class="space-y-2"></div>
+
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm" data-i18n="club_social_title">Club Official SNS</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="club_social_sub">Shown on the login page when entered. Leave blank to hide.</p>
+                </div>
+                <div class="flex gap-2">
+                  <input id="clubInstagramInput" type="text" dir="ltr" placeholder="@japanjudoclub or Instagram URL" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                  <button id="saveClubSocialBtn" type="button" onclick="saveClubSocialSettings()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0" data-i18n="save_btn">Save</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -815,21 +825,21 @@
     <div>
       <label id="regAccountNameLabel" class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="your_name_label">Your Name</label>
       <div class="grid grid-cols-2 gap-2">
-        <input id="regParentFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
-        <input id="regParentFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="regParentFirst" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="first_name_placeholder" placeholder="First Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+        <input id="regParentFamily" type="text" dir="ltr" oninput="enforceEnglishOnlyInput(this)" data-i18n-placeholder="family_name_placeholder" placeholder="Family Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
       </div>
-      <p class="text-[10px] text-slate-400 mt-1 ltr-lock">English Only</p>
+      <p class="text-[10px] text-slate-400 mt-1" data-i18n="english_only_hint">English letters only (A-Z)</p>
     </div>
 
     <div>
       <label class="block text-[11px] font-bold text-slate-500 mb-1" data-i18n="phone_label">Phone Number</label>
-      <input id="regPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+      <input id="regPhone" type="tel" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="phone_placeholder" placeholder="e.g. 0501234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
     </div>
 
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
       <div class="relative">
-        <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
+        <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock transition" />
         <button type="button" onclick="toggleInputVisibility('regPin', this)" aria-label="Toggle PIN" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
         </button>
@@ -1073,8 +1083,14 @@
       <button type="button" onclick="closeModal('scheduleDetailModal')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
     </div>
     <div class="space-y-2.5">
-      <div id="sdDateTime" class="font-extrabold text-base text-slate-900 ltr-lock"></div>
-      <div id="sdVenue" class="text-xs font-bold text-slate-600"></div>
+      <div id="sdDateTime" class="font-extrabold text-base text-slate-900"></div>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div id="sdVenue" class="text-xs font-bold text-slate-600"></div>
+        <a id="sdVenueMapLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">
+          <svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span data-i18n="open_maps_btn">Open in Maps</span>
+        </a>
+      </div>
       <div class="pt-1">
         <div class="text-[11px] font-bold text-slate-400 uppercase mb-1.5" data-i18n="coach_in_charge">Instructors (Tap for Full Profile)</div>
         <div id="sdCoachesList" class="flex flex-wrap gap-2"></div>
@@ -1193,6 +1209,10 @@
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="message_optional">Message (Optional)</label>
       <textarea id="editCoachMessage" rows="2" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock"></textarea>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="coach_instagram_label">Instagram (Optional)</label>
+      <input id="editCoachInstagram" type="text" dir="ltr" placeholder="@username or Instagram URL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs ltr-lock" />
     </div>
     <button id="saveCoachBtn" type="button" onclick="saveCoachProfile()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl text-xs transition" data-i18n="save_btn">Save</button>
     <p id="saveCoachError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1464,7 +1484,7 @@
       <button type="button" onclick="closeModal('changePinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
     <div class="relative">
-      <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock transition" />
+      <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" data-i18n-placeholder="pin_placeholder" placeholder="4-digit PIN" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock transition" />
       <button type="button" onclick="toggleInputVisibility('newPinInput', this)" aria-label="Toggle PIN" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
       </button>
@@ -1648,10 +1668,11 @@ const QR_VENUE_PARAM = urlParams.get('venue') || '';
 let adminTargetFamilyForSibling = null;
 let memberCache = { cats: [], venues: [], coaches: [], schedules: [], students: [], attLogs: [] };
 
-const masterCache = { categories: null, venues: null, coaches: null };
+let latestSchedulesCache = [];
+const masterCache = { categories: null, venues: null, coaches: null, clubSettings: null };
 function clearMasterCache(key = null) {
   if (key) masterCache[key] = null;
-  else { masterCache.categories = null; masterCache.venues = null; masterCache.coaches = null; }
+  else { masterCache.categories = null; masterCache.venues = null; masterCache.coaches = null; masterCache.clubSettings = null; }
 }
 
 function escapeHtml(str) {
@@ -1891,12 +1912,15 @@ function getCatBadgeHTML(cat) {
 
 function getScheduleTypeBadgeHTML(statusType) {
   if (statusType === 'cancelled') {
-    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold notranslate"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>CANCELLED</span>`;
+    const lbl = currentLang === 'ja' ? '休講' : 'CANCELLED';
+    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold notranslate"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>${lbl}</span>`;
   }
   if (statusType === 'special') {
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold notranslate"><svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4.5-9.5A4.5 4.5 0 016 7V4h12v3a4.5 4.5 0 01-1.5 3.5M6 5H4a1 1 0 00-1 1v1a3 3 0 003 3m12-5h2a1 1 0 011 1v1a3 3 0 01-3 3"/></svg>TOURNAMENT / EVENT</span>`;
+    const lbl = currentLang === 'ja' ? '特別イベント' : 'EVENT';
+    return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold notranslate"><svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4.5-9.5A4.5 4.5 0 016 7V4h12v3a4.5 4.5 0 01-1.5 3.5M6 5H4a1 1 0 00-1 1v1a3 3 0 003 3m12-5h2a1 1 0 011 1v1a3 3 0 01-3 3"/></svg>${lbl}</span>`;
   }
-  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold notranslate"><svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>CLASS</span>`;
+  const lbl = currentLang === 'ja' ? '通常クラス' : 'CLASS';
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold notranslate"><svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>${lbl}</span>`;
 }
 
 const i18n = {
@@ -1999,7 +2023,20 @@ const i18n = {
     err_invalid_phone: "Please enter a valid mobile number (e.g. 0501234567).",
     err_invalid_pin: "Please enter a 4-digit numeric PIN.",
     err_login_failed: "Invalid phone number or 4-digit PIN.",
-    err_end_before_start: "End time must be after start time."
+    err_end_before_start: "End time must be after start time.",
+    login_short_sub: "Check passes, schedules, and check in for class.",
+    new_member_full: "First time here? Create Account",
+    phone_placeholder: "e.g. 0501234567",
+    pin_placeholder: "4-digit PIN",
+    first_name_placeholder: "First Name",
+    family_name_placeholder: "Family Name",
+    english_only_hint: "English letters only (A-Z)",
+    venue_map_placeholder: "Google Maps URL (Optional)",
+    club_social_title: "Club Official SNS",
+    club_social_sub: "Shown on the login page when entered. Leave blank to hide.",
+    open_maps_btn: "Open in Maps",
+    coach_instagram_label: "Instagram (Optional)",
+    no_upcoming_classes: "No upcoming classes posted."
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2100,7 +2137,20 @@ const i18n = {
     err_invalid_phone: "正しい携帯電話番号を入力してください（例: 0501234567）。",
     err_invalid_pin: "4桁の数字でPINコードを入力してください。",
     err_login_failed: "電話番号または4桁PINが正しくありません。",
-    err_end_before_start: "終了時間は開始時間より後に設定してください。"
+    err_end_before_start: "終了時間は開始時間より後に設定してください。",
+    login_short_sub: "残数確認・スケジュール・出席チェックイン",
+    new_member_full: "初めての方はこちら（新規会員登録）",
+    phone_placeholder: "例: 0501234567",
+    pin_placeholder: "4桁の数字PIN",
+    first_name_placeholder: "名（英語）",
+    family_name_placeholder: "姓（英語）",
+    english_only_hint: "英語アルファベット（A-Z）のみで入力",
+    venue_map_placeholder: "GoogleマップのURL（任意）",
+    club_social_title: "クラブ公式SNS設定",
+    club_social_sub: "入力するとトップ画面に表示されます（空欄なら非表示）。",
+    open_maps_btn: "地図を開く",
+    coach_instagram_label: "Instagram（任意）",
+    no_upcoming_classes: "現在公開中のスケジュールはありません。"
   }
 };
 
@@ -2139,6 +2189,70 @@ function addDaysToDateStr(dateStr, days) {
   const dt = new Date(Date.UTC(y, m - 1, d + days));
   return dt.toISOString().slice(0, 10);
 }
+function formatHumanDate(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const today = getTodayRiyadh();
+  const tomorrow = addDaysToDateStr(today, 1);
+  if (currentLang === 'ja') {
+    const jaDays = ['日', '月', '火', '水', '木', '金', '土'];
+    const wd = jaDays[dt.getUTCDay()];
+    const base = `${m}/${d} (${wd})`;
+    if (dateStr === today) return `本日 ${base}`;
+    if (dateStr === tomorrow) return `明日 ${base}`;
+    return base;
+  }
+  const enDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const base = `${enDays[dt.getUTCDay()]}, ${enMonths[m - 1]} ${d}`;
+  if (dateStr === today) return `Today · ${base}`;
+  if (dateStr === tomorrow) return `Tomorrow · ${base}`;
+  return base;
+}
+function normalizeInstagramUrl(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  let handle = val;
+  if (/^https?:\/\//i.test(handle)) {
+    try {
+      const u = new URL(handle);
+      if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return '';
+      handle = u.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+    } catch { return ''; }
+  } else {
+    handle = handle.replace(/^@+/, '').replace(/^instagram\.com\//i, '').replace(/^www\.instagram\.com\//i, '').split(/[/?#]/)[0] || '';
+  }
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return '';
+  return `https://www.instagram.com/${handle}/`;
+}
+function getInstagramHandle(url) {
+  const norm = normalizeInstagramUrl(url);
+  if (!norm) return '';
+  return '@' + norm.replace(/^https:\/\/www\.instagram\.com\//, '').replace(/\/$/, '');
+}
+function normalizeSafeHttpUrl(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  try {
+    const u = new URL(val);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    return u.href;
+  } catch { return ''; }
+}
+function filterActiveNotices(notices, schedules, today) {
+  if (!Array.isArray(notices)) return [];
+  const schedById = new Map((schedules || []).map(s => [String(s.id), s]));
+  return notices.filter(n => {
+    if (!n.linked_schedule_id) return true;
+    const s = schedById.get(String(n.linked_schedule_id));
+    if (!s) return true;
+    return s.event_date >= today;
+  });
+}
+function getInstagramIconSvg(cls = 'w-3.5 h-3.5') {
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+}
 
 const demoDB = {
   categories: [
@@ -2164,7 +2278,8 @@ const demoDB = {
   prepaid_passes: [],
   announcements: [],
   notifications: [],
-  audit_logs: []
+  audit_logs: [],
+  club_settings: {}
 };
 
 function bindDesktopLoginEnterKeys() {
@@ -2383,7 +2498,8 @@ function setLang(lang) {
   if (pastLbl) pastLbl.textContent = showPastSchedulesFlag ? t('hide_past_schedules') : t('view_past_schedules');
   renderGuides();
   if (currentFamily) renderMemberDashboard();
-  if (currentAdmin) renderAdminDashboard();
+  else if (currentAdmin) renderAdminDashboard();
+  else renderPublicHome();
 }
 
 function dismissPwaBanner() {
@@ -2396,22 +2512,31 @@ function renderGuides() {
   const gEl = document.getElementById('guideContent');
   const pEl = document.getElementById('pwaGuideContent');
   if (!gEl || !pEl) return;
+  const renderSteps = (items) => `<div class="divide-y divide-slate-100">${items.map((it, idx) => `
+    <div class="flex items-start gap-3 py-3 first:pt-1 last:pb-1">
+      <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+      <div class="space-y-0.5"><div class="font-bold text-slate-900 text-xs">${it.title}</div><p class="text-xs text-slate-600 leading-relaxed">${it.body}</p></div>
+    </div>`).join('')}</div>`;
   if (currentLang === 'ja') {
-    gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. ログイン方法</strong><br>0から始まる電話番号（例: 0501234567）と4桁PINでログインします。お名前は英語（A-Z）で登録してください。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. 会場でのチェックイン</strong><br>会場の受付にあるQRコードをスマホで読み取ると、会場固定の出席ボタンが表示されます。</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. 子供専用スマホへの移行</strong><br>設定の「お子様を自分のスマホへ独立させる」から残数・履歴そのまま移行できます。</div>`;
-    pEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>共有アイコン &rarr;「ホーム画面に追加」&rarr;「追加」</div>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>メニュー（⋮）&rarr;「ホーム画面に追加」</div>`;
+    gEl.innerHTML = renderSteps([
+      { title: 'ログイン方法', body: '0から始まる電話番号（例: 0501234567）と4桁PINでログインします。お名前は英語（A-Z）で登録してください。' },
+      { title: '会場でのチェックイン', body: '会場の受付にあるQRコードをスマホで読み取ると、その会場専用の出席ボタンが表示されます。' },
+      { title: '子供専用スマホへの移行', body: '設定の「お子様を自分のスマホへ独立させる」から、残回数・出席履歴そのまま移行できます。' }
+    ]);
+    pEl.innerHTML = renderSteps([
+      { title: 'iPhone (Safari)', body: '画面下の共有アイコン →「ホーム画面に追加」→「追加」' },
+      { title: 'Android (Chrome)', body: '右上のメニュー（⋮）→「ホーム画面に追加」' }
+    ]);
   } else {
-    gEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>1. Login</strong><br>Enter your phone number (e.g. 0501234567) and your 4-digit PIN.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>2. Venue QR Check-in</strong><br>Scan the QR code at the venue entrance to unlock check-in locked to that venue.</div>
-      <div class="bg-slate-50 p-3 rounded-xl"><strong>3. Transfer Child to Own Phone</strong><br>Use Settings &rarr; Transfer Child to Own Phone to move passes & history intact.</div>`;
-    pEl.innerHTML = `
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>iPhone (Safari)</strong><br>Share icon &rarr; <strong>"Add to Home Screen"</strong></div>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Android (Chrome)</strong><br>3-dot menu (⋮) &rarr; <strong>"Add to Home screen"</strong></div>`;
+    gEl.innerHTML = renderSteps([
+      { title: 'Login', body: 'Enter your phone number (e.g. 0501234567) and your 4-digit PIN.' },
+      { title: 'Venue QR Check-in', body: 'Scan the QR code at the venue entrance to unlock check-in for that dojo.' },
+      { title: 'Transfer Child to Own Phone', body: 'Use Settings → Transfer Child to Own Phone to move passes & history intact.' }
+    ]);
+    pEl.innerHTML = renderSteps([
+      { title: 'iPhone (Safari)', body: 'Share icon → "Add to Home Screen" → "Add"' },
+      { title: 'Android (Chrome)', body: '3-dot menu (⋮) → "Add to Home screen"' }
+    ]);
   }
 }
 
@@ -2438,17 +2563,30 @@ async function getCoaches(force = false) {
     const { data } = await sb.from('coaches').select('*').order('sort_order', { ascending: true });
     list = (data || []).filter(c => c.is_active !== false);
   } else {
-    const { data } = await sb.rpc('get_public_coaches');
-    list = data || [];
+    const { data } = await sb.rpc('get_public_coaches_v2');
+    list = Array.isArray(data) ? data : [];
   }
   masterCache.coaches = list;
   masterCache.coachesMode = modeKey;
   return masterCache.coaches;
 }
+async function getClubSettings(force = false) {
+  if (IS_DEMO) return { ...(demoDB.club_settings || {}) };
+  if (!force && masterCache.clubSettings) return masterCache.clubSettings;
+  const { data } = await sb.from('club_settings').select('key, value');
+  const map = {};
+  (data || []).forEach(r => { map[r.key] = r.value || ''; });
+  masterCache.clubSettings = map;
+  return map;
+}
 async function getSchedules() {
-  if (IS_DEMO) return [...demoDB.schedules].sort((a, b) => a.event_date.localeCompare(b.event_date));
+  if (IS_DEMO) {
+    latestSchedulesCache = [...demoDB.schedules].sort((a, b) => a.event_date.localeCompare(b.event_date));
+    return latestSchedulesCache;
+  }
   const { data } = await sb.from('schedules').select('*').order('event_date', { ascending: true });
-  return data || [];
+  latestSchedulesCache = data || [];
+  return latestSchedulesCache;
 }
 async function getNotices() {
   if (IS_DEMO) return demoDB.announcements;
@@ -2529,18 +2667,28 @@ function renderScheduleCardHTML(s, cats, venues, coaches, isNew = false) {
         </div>
         <div>${getCatBadgeHTML(cat)}</div>
       </div>
-      <div class="font-extrabold text-sm text-slate-900 ltr-lock">${s.event_date} &bull; ${s.time_range}</div>
-      <div class="text-xs text-slate-600 flex items-center justify-between">
-        <span class="notranslate"><strong>${venue ? venue.name : ''}</strong></span>
-        <span class="text-slate-500 font-semibold truncate max-w-[55%] notranslate">${coachFirstNames}</span>
+      <div class="font-extrabold text-sm text-slate-900">${escapeHtml(formatHumanDate(s.event_date))} <span class="text-slate-400 font-semibold mx-0.5">&bull;</span> <span class="ltr-lock">${escapeHtml(s.time_range)}</span></div>
+      <div class="text-xs text-slate-600 flex items-center justify-between gap-2">
+        <span class="notranslate truncate"><strong>${escapeHtml(venue ? venue.name : '')}</strong></span>
+        <span class="flex items-center gap-1 text-slate-500 font-semibold truncate max-w-[55%] notranslate">
+          <span class="truncate">${escapeHtml(coachFirstNames)}</span>
+          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </span>
       </div>
     </div>
   `;
 }
 
 async function openScheduleDetailModal(schedId) {
-  const [schedules, cats, venues, coaches] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches()]);
-  const s = schedules.find(x => String(x.id) === String(schedId));
+  let schedules = latestSchedulesCache;
+  let cats = masterCache.categories;
+  let venues = masterCache.venues;
+  let coaches = masterCache.coaches;
+  let s = (schedules || []).find(x => String(x.id) === String(schedId));
+  if (!s || !cats || !venues || !coaches) {
+    [schedules, cats, venues, coaches] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches()]);
+    s = schedules.find(x => String(x.id) === String(schedId));
+  }
   if (!s) return;
 
   if (currentFamily) {
@@ -2558,14 +2706,26 @@ async function openScheduleDetailModal(schedId) {
   const assignedCoaches = (s.coach_ids || []).map(cid => coaches.find(c => String(c.id) === String(cid))).filter(Boolean);
 
   document.getElementById('sdCategoryBadge').innerHTML = `${getScheduleTypeBadgeHTML(s.status_type)} ${getCatBadgeHTML(cat)}`;
-  document.getElementById('sdDateTime').textContent = `${s.event_date}  |  ${s.time_range}`;
-  document.getElementById('sdVenue').textContent = `Venue: ${venue ? venue.name : '-'}`;
+  document.getElementById('sdDateTime').textContent = `${formatHumanDate(s.event_date)}  |  ${s.time_range}`;
+  document.getElementById('sdVenue').textContent = `${t('venue_label')}: ${venue ? venue.name : '-'}`;
+
+  const mapLink = document.getElementById('sdVenueMapLink');
+  if (mapLink) {
+    const safeMapUrl = normalizeSafeHttpUrl(venue?.map_url);
+    if (safeMapUrl) {
+      mapLink.href = safeMapUrl;
+      mapLink.classList.remove('hidden');
+    } else {
+      mapLink.href = '#';
+      mapLink.classList.add('hidden');
+    }
+  }
 
   document.getElementById('sdCoachesList').innerHTML = assignedCoaches.length
     ? assignedCoaches.map(c => `
       <button type="button" onclick="openCoachProfileDetail('${c.id}')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 border border-slate-200 text-xs font-bold text-slate-900 transition">
         ${c.photo_url ? `<img src="${c.photo_url}" class="w-6 h-6 min-w-[24px] min-h-[24px] aspect-square rounded-full object-cover shrink-0" />` : `<span class="w-6 h-6 min-w-[24px] min-h-[24px] aspect-square rounded-full bg-slate-800 text-white text-[10px] flex items-center justify-center shrink-0">${c.first_name.slice(0,2).toUpperCase()}</span>`}
-        <span class="notranslate">${c.first_name} ${c.family_name || ''}</span>
+        <span class="notranslate">${escapeHtml(c.first_name)} ${escapeHtml(c.family_name || '')}</span>
       </button>`).join('')
     : '<span class="text-xs text-slate-400">-</span>';
 
@@ -2577,7 +2737,7 @@ async function openScheduleDetailModal(schedId) {
 }
 
 async function openCoachProfileDetail(coachId) {
-  const coaches = await getCoaches();
+  const coaches = masterCache.coaches || await getCoaches();
   const c = coaches.find(x => String(x.id) === String(coachId));
   if (!c) return;
   const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
@@ -2586,6 +2746,15 @@ async function openCoachProfileDetail(coachId) {
     ? `<img src="${c.photo_url}" class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full object-cover border-2 border-slate-200 shrink-0" />`
     : `<div class="w-16 h-16 min-w-[64px] min-h-[64px] aspect-square rounded-full bg-slate-900 text-amber-400 font-extrabold flex items-center justify-center text-lg shrink-0">${initials}</div>`;
   const career = (c.career || '').split('\n').filter(Boolean).map(l => `<div class="text-xs text-slate-600 leading-relaxed">${escapeHtml(l)}</div>`).join('');
+  const igUrl = normalizeInstagramUrl(c.instagram_url);
+  const igHandle = getInstagramHandle(igUrl);
+  const igHtml = igUrl ? `
+    <div class="pt-1">
+      <a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition notranslate">
+        ${getInstagramIconSvg('w-3.5 h-3.5 text-slate-700')}
+        <span>${escapeHtml(igHandle)}</span>
+      </a>
+    </div>` : '';
 
   document.getElementById('coachDetailViewBody').innerHTML = `
     <div class="flex items-center gap-3.5">
@@ -2597,6 +2766,7 @@ async function openCoachProfileDetail(coachId) {
     </div>
     <div class="space-y-1 pt-1">${career}</div>
     ${c.message ? `<p class="text-xs text-slate-500 italic border-t border-slate-100 pt-2">"${escapeHtml(c.message)}"</p>` : ''}
+    ${igHtml}
   `;
   openModal('coachDetailViewModal');
 }
@@ -2611,12 +2781,17 @@ async function renderPublicHome() {
     coachBox.innerHTML = `<div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
   }
   const today = getTodayRiyadh();
-  const [schedules, cats, venues, coaches, notices] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices()]);
+  const [schedules, cats, venues, coaches, notices, clubSettings] = await Promise.all([
+    getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices(), getClubSettings()
+  ]);
   const upcoming = schedules.filter(s => s.event_date >= today).slice(0, 4);
 
-  document.getElementById('publicScheduleList').innerHTML = upcoming.length
-    ? upcoming.map(s => renderScheduleCardHTML(s, cats, venues, coaches, false)).join('')
-    : '<p class="text-xs text-slate-400 px-1">No upcoming classes posted.</p>';
+  if (schedBox) {
+    schedBox.className = upcoming.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 md:grid-cols-2 gap-3';
+    schedBox.innerHTML = upcoming.length
+      ? upcoming.map(s => renderScheduleCardHTML(s, cats, venues, coaches, false)).join('')
+      : `<p class="text-xs text-slate-400 px-1">${escapeHtml(t('no_upcoming_classes'))}</p>`;
+  }
 
   document.getElementById('publicCoachesList').innerHTML = coaches.map(c => {
     const fullName = `${c.first_name} ${c.family_name || ''}`.trim();
@@ -2628,17 +2803,35 @@ async function renderPublicHome() {
       <div onclick="openCoachProfileDetail('${c.id}')" class="cursor-pointer bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-slate-400 ltr-lock transition" dir="ltr">
         <div class="flex items-center gap-3">
           ${avatar}
-          <h4 class="font-extrabold text-base text-slate-900 truncate flex-1 notranslate">${fullName}</h4>
+          <h4 class="font-extrabold text-base text-slate-900 truncate flex-1 notranslate">${escapeHtml(fullName)}</h4>
           <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </div>
       </div>
     `;
   }).join('');
 
+  const socialFooter = document.getElementById('publicClubSocialFooter');
+  if (socialFooter) {
+    const clubIg = normalizeInstagramUrl(clubSettings?.club_instagram);
+    if (clubIg) {
+      const igHandle = getInstagramHandle(clubIg);
+      socialFooter.innerHTML = `
+        <a href="${escapeHtml(clubIg)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition notranslate">
+          ${getInstagramIconSvg('w-3.5 h-3.5')}
+          <span>${escapeHtml(igHandle)}</span>
+        </a>`;
+      socialFooter.classList.remove('hidden');
+    } else {
+      socialFooter.innerHTML = '';
+      socialFooter.classList.add('hidden');
+    }
+  }
+
+  const activeNotices = filterActiveNotices(notices, schedules, today);
   const pubNoticesSec = document.getElementById('publicNoticesSection');
-  if (notices && notices.length > 0) {
+  if (activeNotices.length > 0) {
     pubNoticesSec.classList.remove('hidden');
-    document.getElementById('publicAnnouncementsList').innerHTML = notices.slice(0, 3).map(n => `
+    document.getElementById('publicAnnouncementsList').innerHTML = activeNotices.slice(0, 3).map(n => `
       <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-1">
         <div class="font-bold text-xs text-slate-900">${escapeHtml(n.title)}</div>
         <div class="text-xs text-slate-600">${escapeHtml(n.body_en)}</div>
@@ -2928,11 +3121,12 @@ async function renderMemberDashboard() {
       </div>`;
   }).join('');
 
+  const activeMemberNotices = filterActiveNotices(notices, allSchedules, today);
   const memberNoticesSec = document.getElementById('memberHomeNoticesSection');
   const noticesBox = document.getElementById('memberHomeAnnouncementsList');
-  if (notices && notices.length > 0) {
+  if (activeMemberNotices.length > 0) {
     memberNoticesSec.classList.remove('hidden');
-    noticesBox.innerHTML = notices.slice(0, 3).map(n => `
+    noticesBox.innerHTML = activeMemberNotices.slice(0, 3).map(n => `
       <div onclick="openNotificationModal()" class="cursor-pointer p-3 rounded-xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition space-y-0.5">
         <div class="font-bold text-xs text-slate-900">${escapeHtml(n.title)}</div>
         <div class="text-xs text-slate-600 line-clamp-2">${escapeHtml(n.body_en)}</div>
@@ -3288,7 +3482,7 @@ async function submitFamilyCheckin() {
           id: 'att_' + Date.now() + Math.random(), student_id: target.id, family_id: currentFamily.id,
           student_name: target.first_name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
         });
-        results.push({ name: st.name, after: afterRem });
+        results.push({ name: st.name, after: afterRem, total: target.total_attended });
       }
     } else {
       const ids = selectedCheckinStudents.map(s => s.id);
@@ -3310,15 +3504,21 @@ async function submitFamilyCheckin() {
     closeModal('familyCheckinModal');
     if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
 
-    document.getElementById('giantSuccessMeta').textContent = `${today} • ${venue_name}`;
+    document.getElementById('giantSuccessMeta').textContent = `${formatHumanDate(today)} • ${venue_name}`;
     document.getElementById('giantStudentResults').innerHTML = results.map(r => {
       let alertBox = '';
       if (r.after <= 1) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">${escapeHtml(getLowPassText(r.after))}</div>`;
       else if (r.after === 2) alertBox = `<div class="mt-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">${escapeHtml(getLowPassText(r.after))}</div>`;
+      const totalBadge = (r.total !== undefined && r.total !== null)
+        ? `<div class="text-xs font-bold text-emerald-700 mt-0.5">${currentLang === 'ja' ? `累計 ${r.total} 回出席` : `Total: ${r.total} ${Number(r.total) === 1 ? 'class' : 'classes'}`}</div>`
+        : '';
       return `
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
           <div class="flex items-center justify-between">
-            <div class="font-extrabold text-lg text-slate-900 notranslate">${escapeHtml(r.name)}</div>
+            <div>
+              <div class="font-extrabold text-lg text-slate-900 notranslate">${escapeHtml(r.name)}</div>
+              ${totalBadge}
+            </div>
             <div class="text-right">
               <div class="text-[11px] text-slate-500 font-bold">${t('remaining_lbl')}</div>
               <div class="text-3xl font-black ${r.after <= 1 ? 'text-rose-600' : (r.after === 2 ? 'text-amber-600' : 'text-emerald-700')} ltr-lock">${r.after}</div>
@@ -5416,7 +5616,7 @@ async function voidPaymentRecord(paymentId) {
 }
 
 async function renderAdminSettings() {
-  const [coaches, venues, cats, notices] = await Promise.all([getCoaches(), getVenues(), getCategories(), getNotices()]);
+  const [coaches, venues, cats, notices, clubSettings] = await Promise.all([getCoaches(), getVenues(), getCategories(), getNotices(), getClubSettings()]);
   const isOwnerOrCo = isOwnerOrCoOwner();
   const strictOwner = isStrictOwner();
 
@@ -5468,22 +5668,36 @@ async function renderAdminSettings() {
       <span class="notranslate">${c.name}</span>
     </label>`).join('');
 
+  const clubIgInput = document.getElementById('clubInstagramInput');
+  if (clubIgInput) clubIgInput.value = clubSettings?.club_instagram || '';
+
   document.getElementById('adminVenuesList').innerHTML = venues.map(v => {
     const linkedBadges = (v.category_ids || []).map(cid => getCatBadgeHTML(cats.find(c => String(c.id) === String(cid)))).join(' ');
     const unlinkedCats = cats.filter(c => !(v.category_ids || []).map(String).includes(String(c.id)));
     const linkSelect = unlinkedCats.length
       ? `<select onchange="linkCatToVenue('${v.id}', this.value)" class="sel-arrow-fix px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold"><option value="">+ Link Cat</option>${unlinkedCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select>`
       : '';
+    const hasMap = !!normalizeSafeHttpUrl(v.map_url);
     return `
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div class="space-y-1">
-          <div class="font-bold text-xs text-slate-900 notranslate">${v.name}</div>
-          <div class="flex flex-wrap gap-1">${linkedBadges}</div>
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-xs text-slate-900 notranslate">${escapeHtml(v.name)}</span>
+              ${hasMap ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Map</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1">${linkedBadges}</div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="openVenueQrModal('${escapeJsStr(v.id)}', '${escapeJsStr(v.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-bold notranslate">QR Code</button>
+            <button type="button" onclick="toggleVenueMapEditor('${escapeJsStr(v.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold notranslate">Map URL</button>
+            ${linkSelect}
+            <button type="button" onclick="softDeleteVenue('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold notranslate">Delete</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openVenueQrModal('${escapeJsStr(v.id)}', '${escapeJsStr(v.name)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-bold notranslate">QR Code</button>
-          ${linkSelect}
-          <button type="button" onclick="softDeleteVenue('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold notranslate">Delete</button>
+        <div id="venueMapEditor_${v.id}" class="hidden flex gap-1.5 pt-1 border-t border-slate-200">
+          <input id="venueMapInput_${v.id}" type="url" dir="ltr" value="${escapeHtml(v.map_url || '')}" placeholder="https://maps.app.goo.gl/..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs ltr-lock outline-none focus:border-slate-900" />
+          <button type="button" onclick="saveVenueMapUrl('${escapeJsStr(v.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold shrink-0">${t('save_btn')}</button>
         </div>
       </div>`;
   }).join('');
@@ -5504,10 +5718,75 @@ function openVenueQrModal(venueId, venueName) {
   openModal('venueQrModal');
 }
 
+async function saveClubSocialSettings() {
+  if (isBusyAction) return;
+  const inputEl = document.getElementById('clubInstagramInput');
+  const raw = (inputEl?.value || '').trim();
+  const normalized = raw ? normalizeInstagramUrl(raw) : '';
+  if (raw && !normalized) {
+    inputEl.classList.add('input-error');
+    showToast('Invalid Instagram', currentLang === 'ja' ? '@ユーザー名 または instagram.com のURLを入力してください' : 'Enter @username or an instagram.com URL');
+    return;
+  }
+  if (inputEl) clearFieldError(inputEl);
+  isBusyAction = true;
+  setButtonLoading('saveClubSocialBtn', true, 'Saving...');
+  try {
+    if (IS_DEMO) {
+      demoDB.club_settings = demoDB.club_settings || {};
+      demoDB.club_settings.club_instagram = normalized;
+    } else {
+      const { error } = await sb.from('club_settings').upsert({ key: 'club_instagram', value: normalized, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      if (error) return showToast('Error', error.message);
+    }
+    clearMasterCache('clubSettings');
+    if (inputEl) inputEl.value = normalized;
+    showToast('Saved', normalized ? getInstagramHandle(normalized) : (currentLang === 'ja' ? '非表示にしました' : 'Hidden from login page'));
+  } finally {
+    setButtonLoading('saveClubSocialBtn', false);
+    isBusyAction = false;
+  }
+}
+
+function toggleVenueMapEditor(venueId) {
+  const row = document.getElementById(`venueMapEditor_${venueId}`);
+  if (row) row.classList.toggle('hidden');
+}
+
+async function saveVenueMapUrl(venueId) {
+  if (isBusyAction) return;
+  const inputEl = document.getElementById(`venueMapInput_${venueId}`);
+  const raw = (inputEl?.value || '').trim();
+  const safeUrl = raw ? normalizeSafeHttpUrl(raw) : '';
+  if (raw && !safeUrl) {
+    inputEl.classList.add('input-error');
+    showToast('Invalid URL', currentLang === 'ja' ? 'https:// から始まるGoogleマップURLを入力してください' : 'Enter a valid https:// Google Maps URL');
+    return;
+  }
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      const v = demoDB.venues.find(x => String(x.id) === String(venueId));
+      if (v) v.map_url = safeUrl;
+    } else {
+      const { error } = await sb.from('venues').update({ map_url: safeUrl }).eq('id', venueId);
+      if (error) return showToast('Error', error.message);
+    }
+    clearMasterCache('venues');
+    await renderAdminSettings();
+    showToast('Saved', safeUrl ? 'Map URL updated' : 'Map URL cleared');
+  } finally {
+    isBusyAction = false;
+  }
+}
+
 async function addVenue() {
   if (isBusyAction) return;
   const nameEl = document.getElementById('newVenueName');
+  const mapEl = document.getElementById('newVenueMapUrl');
   const name = nameEl.value.trim();
+  const rawMap = (mapEl?.value || '').trim();
+  const map_url = rawMap ? normalizeSafeHttpUrl(rawMap) : '';
   const category_ids = Array.from(document.querySelectorAll('.new-venue-cat-cb:checked')).map(cb => cb.value);
   if (!name) {
     nameEl.classList.add('input-error');
@@ -5515,16 +5794,22 @@ async function addVenue() {
     btn.classList.remove('animate-shake'); void btn.offsetWidth; btn.classList.add('animate-shake');
     return;
   }
+  if (rawMap && !map_url) {
+    mapEl.classList.add('input-error');
+    showToast('Invalid URL', currentLang === 'ja' ? 'https:// から始まるGoogleマップURLを入力してください' : 'Enter a valid https:// Google Maps URL');
+    return;
+  }
   isBusyAction = true;
   setButtonLoading('addVenueBtn', true, 'Saving...');
   try {
-    if (IS_DEMO) demoDB.venues.push({ id: 'v_' + Date.now(), name, category_ids, is_active: true });
+    if (IS_DEMO) demoDB.venues.push({ id: 'v_' + Date.now(), name, map_url, category_ids, is_active: true });
     else {
-      const { error } = await sb.from('venues').insert({ name, category_ids, is_active: true });
+      const { error } = await sb.from('venues').insert({ name, map_url, category_ids, is_active: true });
       if (error) return showToast('Error', error.message);
     }
     clearMasterCache('venues');
     nameEl.value = '';
+    if (mapEl) mapEl.value = '';
     await renderAdminDashboard();
     showToast('Added', name);
   } finally {
@@ -5604,6 +5889,7 @@ function openCoachModal(coach = null) {
   document.getElementById('editCoachTitle').value = coach ? (coach.title_rank || '') : '';
   document.getElementById('editCoachCareer').value = coach ? (coach.career || '') : '';
   document.getElementById('editCoachMessage').value = coach ? (coach.message || '') : '';
+  document.getElementById('editCoachInstagram').value = coach ? (coach.instagram_url || '') : '';
   document.getElementById('editCoachPhotoUrl').value = coach ? (coach.photo_url || '') : '';
 
   const preview = document.getElementById('editCoachPreview');
@@ -5693,12 +5979,19 @@ async function saveCoachProfile() {
         return triggerFormValidationError('saveCoachBtn', 'saveCoachError', `Photo Upload Error: ${upErr.message}`);
       }
     }
+    const igEl = document.getElementById('editCoachInstagram');
+    const rawIg = (igEl?.value || '').trim();
+    const instagram_url = rawIg ? normalizeInstagramUrl(rawIg) : '';
+    if (rawIg && !instagram_url) {
+      return triggerFormValidationError('saveCoachBtn', 'saveCoachError', currentLang === 'ja' ? 'Instagramは @ユーザー名 または instagram.com のURLで入力してください。' : 'Enter Instagram as @username or an instagram.com URL.', [igEl]);
+    }
     const payload = {
       first_name: formatProperName(rawFn),
       family_name: formatProperName(rawLn),
       title_rank: document.getElementById('editCoachTitle').value.trim(),
       career: document.getElementById('editCoachCareer').value.trim(),
       message: document.getElementById('editCoachMessage').value.trim(),
+      instagram_url,
       photo_url: uploadedPhotoUrl
     };
     if (IS_DEMO) {
