@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2045" />
+  <meta name="app-build" content="20261208-2050" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -99,7 +99,7 @@
 </head>
 <body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased" style="background-color:#F7F7F5;color:#0f172a;">
 
-<header id="appHeader" class="bg-slate-950 text-white fixed top-0 inset-x-0 z-40 border-b border-slate-800 shadow-sm app-header-fixed">
+<header id="appHeader" class="bg-slate-950 text-white fixed top-0 inset-x-0 z-40 border-b border-slate-800 shadow-sm app-header-fixed" style="background-color:#020617;">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <div class="w-7 h-5 sm:w-11 sm:h-8 rounded-md bg-white border-2 border-amber-400 flex items-center justify-center shadow-sm shrink-0">
@@ -131,6 +131,12 @@
         <span data-i18n="pwa_banner">Add to Home Screen for quick access</span>
       </button>
       <button type="button" onclick="dismissPwaBanner()" class="text-slate-400 hover:text-white px-2 text-base">&times;</button>
+    </div>
+  </div>
+  <div id="appUpdateBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-1.5 text-xs font-bold">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <span id="appUpdateBannerText">New version available</span>
+      <button type="button" onclick="applyAppUpdate(pendingAppBuildVersion)" class="px-3 py-1 rounded-lg bg-slate-950 text-white text-[11px] font-extrabold shrink-0" id="appUpdateBannerBtn">Update</button>
     </div>
   </div>
 </header>
@@ -364,7 +370,7 @@
       </div>
     </div>
 
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white border-t border-slate-800 z-40 flex items-start justify-around mobile-bottom-nav shadow-2xl">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white border-t border-slate-800 z-40 flex items-start justify-around mobile-bottom-nav shadow-2xl" style="background-color:#020617;">
       <button type="button" onclick="switchMemberTab('home')" id="m-bot-home" class="relative flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-amber-400 font-bold transition">
         <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[11px] mt-1 leading-none" data-i18n="nav_home">Home</span>
@@ -832,7 +838,7 @@
       </div>
     </div>
 
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white border-t border-slate-800 z-40 flex items-start justify-around mobile-bottom-nav shadow-2xl">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white border-t border-slate-800 z-40 flex items-start justify-around mobile-bottom-nav shadow-2xl" style="background-color:#020617;">
       <button type="button" onclick="switchAdminTab('home')" id="a-bot-home" class="flex-1 flex flex-col items-center justify-center py-2 min-h-[50px] rounded-xl active:bg-slate-900 text-amber-400 font-bold transition">
         <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span class="text-[10.5px] mt-1 leading-none whitespace-nowrap" data-i18n="nav_home">Home</span>
@@ -2765,24 +2771,55 @@ function bindModalDismissHandlers() {
 
 const APP_BUILD_VERSION = document.querySelector('meta[name="app-build"]')?.getAttribute('content') || '';
 let lastUpdateCheckAt = 0;
+let pendingAppBuildVersion = '';
 
 function isAnyModalOpen() {
   return Array.from(document.querySelectorAll('div[id$="Modal"], #giantSuccessOverlay'))
     .some(el => !el.classList.contains('hidden'));
 }
 
-async function checkForAppAutoUpdate() {
-  if (IS_DEMO || !APP_BUILD_VERSION || isBusyAction || isAnyModalOpen()) return;
+function showAppUpdateBanner(newBuild) {
+  if (!newBuild || newBuild === APP_BUILD_VERSION) return;
+  pendingAppBuildVersion = newBuild;
+  const bar = document.getElementById('appUpdateBanner');
+  const txt = document.getElementById('appUpdateBannerText');
+  const btn = document.getElementById('appUpdateBannerBtn');
+  if (txt) txt.textContent = currentLang === 'ja' ? '新しいバージョンがあります' : 'A new version is available';
+  if (btn) btn.textContent = currentLang === 'ja' ? '今すぐ更新' : 'Update now';
+  if (bar) {
+    bar.classList.remove('hidden');
+    syncHeaderSpacer();
+  }
+}
+
+function applyAppUpdate(targetBuild) {
+  const ver = String(targetBuild || Date.now());
+  try { sessionStorage.setItem('jjcAppliedBuild', ver); } catch {}
+  try {
+    const u = new URL(window.location.href);
+    u.searchParams.set('v', ver);
+    window.location.replace(u.pathname + u.search);
+  } catch {
+    window.location.replace(`/?v=${encodeURIComponent(ver)}`);
+  }
+}
+
+async function checkForAppAutoUpdate(force = false) {
+  if (IS_DEMO || !APP_BUILD_VERSION || isBusyAction) return;
   const now = Date.now();
-  if (now - lastUpdateCheckAt < 45000) return;
+  if (!force && now - lastUpdateCheckAt < 30000) return;
   lastUpdateCheckAt = now;
   try {
     const res = await fetch(`/?_v=${now}`, { cache: 'no-store' });
     if (!res.ok) return;
     const htmlText = await res.text();
     const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
-    if (match && match[1] && match[1] !== APP_BUILD_VERSION && !isAnyModalOpen() && !isBusyAction) {
-      window.location.reload();
+    if (match && match[1] && match[1] !== APP_BUILD_VERSION) {
+      let alreadyTried = '';
+      try { alreadyTried = sessionStorage.getItem('jjcAppliedBuild') || ''; } catch {}
+      if (alreadyTried !== match[1]) {
+        showAppUpdateBanner(match[1]);
+      }
     }
   } catch {}
 }
@@ -2805,8 +2842,12 @@ async function runPullToRefresh() {
           const htmlText = await res.text();
           const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
           if (match && match[1] && match[1] !== APP_BUILD_VERSION) {
-            window.location.reload();
-            return true;
+            let alreadyTried = '';
+            try { alreadyTried = sessionStorage.getItem('jjcAppliedBuild') || ''; } catch {}
+            if (alreadyTried !== match[1]) {
+              applyAppUpdate(match[1]);
+              return true;
+            }
           }
         }
       } catch {}
@@ -2979,7 +3020,7 @@ function initPullToRefresh() {
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    checkForAppAutoUpdate();
+    setTimeout(() => checkForAppAutoUpdate(false), 700);
   }
 });
 window.addEventListener('resize', syncHeaderSpacer);
@@ -2997,6 +3038,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     syncHeaderSpacer();
     initPullToRefresh();
+    try {
+      const cleanUrl = new URL(window.location.href);
+      if (cleanUrl.searchParams.has('v')) {
+        cleanUrl.searchParams.delete('v');
+        const nextPath = cleanUrl.pathname + (cleanUrl.search || '');
+        window.history.replaceState(null, '', nextPath);
+      }
+    } catch {}
     const today = getTodayRiyadh();
     const sDate = document.getElementById('schedDate');
     const aDate = document.getElementById('attLogDateFilter');
@@ -3016,7 +3065,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (!IS_DEMO && !sb) {
       const schedBox = document.getElementById('publicScheduleList');
       if (schedBox) {
-        schedBox.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-center space-y-2"><p class="text-xs font-bold text-slate-700">${currentLang === 'ja' ? '読み込みに時間がかかっています。通信環境を確認して再読み込みしてください。' : 'Connection is slow. Please tap reload.'}</p><button type="button" onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${currentLang === 'ja' ? '再読み込み' : 'Reload'}</button></div>`;
+        schedBox.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-center space-y-2"><p class="text-xs font-bold text-slate-700">${currentLang === 'ja' ? '読み込みに時間がかかっています。通信環境を確認して再読み込みしてください。' : 'Connection is slow. Please tap reload.'}</p><button type="button" onclick="applyAppUpdate(String(Date.now()))" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${currentLang === 'ja' ? '再読み込み' : 'Reload'}</button></div>`;
       }
       return;
     }
