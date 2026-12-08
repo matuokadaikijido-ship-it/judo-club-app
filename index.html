@@ -2710,7 +2710,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   initCropperEvents();
   bindDesktopLoginEnterKeys();
   bindModalDismissHandlers();
-  setLang(localStorage.getItem('judoLang') || 'en');
+  const initialLang = getSavedPreferredLang();
+  setLang(initialLang, false);
 
   // Remove legacy insecure localStorage entry if present
   localStorage.removeItem('judoSavedFamily');
@@ -2796,10 +2797,22 @@ function toMinutes24(hStr, mStr, ampm) {
   return h * 60 + parseInt(mStr, 10);
 }
 
-function setLang(lang) {
+function getSavedPreferredLang() {
+  try {
+    const ls = localStorage.getItem('judoLang');
+    if (ls === 'ja' || ls === 'en') return ls;
+  } catch {}
+  const ck = document.cookie.match(/(?:^|;\s*)judoLang=(ja|en)(?:;|$)/);
+  if (ck) return ck[1];
+  const browserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+  return browserLang.startsWith('ja') ? 'ja' : 'en';
+}
+
+function setLang(lang, rerender = true) {
   const safeLang = (lang === 'ja') ? 'ja' : 'en';
   currentLang = safeLang;
-  localStorage.setItem('judoLang', safeLang);
+  try { localStorage.setItem('judoLang', safeLang); } catch {}
+  try { document.cookie = `judoLang=${safeLang}; path=/; max-age=31536000; SameSite=Lax`; } catch {}
   document.documentElement.lang = safeLang;
   document.documentElement.dir = 'ltr';
   ['en', 'ja'].forEach(l => {
@@ -2819,6 +2832,7 @@ function setLang(lang) {
   const pastLbl = document.getElementById('togglePastSchedLabel');
   if (pastLbl) pastLbl.textContent = showPastSchedulesFlag ? t('hide_past_schedules') : t('view_past_schedules');
   renderGuides();
+  if (!rerender) return;
   if (currentFamily) { renderMemberDashboard(); renderCalendarGrid(); }
   else if (currentAdmin) renderAdminDashboard();
   else renderPublicHome();
