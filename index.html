@@ -7,6 +7,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="JAPAN JUDO CLUB" />
+  <meta property="og:url" content="https://judo-club-app.pages.dev/" />
+  <meta property="og:title" content="JAPAN JUDO CLUB | Riyadh" />
+  <meta property="og:description" content="Class schedule, pass balance & venue QR check-in for Japan Judo Club members." />
+  <meta property="og:image" content="https://judo-club-app.pages.dev/icon-512.png?v=3" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="JAPAN JUDO CLUB | Riyadh" />
+  <meta name="twitter:description" content="Class schedule, pass balance & venue QR check-in for Japan Judo Club members." />
+  <meta name="twitter:image" content="https://judo-club-app.pages.dev/icon-512.png?v=3" />
   <link rel="manifest" href="./manifest.json?v=3" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
@@ -45,6 +58,16 @@
       padding-left: 0 !important;
       opacity: 1 !important;
     }
+    @keyframes jjcModalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes jjcModalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-backdrop-anim { animation: jjcModalFade 0.18s ease-out; }
+    .modal-backdrop-anim > div { animation: jjcModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen safe-pb">
@@ -112,7 +135,12 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="pin_label">Your 4-Digit PIN</label>
-            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
+            <div class="relative">
+              <input id="loginPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm tracking-widest ltr-lock outline-none focus:border-slate-900 transition" />
+              <button type="button" onclick="toggleInputVisibility('loginPin', this)" aria-label="Toggle PIN visibility" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
           </div>
           <button id="memberLoginSubmitBtn" type="button" onclick="handleMemberLogin()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-sm text-sm transition" data-i18n="login_btn">Log In</button>
           <p id="memberLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -408,7 +436,7 @@
                 <input id="homeSearchInput" oninput="renderAdminHomeCheckin()" type="text" data-i18n-placeholder="search_placeholder" placeholder="Search name or phone..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-slate-900" />
               </div>
             </div>
-            <div id="homeQuickCheckinList" class="h-56 lg:h-72 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5 pr-1"></div>
+            <div id="homeQuickCheckinList" class="lg:h-72 lg:overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2.5 lg:pr-1"></div>
           </div>
 
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
@@ -419,7 +447,7 @@
                 <button type="button" onclick="toggleAllAttDates()" id="attLogAllBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-i18n="all_dates_btn">All Dates</button>
               </div>
             </div>
-            <div id="adminAttendanceLogsList" class="h-60 lg:h-[420px] overflow-y-auto divide-y divide-slate-100 text-xs pr-1"></div>
+            <div id="adminAttendanceLogsList" class="lg:h-[420px] lg:overflow-y-auto divide-y divide-slate-100 text-xs lg:pr-1"></div>
           </div>
         </div>
 
@@ -638,8 +666,18 @@
               <span class="text-[11px] text-slate-400">8+ chars, A-Z, a-z, 0-9</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="New password" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
-              <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Confirm new password" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+              <div class="relative">
+                <input id="staffNewPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="New password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                <button type="button" onclick="toggleInputVisibility('staffNewPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </div>
+              <div class="relative">
+                <input id="staffConfirmPwInput" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Confirm new password" class="w-full px-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-xs ltr-lock outline-none focus:border-slate-900" />
+                <button type="button" onclick="toggleInputVisibility('staffConfirmPwInput', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </div>
               <button id="staffChangePwBtn" type="button" onclick="handleStaffChangePassword()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold" data-i18n="update_pw_btn">Update Password</button>
             </div>
             <p id="staffChangePwMsg" class="hidden text-xs font-bold"></p>
@@ -663,8 +701,11 @@
               <button id="inviteCoachSubmitBtn" type="button" onclick="handleOwnerInviteCoach()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">+ Create Account & Generate Password</button>
               <span id="inviteCoachError" class="hidden text-xs font-bold text-rose-600"></span>
             </div>
-            <div id="issuedCoachCredentialBox" class="hidden p-3.5 rounded-xl bg-slate-900 text-white space-y-1 text-xs">
-              <div class="font-bold text-amber-400">Issued Credentials (Share with Coach)</div>
+            <div id="issuedCoachCredentialBox" class="hidden p-3.5 rounded-xl bg-slate-900 text-white space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-amber-400">Issued Credentials (Share with Coach)</div>
+                <button type="button" onclick="copyIssuedCoachCredentials()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0 transition" data-i18n="copy_creds_btn">Copy for WhatsApp</button>
+              </div>
               <div>Email: <span id="issuedCoachEmailText" class="font-mono select-all"></span></div>
               <div>Initial Password: <span id="issuedCoachPwText" class="font-mono text-amber-300 font-bold select-all"></span></div>
             </div>
@@ -787,7 +828,12 @@
 
     <div>
       <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="set_own_pin_label">Set Your Own 4-Digit PIN</label>
-      <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
+      <div class="relative">
+        <input id="regPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-center text-base tracking-widest ltr-lock transition" />
+        <button type="button" onclick="toggleInputVisibility('regPin', this)" aria-label="Toggle PIN" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        </button>
+      </div>
     </div>
 
     <div id="regChildrenSection" class="hidden space-y-2 pt-1 border-t border-slate-100">
@@ -1013,7 +1059,10 @@
       <img id="venueQrImage" src="" alt="Check-in QR Code" class="w-52 h-52 mx-auto" />
     </div>
     <div id="venueQrUrlText" class="text-[10px] font-mono text-slate-400 break-all bg-slate-50 p-2 rounded-lg ltr-lock"></div>
-    <button type="button" onclick="closeModal('venueQrModal')" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs" data-i18n="close_btn">Close</button>
+    <div class="flex gap-2">
+      <button type="button" onclick="downloadVenueQrImage()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs transition" data-i18n="save_qr_btn">Save QR Image</button>
+      <button type="button" onclick="closeModal('venueQrModal')" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="close_btn">Close</button>
+    </div>
   </div>
 </div>
 
@@ -1357,7 +1406,12 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="password_label">Password</label>
-        <input id="staffPassword" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+        <div class="relative">
+          <input id="staffPassword" type="password" dir="ltr" oninput="clearFieldError(this)" placeholder="Password" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm ltr-lock transition" />
+          <button type="button" onclick="toggleInputVisibility('staffPassword', this)" aria-label="Toggle password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </button>
+        </div>
       </div>
       <button id="staffLoginSubmitBtn" type="button" onclick="handleStaffLogin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="staff_login_btn">Log In</button>
       <p id="staffLoginError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
@@ -1409,7 +1463,12 @@
       <h3 class="font-bold text-base text-slate-900" data-i18n="change_pin">Change 4-Digit PIN</h3>
       <button type="button" onclick="closeModal('changePinModal')" class="text-slate-400 text-xl">&times;</button>
     </div>
-    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock transition" />
+    <div class="relative">
+      <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" dir="ltr" oninput="clearFieldError(this); normalizeNumericInput(this)" placeholder="PIN e.g. 1234" class="w-full px-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest ltr-lock transition" />
+      <button type="button" onclick="toggleInputVisibility('newPinInput', this)" aria-label="Toggle PIN" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+      </button>
+    </div>
     <button id="updatePinBtn" type="button" onclick="updateFamilyPin()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs transition" data-i18n="update_pin_btn">Update PIN</button>
     <p id="updatePinError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
   </div>
@@ -1920,6 +1979,7 @@ const i18n = {
     payment_note_label: "Note (Optional)", payment_note_placeholder: "e.g. Parent bank name, sibling discount...",
     pwa_modal_sub: "Open like an app in 1 tap at the dojo", pwa_install_now_btn: "+ Add to Home Screen Now",
     pwa_never_btn: "Don't Show Again", pwa_later_btn: "Later",
+    copy_creds_btn: "Copy for WhatsApp", save_qr_btn: "Save QR Image",
     first_login_pw_alert: "First-time login detected. Please set your own strong password below. Once updated, the initial password can no longer be used.",
     child_upcoming_sched: "Upcoming Classes for This Category", child_att_dates: "Attendance History (Dates)",
     qr_print_hint: "Display at the venue entrance. Scanning unlocks the check-in button.",
@@ -2020,6 +2080,7 @@ const i18n = {
     payment_note_label: "メモ（任意）", payment_note_placeholder: "例：保護者名義で振込、兄弟割引など...",
     pwa_modal_sub: "ホーム画面に追加すると、道場で1タップですぐ開けます", pwa_install_now_btn: "+ 今すぐホーム画面に追加",
     pwa_never_btn: "もう表示しない", pwa_later_btn: "あとで",
+    copy_creds_btn: "ログイン情報をコピー", save_qr_btn: "QR画像を保存",
     first_login_pw_alert: "初回ログインです。セキュリティのため下のフォームから新しいパスワードを設定してください（設定後は初期パスワードではログインできなくなります）。",
     child_upcoming_sched: "このカテゴリーの直近スケジュール", child_att_dates: "過去の出席日一覧",
     qr_print_hint: "練習場所の受付に掲示してください。読み取るとこの会場固定の出席画面が開きます。",
@@ -2128,6 +2189,75 @@ function bindDesktopLoginEnterKeys() {
   });
 }
 
+function toggleInputVisibility(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  if (btn) {
+    btn.classList.toggle('text-slate-900', !showing);
+    btn.classList.toggle('text-slate-400', showing);
+    btn.innerHTML = showing
+      ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>'
+      : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>';
+  }
+}
+
+async function copyIssuedCoachCredentials() {
+  const email = document.getElementById('issuedCoachEmailText')?.textContent || '';
+  const pw = document.getElementById('issuedCoachPwText')?.textContent || '';
+  if (!email || !pw) return;
+  const appUrl = window.location.origin + window.location.pathname;
+  const msg = `JAPAN JUDO CLUB Staff Login\nURL: ${appUrl}\nEmail: ${email}\nInitial Password: ${pw}\n(Please change your password after first login.)`;
+  try {
+    await navigator.clipboard.writeText(msg);
+    showToast('Copied!', currentLang === 'ja' ? 'WhatsAppにそのまま貼り付けできます' : 'Ready to paste into WhatsApp');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('Copied!', currentLang === 'ja' ? 'コピーしました' : 'Credentials copied');
+  }
+}
+
+async function downloadVenueQrImage() {
+  const img = document.getElementById('venueQrImage');
+  const title = (document.getElementById('qrModalVenueTitle')?.textContent || 'Venue').replace(/[^A-Za-z0-9_-]+/g, '_');
+  if (!img?.src) return;
+  try {
+    const res = await fetch(img.src);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `JapanJudoClub_QR_${title}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Saved', currentLang === 'ja' ? 'QR画像を保存しました' : 'QR image downloaded');
+  } catch {
+    window.open(img.src, '_blank', 'noopener');
+  }
+}
+
+function bindModalDismissHandlers() {
+  const protectedIds = new Set(['customConfirmModal', 'giantSuccessOverlay', 'toastOverlay']);
+  document.querySelectorAll('div[id$="Modal"]').forEach(modal => {
+    if (protectedIds.has(modal.id)) return;
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal(modal.id);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const openModals = Array.from(document.querySelectorAll('div[id$="Modal"]'))
+      .filter(m => !m.classList.contains('hidden') && !protectedIds.has(m.id));
+    if (openModals.length) closeModal(openModals[openModals.length - 1].id);
+  });
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   if (isRunningStandalone() || localStorage.getItem('pwaBannerDismissed') === '1' || localStorage.getItem('pwaPromptNever') === '1') {
     const pb = document.getElementById('pwaBanner');
@@ -2142,11 +2272,43 @@ window.addEventListener('DOMContentLoaded', async () => {
   initDrumTimePickers();
   initCropperEvents();
   bindDesktopLoginEnterKeys();
+  bindModalDismissHandlers();
   setLang(localStorage.getItem('judoLang') || 'en');
 
   // Remove legacy insecure localStorage entry if present
   localStorage.removeItem('judoSavedFamily');
 
+  // 1. Restore Staff Session (if not in QR check-in flow)
+  const savedStaffToken = localStorage.getItem('judoStaffToken');
+  if (savedStaffToken && !IS_QR_MODE) {
+    try {
+      if (!IS_DEMO) {
+        const { data: sRes, error: sErr } = await sb.rpc('staff_verify_session', { p_token: savedStaffToken });
+        if (!sErr && sRes?.ok && sRes?.coach) {
+          const coachRow = sRes.coach;
+          currentStaffToken = savedStaffToken;
+          currentMemberToken = null;
+          applySessionHeaders();
+          clearMasterCache('coaches');
+          currentAdmin = {
+            ...coachRow,
+            email: (coachRow.email || '').toLowerCase(),
+            role: (coachRow.email || '').toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
+            can_edit_students: (coachRow.email || '').toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
+          };
+          switchView('admin');
+          await renderAdminDashboard();
+          const firstAlert = document.getElementById('firstLoginPwAlert');
+          if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
+          if (sRes.first_login) switchAdminTab('settings');
+          return;
+        }
+        localStorage.removeItem('judoStaffToken');
+      }
+    } catch { localStorage.removeItem('judoStaffToken'); }
+  }
+
+  // 2. Restore Member Session
   const savedToken = localStorage.getItem('judoMemberToken');
   if (savedToken) {
     try {
@@ -2269,9 +2431,18 @@ async function getVenues(force = false) {
 }
 async function getCoaches(force = false) {
   if (IS_DEMO) return demoDB.coaches.filter(c => c.is_active !== false);
-  if (!force && masterCache.coaches) return masterCache.coaches;
-  const { data } = await sb.from('coaches').select('*').order('sort_order', { ascending: true });
-  masterCache.coaches = (data || []).filter(c => c.is_active !== false);
+  const modeKey = currentStaffToken ? 'staff' : 'public';
+  if (!force && masterCache.coaches && masterCache.coachesMode === modeKey) return masterCache.coaches;
+  let list = [];
+  if (currentStaffToken) {
+    const { data } = await sb.from('coaches').select('*').order('sort_order', { ascending: true });
+    list = (data || []).filter(c => c.is_active !== false);
+  } else {
+    const { data } = await sb.rpc('get_public_coaches');
+    list = data || [];
+  }
+  masterCache.coaches = list;
+  masterCache.coachesMode = modeKey;
   return masterCache.coaches;
 }
 async function getSchedules() {
@@ -2431,6 +2602,14 @@ async function openCoachProfileDetail(coachId) {
 }
 
 async function renderPublicHome() {
+  const schedBox = document.getElementById('publicScheduleList');
+  const coachBox = document.getElementById('publicCoachesList');
+  if (schedBox && !schedBox.children.length) {
+    schedBox.innerHTML = `<div class="h-24 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-24 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
+  }
+  if (coachBox && !coachBox.children.length) {
+    coachBox.innerHTML = `<div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div><div class="h-16 rounded-2xl bg-slate-200/70 animate-pulse"></div>`;
+  }
   const today = getTodayRiyadh();
   const [schedules, cats, venues, coaches, notices] = await Promise.all([getSchedules(), getCategories(), getVenues(), getCoaches(), getNotices()]);
   const upcoming = schedules.filter(s => s.event_date >= today).slice(0, 4);
@@ -2729,8 +2908,8 @@ async function renderMemberDashboard() {
     const showLowWarn = rem <= 2;
     const cat = cats.find(c => String(c.id) === String(s.category_id));
     return `
-      <div onclick="openMemberChildDetail('${escapeJsStr(s.id)}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border-2 ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition flex items-center justify-between">
-        <div>
+      <div onclick="openMemberChildDetail('${escapeJsStr(s.id)}')" class="cursor-pointer active:scale-[0.99] bg-white rounded-2xl p-4 shadow-sm border-2 ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition flex items-center justify-between gap-3">
+        <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h4 class="font-extrabold text-base text-slate-900 notranslate">${escapeHtml(s.first_name)}</h4>
             ${getCatBadgeHTML(cat)}
@@ -2739,9 +2918,12 @@ async function renderMemberDashboard() {
           <p class="text-xs text-slate-500 mt-1">${t('total_attended_lbl')}: ${s.total_attended}</p>
           ${showLowWarn ? `<p class="text-[11px] font-bold ${isRed ? 'text-rose-600' : 'text-amber-600'} mt-1">${escapeHtml(getLowPassText(rem))}</p>` : ''}
         </div>
-        <div class="text-right shrink-0">
-          <div class="text-[11px] text-slate-500">${t('remaining_lbl')}</div>
-          <div class="text-3xl font-extrabold ${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-600' : 'text-slate-900')}">${rem}</div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[11px] text-slate-500">${t('remaining_lbl')}</div>
+            <div class="text-3xl font-extrabold ${isRed ? 'text-rose-600' : (isYellow ? 'text-amber-600' : 'text-slate-900')}">${rem}</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </div>
       </div>`;
   }).join('');
@@ -3087,12 +3269,12 @@ async function submitFamilyCheckin() {
   setButtonLoading('submitCheckinConfirmBtn', true, 'Saving...');
   try {
     const venue_name = document.getElementById('memberCheckinVenue').value;
-    const today = getTodayRiyadh();
-    const results = [];
-    const errors = [];
+    let today = getTodayRiyadh();
+    let results = [];
+    let errors = [];
 
-    for (const st of selectedCheckinStudents) {
-      if (IS_DEMO) {
+    if (IS_DEMO) {
+      for (const st of selectedCheckinStudents) {
         const target = demoDB.students.find(x => String(x.id) === String(st.id));
         const already = demoDB.attendance_logs.some(l => String(l.student_id) === String(st.id) && l.attended_date === today);
         if (!target || target.remaining_classes <= 0 || already) {
@@ -3107,44 +3289,17 @@ async function submitFamilyCheckin() {
           student_name: target.first_name, venue_name, attended_date: today, is_special_second_class: false, created_at: new Date().toISOString()
         });
         results.push({ name: st.name, after: afterRem });
-      } else {
-        const [{ data: cur, error: stErr }, { data: existingToday, error: logCheckErr }] = await Promise.all([
-          sb.from('students').select('remaining_classes, total_attended').eq('id', st.id).single(),
-          sb.from('attendance_logs').select('id').eq('student_id', st.id).eq('attended_date', today).limit(1)
-        ]);
-        if (stErr || logCheckErr || !cur) {
-          errors.push(`${st.name}: Network error`);
-          continue;
-        }
-        if (existingToday && existingToday.length > 0) {
-          errors.push(`${st.name}: ${t('already_checked_txt')}`);
-          continue;
-        }
-        if (Number(cur.remaining_classes || 0) <= 0) {
-          errors.push(`${st.name}: ${t('zero_pass_txt')}`);
-          continue;
-        }
-        const afterRem = Number(cur.remaining_classes) - 1;
-        const { data: attRow, error: attErr } = await sb
-          .from('attendance_logs')
-          .insert({ student_id: st.id, family_id: currentFamily.id, venue_name, attended_date: today, recorded_by: 'self_qr' })
-          .select('id')
-          .single();
-        if (attErr) {
-          errors.push(`${st.name}: ${attErr.message}`);
-          continue;
-        }
-        const { error: updErr } = await sb
-          .from('students')
-          .update({ remaining_classes: afterRem, total_attended: Number(cur.total_attended || 0) + 1 })
-          .eq('id', st.id);
-        if (updErr) {
-          if (attRow?.id) await sb.from('attendance_logs').delete().eq('id', attRow.id);
-          errors.push(`${st.name}: ${updErr.message}`);
-          continue;
-        }
-        results.push({ name: st.name, after: afterRem });
       }
+    } else {
+      const ids = selectedCheckinStudents.map(s => s.id);
+      const { data: res, error } = await sb.rpc('member_checkin', { p_student_ids: ids, p_venue_name: venue_name });
+      if (error || !res) {
+        showToast('Check-in Failed', error?.message || 'Connection error. Please try again.');
+        return;
+      }
+      if (res.date) today = res.date;
+      results = res.results || [];
+      errors = res.errors || (res.error ? [res.error] : []);
     }
 
     if (!results.length) {
@@ -3292,12 +3447,11 @@ async function updateFamilyPin() {
   try {
     if (IS_DEMO) currentFamily.pin_code = newPin;
     else {
-      const { error } = await sb.from('families').update({ pin_code: newPin }).eq('id', currentFamily.id);
-      if (error) return triggerFormValidationError('updatePinBtn', 'updatePinError', error.message);
+      const { data: res, error } = await sb.rpc('member_change_pin', { p_new_pin: newPin });
+      if (error || !res?.ok) return triggerFormValidationError('updatePinBtn', 'updatePinError', error?.message || res?.error || 'Failed to update PIN.');
       currentFamily.pin_code = newPin;
-      const { data: reLogin } = await sb.rpc('member_login', { p_phone: currentFamily.phone, p_pin: newPin });
-      if (reLogin?.ok && reLogin?.token) {
-        currentMemberToken = reLogin.token;
+      if (res.token) {
+        currentMemberToken = res.token;
         applySessionHeaders();
         localStorage.setItem('judoMemberToken', currentMemberToken);
       }
@@ -3352,12 +3506,14 @@ async function saveSelfProfile() {
       currentFamily.phone = phone;
       demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id)).forEach(s => s.contact_phone = phone);
     } else {
-      const [{ error }] = await Promise.all([
-        sb.from('families').update({ parent_first_name, parent_family_name, phone }).eq('id', currentFamily.id),
-        sb.from('students').update({ contact_phone: phone }).eq('family_id', currentFamily.id)
-      ]);
-      if (error) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error.message);
-      Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
+      const { data: res, error } = await sb.rpc('member_update_profile', {
+        p_first: parent_first_name,
+        p_family: parent_family_name,
+        p_phone: phone
+      });
+      if (error || !res?.ok) return triggerFormValidationError('saveSelfBtn', 'saveSelfError', error?.message || res?.error || 'Update failed.');
+      if (res.family) currentFamily = res.family;
+      else Object.assign(currentFamily, { parent_first_name, parent_family_name, phone });
     }
     closeModal('editSelfProfileModal');
     await renderMemberDashboard();
@@ -3418,7 +3574,10 @@ async function handleStaffLogin() {
       const coachRow = res.coach;
       currentStaffToken = res.token || null;
       currentMemberToken = null;
+      if (currentStaffToken) localStorage.setItem('judoStaffToken', currentStaffToken);
+      localStorage.removeItem('judoMemberToken');
       applySessionHeaders();
+      clearMasterCache('coaches');
       isFirstLogin = Boolean(res.first_login);
       currentAdmin = {
         ...coachRow,
@@ -3886,7 +4045,7 @@ async function renderAdminDirectory() {
     const isYellow = rem === 2;
 
     return `
-      <div onclick="openStudentDetailModal('${escapeJsStr(s.id)}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition space-y-2.5">
+      <div onclick="openStudentDetailModal('${escapeJsStr(s.id)}')" class="cursor-pointer active:scale-[0.99] bg-white rounded-2xl p-4 shadow-sm border ${isRed ? 'border-rose-400' : (isYellow ? 'border-amber-400' : 'border-slate-200 hover:border-slate-400')} transition space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -3895,7 +4054,10 @@ async function renderAdminDirectory() {
             </div>
             <div class="text-[11px] text-slate-500 mt-1 ltr-lock notranslate">${escapeHtml(s.contact_phone || fam?.phone || '')} &bull; ${escapeHtml(venue ? venue.name : '')} &bull; Total: ${s.total_attended}</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 notranslate ${isRed ? 'bg-rose-100 text-rose-700' : (isYellow ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800')}">${rem} left</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold notranslate ${isRed ? 'bg-rose-100 text-rose-700' : (isYellow ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800')}">${rem} left</span>
+            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
         </div>
         <div class="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
           <button type="button" onclick="event.stopPropagation(); openAdjustModal('${escapeJsStr(s.id)}', '${escapeJsStr(s.first_name)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold notranslate">± Adjust</button>
@@ -5090,7 +5252,7 @@ async function renderAdminFinance() {
         const displayName = p.student_name || p.payer_summary || 'Student';
         const isPrepaid = !p.student_id;
         return `
-          <div onclick="openPaymentDetailModal('${escapeJsStr(p.id)}')" class="cursor-pointer py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between">
+          <div onclick="openPaymentDetailModal('${escapeJsStr(p.id)}')" class="cursor-pointer active:scale-[0.99] py-3 px-2 hover:bg-slate-50 rounded-xl flex items-center justify-between gap-2 transition">
             <div class="min-w-0 pr-2">
               <div class="font-bold text-slate-900 notranslate flex items-center gap-1.5 flex-wrap">
                 <span class="truncate">${escapeHtml(displayName)}</span>
@@ -5100,9 +5262,12 @@ async function renderAdminFinance() {
               <div class="text-[11px] text-slate-500 notranslate">${escapeHtml(p.venue_name || '')} &bull; Transfer &bull; ${escapeHtml(p.received_by_name || '')}</div>
               ${p.note ? `<div class="text-[11px] text-amber-700 truncate mt-0.5">Note: ${escapeHtml(p.note)}</div>` : ''}
             </div>
-            <div class="text-right shrink-0">
-              <div class="font-extrabold text-slate-900 ltr-lock notranslate">${Number(p.amount_sar).toLocaleString()} SAR</div>
-              <div class="text-[10px] text-slate-400 font-mono ltr-lock">${formatDateRiyadh(p.created_at)}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="font-extrabold text-slate-900 ltr-lock notranslate">${Number(p.amount_sar).toLocaleString()} SAR</div>
+                <div class="text-[10px] text-slate-400 font-mono ltr-lock">${formatDateRiyadh(p.created_at)}</div>
+              </div>
+              <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </div>
           </div>`;
       }).join('')
@@ -5644,6 +5809,8 @@ async function logout() {
   currentMemberToken = null;
   localStorage.removeItem('judoSavedFamily');
   localStorage.removeItem('judoMemberToken');
+  localStorage.removeItem('judoStaffToken');
+  clearMasterCache('coaches');
   document.getElementById('headerBellBtn').classList.add('hidden');
   const firstAlert = document.getElementById('firstLoginPwAlert');
   if (firstAlert) firstAlert.classList.add('hidden');
@@ -5658,8 +5825,22 @@ async function logout() {
   await renderPublicHome();
 }
 
-function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
-function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.remove('hidden');
+    el.classList.remove('modal-backdrop-anim');
+    void el.offsetWidth;
+    el.classList.add('modal-backdrop-anim');
+  }
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('hidden');
+    el.classList.remove('modal-backdrop-anim');
+  }
+}
 
 function showToast(title, sub) {
   const overlay = document.getElementById('toastOverlay');
