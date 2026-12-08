@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-0035" />
+  <meta name="app-build" content="20261209-0110" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-0035" />
+  <link rel="stylesheet" href="/styles.css?v=20261209-0110" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -80,16 +80,17 @@
     }
     .animate-shake { animation: btnShake 0.35s ease-in-out; }
     .input-error { border-color: #e11d48 !important; background-color: #fff1f2 !important; }
-    .sel-arrow-fix {
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.7rem center;
-      background-size: 14px 14px;
+    select.sel-arrow-fix, .sel-arrow-fix {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 0.7rem center !important;
+      background-size: 14px 14px !important;
       padding-right: 2rem !important;
     }
+    select.sel-arrow-fix::-ms-expand { display: none; }
     .sel-locked {
       appearance: none;
       -webkit-appearance: none;
@@ -303,9 +304,9 @@
           </button>
 
           <div class="space-y-3">
-            <div class="flex items-center justify-between px-1">
-              <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider" data-i18n="registered_members">Registered Members (Tap for details)</h3>
-              <button type="button" onclick="openAddSiblingModal()" class="text-xs font-bold text-amber-600 hover:text-amber-700" data-i18n="add_family_member">+ Add Family Member</button>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider min-w-0 leading-snug" data-i18n="registered_members">Registered Members (Tap for details)</h3>
+              <button type="button" onclick="openAddSiblingModal()" class="text-xs font-bold text-amber-600 hover:text-amber-700 whitespace-nowrap shrink-0" data-i18n="add_family_member">+ Add Family Member</button>
             </div>
             <div id="memberStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
@@ -335,9 +336,9 @@
         <div id="member-tab-schedule" class="hidden space-y-4">
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
             <div class="flex items-center justify-between gap-2 sticky top-16 bg-white/95 backdrop-blur py-2 z-20 border-b border-slate-100">
-              <h3 class="font-bold text-slate-900 text-base" data-i18n="class_schedule_title">Class Schedule</h3>
-              <button type="button" onclick="toggleScheduleCalendar()" id="toggleCalBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <h3 class="font-bold text-slate-900 text-base min-w-0" data-i18n="class_schedule_title">Class Schedule</h3>
+              <button type="button" onclick="toggleScheduleCalendar()" id="toggleCalBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
+                <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <span id="toggleCalBtnText" data-i18n="open_calendar">Open Calendar</span>
               </button>
             </div>
@@ -1950,7 +1951,13 @@ function setButtonLoading(btnId, loading, loadingLabel = 'Saving...') {
   } else {
     btn.disabled = false;
     btn.classList.remove('opacity-60', 'cursor-not-allowed');
-    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    const i18nKey = btn.getAttribute('data-i18n');
+    if (i18nKey && i18n[currentLang] && i18n[currentLang][i18nKey]) {
+      btn.textContent = i18n[currentLang][i18nKey];
+    } else if (btn.dataset.origHtml) {
+      btn.innerHTML = btn.dataset.origHtml;
+    }
+    delete btn.dataset.origHtml;
   }
 }
 
@@ -3283,6 +3290,9 @@ function setLang(lang, rerender = true) {
   });
   const pastLbl = document.getElementById('togglePastSchedLabel');
   if (pastLbl) pastLbl.textContent = showPastSchedulesFlag ? t('hide_past_schedules') : t('view_past_schedules');
+  const calBox = document.getElementById('collapsibleCalendarBox');
+  const calBtnTxt = document.getElementById('toggleCalBtnText');
+  if (calBox && calBtnTxt) calBtnTxt.textContent = calBox.classList.contains('hidden') ? t('open_calendar') : t('close_calendar');
   renderGuides();
   if (!rerender) return;
   if (currentFamily) { renderMemberDashboard(); renderCalendarGrid(); }
@@ -3953,6 +3963,10 @@ async function handleMemberLogin() {
     }
 
     localStorage.setItem('judoMemberToken', currentMemberToken);
+    phoneEl.value = '';
+    pinEl.value = '';
+    setButtonLoading('memberLoginSubmitBtn', false);
+    isBusyAction = false;
     await enterMemberDashboard();
     if (IS_QR_MODE) openFamilyCheckinModal();
   } finally {
@@ -4002,12 +4016,14 @@ function setReadNotifIds(ids) {
 }
 
 async function renderMemberDashboard() {
-  if (!currentFamily) return;
-  const displayParent = currentFamily.parent_first_name || 'Member';
+  const fam = currentFamily;
+  if (!fam) return;
+  const displayParent = fam.parent_first_name || 'Member';
   ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = displayParent);
-  ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = currentFamily.phone);
+  ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = fam.phone);
 
   const [notifs, notices, cats, venues, coaches, allSchedules, clubSettings] = await Promise.all([getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings()]);
+  if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
   const readIds = getReadNotifIds();
   const today = getTodayRiyadh();
 
@@ -4024,22 +4040,24 @@ async function renderMemberDashboard() {
 
   let students = [], attLogs = [], payLogs = [], claimedPrepaid = [];
   if (IS_DEMO) {
-    students = demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id) && s.is_active !== false);
-    attLogs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(currentFamily.id));
-    payLogs = demoDB.payment_logs.filter(p => String(p.family_id) === String(currentFamily.id));
+    students = demoDB.students.filter(s => String(s.family_id) === String(fam.id) && s.is_active !== false);
+    attLogs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(fam.id));
+    payLogs = demoDB.payment_logs.filter(p => String(p.family_id) === String(fam.id));
     const stIds = students.map(s => String(s.id));
     claimedPrepaid = demoDB.prepaid_passes.filter(pp => pp.status === 'claimed' && stIds.includes(String(pp.claimed_student_id)));
   } else {
     const [sRes, aRes, pRes] = await Promise.all([
-      sb.from('students').select('*').eq('family_id', currentFamily.id),
-      sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(50),
-      sb.from('payment_logs').select('*, students(first_name)').eq('family_id', currentFamily.id).order('created_at', { ascending: false }).limit(50)
+      sb.from('students').select('*').eq('family_id', fam.id),
+      sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50),
+      sb.from('payment_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50)
     ]);
+    if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
     students = (sRes.data || []).filter(s => s.is_active !== false);
     attLogs = aRes.data || [];
     payLogs = pRes.data || [];
     if (students.length) {
       const { data: ppData } = await sb.from('prepaid_passes').select('*').eq('status', 'claimed').in('claimed_student_id', students.map(s => s.id));
+      if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
       claimedPrepaid = ppData || [];
     }
   }
@@ -4196,7 +4214,10 @@ async function openSeparateAccountModal(targetFamilyId = null, preselectStudentI
     students = (data || []).filter(s => s.is_active !== false);
   }
   if (!students.length) return;
-  document.getElementById('sepStudentSelect').innerHTML = students.map(s => `<option value="${s.id}" ${String(s.id) === String(preselectStudentId) ? 'selected' : ''}>${s.first_name} (${s.remaining_classes} passes)</option>`).join('');
+  document.getElementById('sepStudentSelect').innerHTML = students.map(s => {
+    const passTxt = currentLang === 'ja' ? `残り${s.remaining_classes}回` : `${s.remaining_classes} passes`;
+    return `<option value="${s.id}" ${String(s.id) === String(preselectStudentId) ? 'selected' : ''}>${escapeHtml(s.first_name)} (${passTxt})</option>`;
+  }).join('');
   document.getElementById('sepPhoneInput').value = '';
   document.getElementById('sepPinInput').value = '';
   openModal('separateAccountModal');
@@ -4317,17 +4338,17 @@ async function clearCalFilter() {
   await renderCalendarGrid();
   await renderMemberDashboard();
 }
-async function renderCalendarGrid() {
-  const schedules = await getSchedules();
+function paintCalendarGridFromList(schedules) {
   const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('calMonthLabel').textContent = currentLang === 'ja' ? `${calYear}年${calMonth + 1}月` : `${monthNames[calMonth]} ${calYear}`;
+  const lbl = document.getElementById('calMonthLabel');
+  if (lbl) lbl.textContent = currentLang === 'ja' ? `${calYear}年${calMonth + 1}月` : `${monthNames[calMonth]} ${calYear}`;
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   let html = '';
   for (let i = 0; i < firstDay; i++) html += '<div></div>';
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const dayEvents = schedules.filter(s => s.event_date === dateStr);
+    const dayEvents = (schedules || []).filter(s => s.event_date === dateStr);
     const hasNormal = dayEvents.some(e => e.status_type === 'normal');
     const hasSpecialOrCancelled = dayEvents.some(e => e.status_type !== 'normal');
     const isSelected = selectedCalDate === dateStr;
@@ -4346,7 +4367,14 @@ async function renderCalendarGrid() {
         ${dotsHtml}
       </button>`;
   }
-  document.getElementById('calDaysGrid').innerHTML = html;
+  const grid = document.getElementById('calDaysGrid');
+  if (grid) grid.innerHTML = html;
+}
+async function renderCalendarGrid() {
+  const initialList = (memberCache?.schedules?.length ? memberCache.schedules : latestSchedulesCache) || [];
+  paintCalendarGridFromList(initialList);
+  const schedules = await getSchedules();
+  paintCalendarGridFromList(schedules);
 }
 async function selectCalDay(dateStr) {
   selectedCalDate = (selectedCalDate === dateStr) ? null : dateStr;
@@ -4793,7 +4821,12 @@ async function handleStaffLogin() {
         return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', msg, [emailEl]);
       }
       if (!res || !res.ok || !res.coach) {
-        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', res?.error || t('err_invalid_staff_creds'), [emailEl, passEl]);
+        let errTxt = res?.error || t('err_invalid_staff_creds');
+        if (currentLang === 'ja') {
+          if (/invalid email or password/i.test(errTxt)) errTxt = t('err_invalid_staff_creds');
+          else if (/too many failed/i.test(errTxt)) errTxt = 'ログイン失敗が続いたため、5分ほどお待ちください。';
+        }
+        return triggerFormValidationError('staffLoginSubmitBtn', 'staffLoginError', errTxt, [emailEl, passEl]);
       }
 
       const coachRow = res.coach;
@@ -7355,6 +7388,14 @@ function switchView(view) {
 async function logout() {
   const staffTok = currentStaffToken;
   const memberTok = currentMemberToken;
+  isBusyAction = false;
+  setStaffLoginLocked(false);
+  setButtonLoading('memberLoginSubmitBtn', false);
+  setButtonLoading('staffLoginSubmitBtn', false);
+  const lp = document.getElementById('loginPhone');
+  const lpin = document.getElementById('loginPin');
+  if (lp) lp.value = '';
+  if (lpin) lpin.value = '';
   currentFamily = null;
   currentAdmin = null;
   currentStaffToken = null;
