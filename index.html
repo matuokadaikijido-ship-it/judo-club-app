@@ -2,9 +2,10 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
@@ -20,12 +21,15 @@
   <meta name="twitter:title" content="JAPAN JUDO CLUB | Riyadh" />
   <meta name="twitter:description" content="Class schedule, pass balance & venue QR check-in for Japan Judo Club members." />
   <meta name="twitter:image" content="https://judo-club-app.pages.dev/icon-512.png?v=3" />
-  <link rel="manifest" href="./manifest.json?v=3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="manifest" href="/manifest.json?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" />
   <title>JAPAN JUDO CLUB</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -70,7 +74,7 @@
     .modal-backdrop-anim > div { animation: jjcModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased">
+<body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased" style="background-color:#F7F7F5;color:#0f172a;">
 
 <header class="bg-slate-950 text-white sticky top-0 z-40 border-b border-slate-800 shadow-sm">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
@@ -1639,9 +1643,24 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 function createSbClient(headers = {}) {
   if (IS_DEMO) return null;
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
   return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers } });
 }
 let sb = createSbClient();
+
+async function ensureSupabaseReady(maxWaitMs = 5000) {
+  if (IS_DEMO || sb) return !!sb;
+  const started = Date.now();
+  while (Date.now() - started < maxWaitMs) {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      applySessionHeaders();
+      if (!sb) sb = createSbClient();
+      return !!sb;
+    }
+    await new Promise(r => setTimeout(r, 120));
+  }
+  return false;
+}
 
 const OWNER_EMAIL = 'matuokadaikijido@gmail.com';
 const DEMO_STAFF_CREDS = {};
@@ -2695,87 +2714,109 @@ function bindModalDismissHandlers() {
   });
 }
 
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) window.location.reload();
+});
+
 window.addEventListener('DOMContentLoaded', async () => {
-  if (isRunningStandalone() || localStorage.getItem('pwaBannerDismissed') === '1' || localStorage.getItem('pwaPromptNever') === '1') {
-    const pb = document.getElementById('pwaBanner');
-    if (pb) pb.classList.add('hidden');
-  }
-  const today = getTodayRiyadh();
-  const sDate = document.getElementById('schedDate');
-  const aDate = document.getElementById('attLogDateFilter');
-  if (sDate) sDate.value = today;
-  if (aDate) aDate.value = today;
-
-  initDrumTimePickers();
-  initCropperEvents();
-  bindDesktopLoginEnterKeys();
-  bindModalDismissHandlers();
-  const initialLang = getSavedPreferredLang();
-  setLang(initialLang, false);
-
-  // Remove legacy insecure localStorage entry if present
-  localStorage.removeItem('judoSavedFamily');
-
-  // 1. Restore Staff Session (if not in QR check-in flow)
-  const savedStaffToken = localStorage.getItem('judoStaffToken');
-  if (savedStaffToken && !IS_QR_MODE) {
+  try {
+    let bannerHidden = isRunningStandalone();
     try {
-      if (!IS_DEMO) {
-        const { data: sRes, error: sErr } = await sb.rpc('staff_verify_session', { p_token: savedStaffToken });
-        if (!sErr && sRes?.ok && sRes?.coach) {
-          const coachRow = sRes.coach;
-          currentStaffToken = savedStaffToken;
-          currentMemberToken = null;
-          applySessionHeaders();
-          clearMasterCache('coaches');
-          currentAdmin = {
-            ...coachRow,
-            email: (coachRow.email || '').toLowerCase(),
-            role: (coachRow.email || '').toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
-            can_edit_students: (coachRow.email || '').toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
-          };
-          switchView('admin');
-          await renderAdminDashboard();
-          const firstAlert = document.getElementById('firstLoginPwAlert');
-          if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
-          if (sRes.first_login) switchAdminTab('settings');
-          return;
-        }
-        localStorage.removeItem('judoStaffToken');
-      }
-    } catch { localStorage.removeItem('judoStaffToken'); }
-  }
+      bannerHidden = bannerHidden || localStorage.getItem('pwaBannerDismissed') === '1' || localStorage.getItem('pwaPromptNever') === '1';
+    } catch {}
+    if (bannerHidden) {
+      const pb = document.getElementById('pwaBanner');
+      if (pb) pb.classList.add('hidden');
+    }
+    const today = getTodayRiyadh();
+    const sDate = document.getElementById('schedDate');
+    const aDate = document.getElementById('attLogDateFilter');
+    if (sDate) sDate.value = today;
+    if (aDate) aDate.value = today;
 
-  // 2. Restore Member Session
-  const savedToken = localStorage.getItem('judoMemberToken');
-  if (savedToken) {
-    try {
-      if (IS_DEMO) {
-        const found = demoDB.families.find(f => String(f.id) === String(savedToken));
-        if (found) {
-          currentFamily = found;
-          currentMemberToken = savedToken;
-          await enterMemberDashboard();
-          if (IS_QR_MODE) openFamilyCheckinModal();
-          return;
-        }
-        localStorage.removeItem('judoMemberToken');
-      } else {
-        const { data: res, error } = await sb.rpc('member_verify_session', { p_token: savedToken });
-        if (!error && res?.ok && res?.family) {
-          currentFamily = res.family;
-          currentMemberToken = savedToken;
-          currentStaffToken = null;
-          applySessionHeaders();
-          await enterMemberDashboard();
-          if (IS_QR_MODE) openFamilyCheckinModal();
-          return;
-        }
-        localStorage.removeItem('judoMemberToken');
+    initDrumTimePickers();
+    initCropperEvents();
+    bindDesktopLoginEnterKeys();
+    bindModalDismissHandlers();
+    const initialLang = getSavedPreferredLang();
+    setLang(initialLang, false);
+
+    try { localStorage.removeItem('judoSavedFamily'); } catch {}
+
+    await ensureSupabaseReady(6000);
+    if (!IS_DEMO && !sb) {
+      const schedBox = document.getElementById('publicScheduleList');
+      if (schedBox) {
+        schedBox.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-center space-y-2"><p class="text-xs font-bold text-slate-700">${currentLang === 'ja' ? '読み込みに時間がかかっています。通信環境を確認して再読み込みしてください。' : 'Connection is slow. Please tap reload.'}</p><button type="button" onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${currentLang === 'ja' ? '再読み込み' : 'Reload'}</button></div>`;
       }
-    } catch (e) { localStorage.removeItem('judoMemberToken'); }
+      return;
+    }
+
+    // 1. Restore Staff Session (if not in QR check-in flow)
+    let savedStaffToken = null;
+    try { savedStaffToken = localStorage.getItem('judoStaffToken'); } catch {}
+    if (savedStaffToken && !IS_QR_MODE) {
+      try {
+        if (!IS_DEMO) {
+          const { data: sRes, error: sErr } = await sb.rpc('staff_verify_session', { p_token: savedStaffToken });
+          if (!sErr && sRes?.ok && sRes?.coach) {
+            const coachRow = sRes.coach;
+            currentStaffToken = savedStaffToken;
+            currentMemberToken = null;
+            applySessionHeaders();
+            clearMasterCache('coaches');
+            currentAdmin = {
+              ...coachRow,
+              email: (coachRow.email || '').toLowerCase(),
+              role: (coachRow.email || '').toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
+              can_edit_students: (coachRow.email || '').toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
+            };
+            switchView('admin');
+            await renderAdminDashboard();
+            const firstAlert = document.getElementById('firstLoginPwAlert');
+            if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
+            if (sRes.first_login) switchAdminTab('settings');
+            return;
+          }
+          try { localStorage.removeItem('judoStaffToken'); } catch {}
+        }
+      } catch { try { localStorage.removeItem('judoStaffToken'); } catch {} }
+    }
+
+    // 2. Restore Member Session
+    let savedToken = null;
+    try { savedToken = localStorage.getItem('judoMemberToken'); } catch {}
+    if (savedToken) {
+      try {
+        if (IS_DEMO) {
+          const found = demoDB.families.find(f => String(f.id) === String(savedToken));
+          if (found) {
+            currentFamily = found;
+            currentMemberToken = savedToken;
+            await enterMemberDashboard();
+            if (IS_QR_MODE) openFamilyCheckinModal();
+            return;
+          }
+          try { localStorage.removeItem('judoMemberToken'); } catch {}
+        } else {
+          const { data: res, error } = await sb.rpc('member_verify_session', { p_token: savedToken });
+          if (!error && res?.ok && res?.family) {
+            currentFamily = res.family;
+            currentMemberToken = savedToken;
+            currentStaffToken = null;
+            applySessionHeaders();
+            await enterMemberDashboard();
+            if (IS_QR_MODE) openFamilyCheckinModal();
+            return;
+          }
+          try { localStorage.removeItem('judoMemberToken'); } catch {}
+        }
+      } catch (e) { try { localStorage.removeItem('judoMemberToken'); } catch {} }
+    }
+    await renderPublicHome();
+  } catch (bootErr) {
+    console.error('Boot error:', bootErr);
   }
-  await renderPublicHome();
 });
 
 function initDrumTimePickers() {
