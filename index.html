@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="app-build" content="20261208-2025" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -384,7 +385,6 @@
             <span data-i18n="tab_settings">Settings</span>
           </button>
         </nav>
-        <div id="pcMemberSocialIcons" class="hidden pt-3 border-t border-slate-800 flex items-center justify-center gap-3"></div>
         <div class="pt-2 border-t border-slate-800">
           <button type="button" onclick="logout()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs" data-i18n="logout">Logout</button>
         </div>
@@ -1276,13 +1276,13 @@
 <div id="cropperModal" class="hidden fixed inset-0 bg-slate-950/90 z-[60] flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl text-center">
     <h3 class="font-bold text-base text-slate-900" data-i18n="crop_title">Adjust Circular Photo</h3>
-    <p class="text-xs text-slate-500" data-i18n="crop_hint">Drag image to center face & zoom</p>
+    <p class="text-xs text-slate-500" data-i18n="crop_hint">Drag to center face & pinch to zoom</p>
     <div class="relative w-56 h-56 mx-auto rounded-full overflow-hidden border-4 border-amber-500 bg-slate-900 touch-none cursor-move">
-      <canvas id="cropCanvas" width="224" height="224"></canvas>
+      <canvas id="cropCanvas" width="224" height="224" class="w-full h-full touch-none select-none"></canvas>
     </div>
     <div class="flex items-center gap-3 px-2">
       <span class="text-xs font-bold text-slate-500">-</span>
-      <input id="cropZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" oninput="drawCropCanvas()" class="flex-1 accent-amber-500" />
+      <input id="cropZoomSlider" type="range" min="0.5" max="3.5" step="0.02" value="1" oninput="drawCropCanvas()" class="flex-1 accent-amber-500" />
       <span class="text-xs font-bold text-slate-500">+</span>
     </div>
     <div class="flex gap-2">
@@ -2086,7 +2086,7 @@ const i18n = {
     adjust_reason_label: "Reason (Recorded in Audit Log)",
     coach_profile_modal: "Coach Profile", profile_photo_label: "Profile Photo (Circular Crop)",
     rank_title: "Rank & Title", career_achievements: "Career & Achievements", message_optional: "Message (Optional)", save_btn: "Save",
-    crop_title: "Adjust Circular Photo", crop_hint: "Drag image to center face & zoom", apply_crop_btn: "Apply Photo",
+    crop_title: "Adjust Circular Photo", crop_hint: "Drag to center face & pinch to zoom", apply_crop_btn: "Apply Photo",
     new_reg_title: "New Registration", reg_type_adult: "Self (I am training)", reg_type_family: "Child(ren) Only",
     your_name_label: "Your Name", parent_name_label: "Parent / Guardian Name",
     member_name_label: "Member Name", child_student_name: "Participating Child's Name",
@@ -2282,7 +2282,7 @@ const i18n = {
     adjust_reason_label: "理由（履歴に記録されます）",
     coach_profile_modal: "コーチプロフィール編集", profile_photo_label: "顔写真（丸型トリミング）",
     rank_title: "段位・肩書き", career_achievements: "経歴・実績", message_optional: "メッセージ（任意）", save_btn: "保存する",
-    crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで位置を合わせ、スライダーで拡大縮小", apply_crop_btn: "この写真で決定",
+    crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで位置合わせ・2本指（ピンチ）で拡大縮小", apply_crop_btn: "この写真で決定",
     new_reg_title: "新規会員登録", reg_type_adult: "本人（自分が参加）", reg_type_family: "お子様のみ（保護者が管理）",
     your_name_label: "ご本人のお名前", parent_name_label: "保護者のお名前（アカウント管理者）",
     member_name_label: "ご本人のお名前", child_student_name: "参加するお子様のお名前",
@@ -2714,8 +2714,34 @@ function bindModalDismissHandlers() {
   });
 }
 
-window.addEventListener('pageshow', (e) => {
-  if (e.persisted) window.location.reload();
+const APP_BUILD_VERSION = document.querySelector('meta[name="app-build"]')?.getAttribute('content') || '';
+let lastUpdateCheckAt = 0;
+
+function isAnyModalOpen() {
+  return Array.from(document.querySelectorAll('div[id$="Modal"], #giantSuccessOverlay'))
+    .some(el => !el.classList.contains('hidden'));
+}
+
+async function checkForAppAutoUpdate() {
+  if (IS_DEMO || !APP_BUILD_VERSION || isBusyAction || isAnyModalOpen()) return;
+  const now = Date.now();
+  if (now - lastUpdateCheckAt < 45000) return;
+  lastUpdateCheckAt = now;
+  try {
+    const res = await fetch(`/?_v=${now}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const htmlText = await res.text();
+    const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
+    if (match && match[1] && match[1] !== APP_BUILD_VERSION && !isAnyModalOpen() && !isBusyAction) {
+      window.location.reload();
+    }
+  } catch {}
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    checkForAppAutoUpdate();
+  }
 });
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -2775,7 +2801,14 @@ window.addEventListener('DOMContentLoaded', async () => {
             await renderAdminDashboard();
             const firstAlert = document.getElementById('firstLoginPwAlert');
             if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
-            if (sRes.first_login) switchAdminTab('settings');
+            if (sRes.first_login) {
+              switchAdminTab('settings');
+            } else {
+              let savedAdminTab = 'home';
+              try { savedAdminTab = localStorage.getItem('judoAdminTab') || 'home'; } catch {}
+              const allowedAdminTabs = isOwnerOrCoOwner() ? ['home', 'students', 'schedules', 'finance', 'settings'] : ['home', 'students', 'schedules', 'settings'];
+              switchAdminTab(allowedAdminTabs.includes(savedAdminTab) ? savedAdminTab : 'home');
+            }
             return;
           }
           try { localStorage.removeItem('judoStaffToken'); } catch {}
@@ -3439,10 +3472,20 @@ async function enterMemberDashboard() {
   switchView('member');
   document.getElementById('headerBellBtn').classList.remove('hidden');
   document.getElementById('qrCheckinBannerBtn').classList.toggle('hidden', !IS_QR_MODE);
+  if (!IS_QR_MODE) {
+    let savedMemberTab = 'home';
+    try { savedMemberTab = localStorage.getItem('judoMemberTab') || 'home'; } catch {}
+    if (['home', 'schedule', 'history', 'settings'].includes(savedMemberTab)) {
+      switchMemberTab(savedMemberTab);
+    }
+  } else {
+    switchMemberTab('home');
+  }
   await renderMemberDashboard();
 }
 
 function switchMemberTab(tab) {
+  try { localStorage.setItem('judoMemberTab', tab); } catch {}
   ['home', 'schedule', 'history', 'settings'].forEach(tb => {
     document.getElementById(`member-tab-${tb}`).classList.toggle('hidden', tb !== tab);
     const sideBtn = document.getElementById(`m-side-${tb}`);
@@ -4506,6 +4549,7 @@ async function deleteStaffCoach(coachId) {
 }
 
 function switchAdminTab(tab) {
+  try { localStorage.setItem('judoAdminTab', tab); } catch {}
   ['home', 'students', 'schedules', 'finance', 'settings'].forEach(tb => {
     document.getElementById(`admin-tab-${tb}`).classList.toggle('hidden', tb !== tab);
     const sideBtn = document.getElementById(`a-side-${tb}`);
@@ -6473,15 +6517,78 @@ function openCircularCropper(e) {
 function initCropperEvents() {
   const canvas = document.getElementById('cropCanvas');
   if (!canvas) return;
+  const slider = document.getElementById('cropZoomSlider');
+  let isPinching = false;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+  let pinchLastMidX = 0;
+  let pinchLastMidY = 0;
+
+  const clampZoom = (z) => Math.min(3.5, Math.max(0.5, z));
+  const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  const getTouchMid = (t1, t2) => ({ x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 });
+
   const startDrag = (x, y) => { isDraggingCrop = true; dragStartX = x - cropOffsetX; dragStartY = y - cropOffsetY; };
   const moveDrag = (x, y) => { if (!isDraggingCrop) return; cropOffsetX = x - dragStartX; cropOffsetY = y - dragStartY; drawCropCanvas(); };
   const endDrag = () => { isDraggingCrop = false; };
+
   canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
   window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
   window.addEventListener('mouseup', endDrag);
-  canvas.addEventListener('touchstart', e => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
-  canvas.addEventListener('touchmove', e => { const t = e.touches[0]; moveDrag(t.clientX, t.clientY); }, { passive: true });
-  canvas.addEventListener('touchend', endDrag);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const cur = parseFloat(slider.value) || 1;
+    const next = clampZoom(cur - e.deltaY * 0.002);
+    slider.value = next.toFixed(2);
+    drawCropCanvas();
+  }, { passive: false });
+
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      isDraggingCrop = false;
+      isPinching = true;
+      pinchStartDist = getTouchDist(e.touches[0], e.touches[1]) || 1;
+      pinchStartZoom = parseFloat(slider.value) || 1;
+      const mid = getTouchMid(e.touches[0], e.touches[1]);
+      pinchLastMidX = mid.x;
+      pinchLastMidY = mid.y;
+    } else if (e.touches.length === 1) {
+      e.preventDefault();
+      isPinching = false;
+      startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && isPinching) {
+      e.preventDefault();
+      const dist = getTouchDist(e.touches[0], e.touches[1]);
+      const nextZoom = clampZoom(pinchStartZoom * (dist / pinchStartDist));
+      slider.value = nextZoom.toFixed(2);
+      const mid = getTouchMid(e.touches[0], e.touches[1]);
+      cropOffsetX += (mid.x - pinchLastMidX);
+      cropOffsetY += (mid.y - pinchLastMidY);
+      pinchLastMidX = mid.x;
+      pinchLastMidY = mid.y;
+      drawCropCanvas();
+    } else if (e.touches.length === 1 && isDraggingCrop) {
+      e.preventDefault();
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', e => {
+    if (e.touches.length === 1) {
+      isPinching = false;
+      startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    } else if (e.touches.length === 0) {
+      isPinching = false;
+      endDrag();
+    }
+  });
+  canvas.addEventListener('touchcancel', () => { isPinching = false; endDrag(); });
 }
 
 function drawCropCanvas() {
@@ -6666,6 +6773,8 @@ async function logout() {
   localStorage.removeItem('judoSavedFamily');
   localStorage.removeItem('judoMemberToken');
   localStorage.removeItem('judoStaffToken');
+  localStorage.removeItem('judoAdminTab');
+  localStorage.removeItem('judoMemberTab');
   clearMasterCache('coaches');
   document.getElementById('headerBellBtn').classList.add('hidden');
   const firstAlert = document.getElementById('firstLoginPwAlert');
