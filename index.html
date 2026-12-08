@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261208-2055" />
+  <meta name="app-build" content="20261208-2100" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -25,16 +25,13 @@
   <link rel="manifest" href="/manifest.json?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" />
+  <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="(function(){var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=20261208-2100" />
+  <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
-    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', Roboto, 'Yu Gothic', sans-serif; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
     .ltr-lock { direction: ltr; unicode-bidi: isolate; }
     .safe-pb { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
     @media (min-width: 1024px) { .safe-pb { padding-bottom: 3rem; } }
@@ -3106,7 +3103,6 @@ window.addEventListener('DOMContentLoaded', async () => {
               can_edit_students: (coachRow.email || '').toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
             };
             switchView('admin');
-            await renderAdminDashboard();
             const firstAlert = document.getElementById('firstLoginPwAlert');
             if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
             if (sRes.first_login) {
@@ -3118,6 +3114,7 @@ window.addEventListener('DOMContentLoaded', async () => {
               const allowedAdminTabs = isOwnerOrCoOwner() ? ['home', 'students', 'schedules', 'finance', 'settings'] : ['home', 'students', 'schedules', 'settings'];
               switchAdminTab(allowedAdminTabs.includes(savedAdminTab) ? savedAdminTab : 'home');
             }
+            await renderAdminDashboard();
             return;
           }
           try { localStorage.removeItem('judoStaffToken'); } catch {}
@@ -4953,7 +4950,7 @@ async function renderAdminDashboard() {
   try { savedSubTab = localStorage.getItem('judoAdminSettingsSubTab') || 'coaches'; } catch {}
   switchAdminSettingsSubTab(savedSubTab);
 
-  const [venues, cats] = await Promise.all([getVenues(), getCategories()]);
+  const [venues, cats] = await Promise.all([getVenues(), getCategories(), refreshAdminCoreData()]);
   const vOpts = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
   const cOpts = `<option value="all">${escapeHtml(t('all_categories'))}</option>` + cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
 
@@ -4966,7 +4963,6 @@ async function renderAdminDashboard() {
   document.getElementById('schedVenue').innerHTML = venues.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
   await syncSchedCategories();
 
-  await refreshAdminCoreData();
   await Promise.all([
     renderAdminHomeCheckin(),
     renderAdminDirectory(),
