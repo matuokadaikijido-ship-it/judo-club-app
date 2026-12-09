@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-1625" />
+  <meta name="app-build" content="20261209-1650" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-1625" />
+  <link rel="stylesheet" href="/styles.css?v=20261209-1650" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -1441,7 +1441,7 @@
     <div id="transferScreenshotBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Receipt (Image / PDF)</label>
       <input id="payReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview', 'payReceiptPdfBadge', 'payReceiptPreviewWrap', 'payReceiptFileInput')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
-      <div id="payReceiptPreviewWrap" class="hidden relative inline-block mx-auto">
+      <div id="payReceiptPreviewWrap" class="hidden relative block w-fit mx-auto">
         <img id="payReceiptPreview" src="" class="max-h-36 rounded-lg border border-slate-300 block mx-auto" />
         <button type="button" onclick="clearReceiptAttachment('payReceiptFileInput', 'payScreenshotData', 'payReceiptPreview', 'payReceiptPreviewWrap', 'payReceiptPdfBadge')" aria-label="Remove attachment" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 hover:bg-rose-600 text-white text-sm font-bold flex items-center justify-center shadow transition">&times;</button>
       </div>
@@ -1493,7 +1493,7 @@
     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Receipt (Image / PDF)</label>
       <input id="prepaidReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview', 'prepaidReceiptPdfBadge', 'prepaidReceiptPreviewWrap', 'prepaidReceiptFileInput')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
-      <div id="prepaidReceiptPreviewWrap" class="hidden relative inline-block mx-auto">
+      <div id="prepaidReceiptPreviewWrap" class="hidden relative block w-fit mx-auto">
         <img id="prepaidReceiptPreview" src="" class="max-h-36 rounded-lg border border-slate-300 block mx-auto" />
         <button type="button" onclick="clearReceiptAttachment('prepaidReceiptFileInput', 'prepaidScreenshotData', 'prepaidReceiptPreview', 'prepaidReceiptPreviewWrap', 'prepaidReceiptPdfBadge')" aria-label="Remove attachment" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 hover:bg-rose-600 text-white text-sm font-bold flex items-center justify-center shadow transition">&times;</button>
       </div>
@@ -2236,7 +2236,7 @@ const i18n = {
     rank_title: "Rank & Title", career_achievements: "Career & Achievements", message_optional: "Message (Optional)", save_btn: "Save",
     crop_title: "Adjust Circular Photo", crop_hint: "Drag to center face & pinch to zoom", apply_crop_btn: "Apply Photo",
     new_reg_title: "New Registration", reg_type_adult: "I am training", reg_type_family: "Child(ren) Only",
-    reg_parent_child_hint: "Joining with your child? Choose \"I am training\" to add your child(ren) together.",
+    reg_parent_child_hint: "Joining with your child? Pick \"I am training\" to add them too.",
     reg_also_add_child_btn: "+ Also register child(ren) (Optional)",
     your_name_label: "Your Name", parent_name_label: "Parent / Guardian Name",
     member_name_label: "Member Name", child_student_name: "Participating Child's Name",
@@ -2343,7 +2343,7 @@ const i18n = {
     birth_date_label: "Date of Birth",
     birth_date_optional_label: "Date of Birth (Optional)",
     class_select_label: "Class",
-    select_class_placeholder: "Select class...",
+    select_class_placeholder: "Select class",
     profile_en_section: "Profile — English",
     profile_ja_section: "Profile — Japanese (Optional)",
     coach_title_ja_placeholder: "Japanese rank & title (optional)",
@@ -2438,7 +2438,7 @@ const i18n = {
     rank_title: "段位・肩書き", career_achievements: "経歴・実績", message_optional: "メッセージ（任意）", save_btn: "保存する",
     crop_title: "顔写真の丸型トリミング調整", crop_hint: "ドラッグで位置合わせ・2本指（ピンチ）で拡大縮小", apply_crop_btn: "この写真で決定",
     new_reg_title: "新規会員登録", reg_type_adult: "自分が参加", reg_type_family: "子どものみ参加",
-    reg_parent_child_hint: "※ 親子で参加される方は「自分が参加」から、お子様もあわせて登録できます",
+    reg_parent_child_hint: "※ 親子参加は「自分が参加」からお子様も同時登録できます",
     reg_also_add_child_btn: "+ お子様も一緒に登録する（任意）",
     your_name_label: "ご本人のお名前", parent_name_label: "保護者のお名前（アカウント管理者）",
     member_name_label: "ご本人のお名前", child_student_name: "参加するお子様のお名前",
@@ -2449,7 +2449,7 @@ const i18n = {
     staff_login_title: "コーチ・管理者ログイン", email_label: "メールアドレス", password_label: "パスワード", staff_login_btn: "ログイン",
     add_member_btn: "追加", update_pin_btn: "PINを更新", publish_btn: "公開する", add_notice_btn: "お知らせを追加",
     bank_transfer_only: "銀行振込のみ", export_csv_btn: "CSV出力",
-    forgot_pin_hint: "4桁PINを忘れた場合は、コーチにお声がけください（再設定できます）。",
+    forgot_pin_hint: "4桁PINを忘れた場合はコーチへお声がけください（再設定可）",
     payment_note_label: "メモ（任意）", payment_note_placeholder: "例：保護者名義で振込、兄弟割引など...",
     pwa_modal_sub: "ホーム画面に追加すると、道場で1タップですぐ開けます", pwa_install_now_btn: "+ 今すぐホーム画面に追加",
     pwa_never_btn: "もう表示しない", pwa_later_btn: "あとで",
@@ -2545,7 +2545,7 @@ const i18n = {
     birth_date_label: "生年月日",
     birth_date_optional_label: "生年月日（任意）",
     class_select_label: "参加クラス",
-    select_class_placeholder: "クラスを選択...",
+    select_class_placeholder: "クラスを選択",
     profile_en_section: "プロフィール（英語）",
     profile_ja_section: "プロフィール（日本語・任意）",
     coach_title_ja_placeholder: "例: 講道館柔道四段 | サウジ代表育成コーチ",
@@ -3338,12 +3338,35 @@ function renderGuides() {
       <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
       <div class="space-y-0.5"><div class="font-bold text-slate-900 text-xs">${it.title}</div><p class="text-xs text-slate-600 leading-relaxed">${it.body}</p></div>
     </div>`).join('')}</div>`;
+  const isStaff = Boolean(currentAdmin);
+  const memberPdfUrl = currentLang === 'ja' ? '/manuals/member-guide-ja.pdf?v=20261209' : '/manuals/member-guide-en.pdf?v=20261209';
+  const memberPdfLabel = currentLang === 'ja' ? '画像つきご利用ガイド（PDF）' : 'Illustrated User Guide (PDF)';
+  const staffPdfLabel = currentLang === 'ja' ? 'スタッフ操作マニュアル（PDF）' : 'Staff Operations Manual (JP PDF)';
+  const pdfLinksHtml = `
+    <div class="pt-3 mt-1 border-t border-slate-100 space-y-2">
+      <a href="${memberPdfUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">PDF</span>
+          <span class="truncate">${memberPdfLabel}</span>
+        </span>
+        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+      ${isStaff ? `
+      <a href="/manuals/staff-guide-ja.pdf?v=20261209" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 text-xs font-bold text-amber-950 transition">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold shrink-0">STAFF</span>
+          <span class="truncate">${staffPdfLabel}</span>
+        </span>
+        <svg class="w-3.5 h-3.5 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>` : ''}
+    </div>`;
+
   if (currentLang === 'ja') {
     gEl.innerHTML = renderSteps([
       { title: 'ログイン方法', body: '0から始まる電話番号（例: 0501234567）と4桁PINでログインします。お名前は英語（A-Z）で登録してください。' },
       { title: '会場でのチェックイン', body: '会場の受付にあるQRコードをスマホで読み取ると、その会場専用の出席ボタンが表示されます。' },
       { title: 'お子様が自分のスマホを持ったとき', body: '最初は親御さんのスマホで一緒に管理し、お子様が自分のスマホを持つようになったら、設定の「お子様を自分のスマホへ独立させる」から残回数・出席履歴をそのまま引き継げます。' }
-    ]);
+    ]) + pdfLinksHtml;
     pEl.innerHTML = renderSteps([
       { title: 'iPhone (Safari)', body: '画面下のURLの横にある三本線（≡ / ⋯）→「共有（□↑）」→「ホーム画面に追加」→「追加」' },
       { title: 'Android (Chrome)', body: '右上のメニュー（⋮）→「ホーム画面に追加」' }
@@ -3353,7 +3376,7 @@ function renderGuides() {
       { title: 'Login', body: 'Enter your phone number (e.g. 0501234567) and your 4-digit PIN.' },
       { title: 'Venue QR Check-in', body: 'Scan the QR code at the venue entrance to unlock check-in for that dojo.' },
       { title: 'When Your Child Gets a Phone', body: 'Start by managing everything on a parent\'s phone. When your child gets their own phone, use Settings → Transfer Child to Own Phone to move their passes and history intact.' }
-    ]);
+    ]) + pdfLinksHtml;
     pEl.innerHTML = renderSteps([
       { title: 'iPhone (Safari)', body: 'Tap the menu icon (≡ / ⋯) next to the bottom URL bar → "Share" → "Add to Home Screen" → "Add"' },
       { title: 'Android (Chrome)', body: '3-dot menu (⋮) → "Add to Home screen"' }
@@ -7602,6 +7625,7 @@ function syncModalBodyScrollLock() {
   document.body.style.overflow = anyOpen ? 'hidden' : '';
 }
 function openModal(id) {
+  if (id === 'guideModal') renderGuides();
   const el = document.getElementById(id);
   if (el) {
     el.classList.remove('hidden');
