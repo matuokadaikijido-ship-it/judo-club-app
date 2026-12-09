@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-1650" />
+  <meta name="app-build" content="20261209-2005" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-1650" />
+  <link rel="stylesheet" href="/styles.css?v=20261209-2005" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -1506,6 +1506,58 @@
   </div>
 </div>
 
+<div id="editPrepaidModal" class="hidden fixed inset-0 bg-slate-950/75 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+      <h3 class="font-bold text-base text-slate-900" data-i18n="edit_prepaid_title">Edit Pre-paid Transfer</h3>
+      <button type="button" onclick="closeModal('editPrepaidModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
+    </div>
+    <input type="hidden" id="editPrepaidPaymentId" />
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold text-slate-700" data-i18n="prepaid_participants_label">Participant(s) Full Name</label>
+        <button type="button" onclick="addEditPrepaidParticipantRow()" class="text-xs font-bold text-amber-600" data-i18n="add_another_child">+ Add Another</button>
+      </div>
+      <div id="editPrepaidParticipantsBox" class="space-y-2"></div>
+      <p class="text-[10px] text-slate-400" data-i18n="english_only_hint">English letters only (A-Z)</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="total_amount_sar">Total Amount (SAR)</label>
+        <input id="editPrepaidTotalAmount" type="number" oninput="normalizeNumericInput(this)" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="venue_label">Venue</label>
+        <select id="editPrepaidVenueSelect" class="w-full sel-arrow-fix px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="payment_note_label">Note (Optional)</label>
+      <input id="editPrepaidNoteInput" type="text" data-i18n-placeholder="payment_note_placeholder" placeholder="e.g. Parent bank name, sibling discount..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-slate-900" />
+    </div>
+
+    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+      <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Receipt (Image / PDF)</label>
+      <input id="editPrepaidReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'editPrepaidScreenshotData', 'editPrepaidReceiptPreview', 'editPrepaidReceiptPdfBadge', 'editPrepaidReceiptPreviewWrap', 'editPrepaidReceiptFileInput')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <div id="editPrepaidReceiptPreviewWrap" class="hidden relative block w-fit mx-auto">
+        <img id="editPrepaidReceiptPreview" src="" class="max-h-36 rounded-lg border border-slate-300 block mx-auto" />
+        <button type="button" onclick="clearReceiptAttachment('editPrepaidReceiptFileInput', 'editPrepaidScreenshotData', 'editPrepaidReceiptPreview', 'editPrepaidReceiptPreviewWrap', 'editPrepaidReceiptPdfBadge')" aria-label="Remove attachment" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 hover:bg-rose-600 text-white text-sm font-bold flex items-center justify-center shadow transition">&times;</button>
+      </div>
+      <div id="editPrepaidReceiptPdfBadge" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800"></div>
+      <input type="hidden" id="editPrepaidScreenshotData" />
+    </div>
+
+    <div class="flex gap-2 pt-1">
+      <button type="button" onclick="deleteEditedPrepaidPayment()" class="px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs shrink-0" data-i18n="delete_btn">Delete</button>
+      <button id="saveEditPrepaidBtn" type="button" onclick="saveEditedPrepaidPayment()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow text-xs transition" data-i18n="save_btn">Save</button>
+    </div>
+    <p id="editPrepaidFormError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+  </div>
+</div>
+
 <div id="linkPrepaidModal" class="hidden fixed inset-0 bg-slate-950/80 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
   <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[85vh] flex flex-col">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -2370,7 +2422,9 @@ const i18n = {
     settings_sub_coaches: "Coaches", settings_sub_notices: "Notices", settings_sub_club: "Venues & SNS", settings_sub_password: "Password",
     cat_icon_none: "Icon: None", cat_icon_kid: "Icon: Kids", cat_icon_adult: "Icon: Adults", cat_icon_family: "Icon: Family / All",
     cat_icon_star: "Icon: Star", cat_icon_shield: "Icon: Shield", cat_icon_flame: "Icon: Flame", cat_icon_trophy: "Icon: Trophy", cat_icon_heart: "Icon: Heart",
-    pay_family_bulk_label: "Same Family (Bulk Transfer OK)"
+    pay_family_bulk_label: "Same Family (Bulk Transfer OK)",
+    edit_prepaid_title: "Edit Pre-paid Transfer",
+    pd_edit_prepaid_btn: "Edit Pre-paid Transfer"
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2572,7 +2626,9 @@ const i18n = {
     settings_sub_coaches: "コーチ", settings_sub_notices: "お知らせ", settings_sub_club: "会場・SNS", settings_sub_password: "パスワード",
     cat_icon_none: "アイコン：なし", cat_icon_kid: "アイコン：子ども", cat_icon_adult: "アイコン：大人", cat_icon_family: "アイコン：親子・全員",
     cat_icon_star: "アイコン：星", cat_icon_shield: "アイコン：盾", cat_icon_flame: "アイコン：炎", cat_icon_trophy: "アイコン：トロフィー", cat_icon_heart: "アイコン：ハート",
-    pay_family_bulk_label: "対象メンバー（同じ家族をまとめて選択OK）"
+    pay_family_bulk_label: "対象メンバー（同じ家族をまとめて選択OK）",
+    edit_prepaid_title: "事前入金の編集",
+    pd_edit_prepaid_btn: "この事前入金を編集"
   }
 };
 
@@ -2745,7 +2801,10 @@ function formatAuditActionLabel(actionType) {
   const map = {
     manual_adjust: '手動調整',
     undo_checkin: '出席取消',
-    void_payment: '入金取消'
+    void_payment: '入金取消',
+    'Cancel Payment': '入金取消',
+    'Edit Pre-paid': '事前入金編集',
+    'Delete Pre-paid': '事前入金削除'
   };
   return map[actionType] || actionType || '';
 }
@@ -6713,16 +6772,21 @@ async function renderAdminFinance() {
   const pendingPrepaid = cachedPrepaidPasses.filter(pp => pp.status === 'pending');
   document.getElementById('finKpiPendingPrepaid').textContent = pendingPrepaid.length;
   const ppSection = document.getElementById('pendingPrepaidSection');
+  const canManagePrepaid = isOwnerOrCoOwner();
   if (pendingPrepaid.length > 0) {
     ppSection.classList.remove('hidden');
     document.getElementById('pendingPrepaidBadge').textContent = pendingPrepaid.length;
     document.getElementById('pendingPrepaidList').innerHTML = pendingPrepaid.map(pp => `
-      <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-2">
+      <div class="bg-white rounded-xl p-3 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="font-extrabold text-xs text-slate-900 truncate notranslate">${escapeHtml(pp.first_name)} ${escapeHtml(pp.family_name)}</div>
-          <div class="text-[11px] text-amber-800 font-semibold">+${pp.classes_count} classes &bull; ${formatDateRiyadh(pp.created_at)}</div>
+          <div class="text-[11px] text-amber-800 font-semibold">${currentLang === 'ja' ? `+${pp.classes_count}回` : `+${pp.classes_count} classes`} &bull; ${formatDateRiyadh(pp.created_at)}</div>
         </div>
-        <button type="button" onclick="openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0">${escapeHtml(t('btn_link'))}</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openLinkPrepaidModal('${escapeJsStr(pp.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">${escapeHtml(t('btn_link'))}</button>
+          ${canManagePrepaid && pp.payment_log_id ? `<button type="button" onclick="openEditPrepaidModal('${escapeJsStr(pp.payment_log_id)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-[11px] font-bold">${escapeHtml(t('btn_edit'))}</button>` : ''}
+          ${canManagePrepaid ? `<button type="button" onclick="deletePendingPrepaidPass('${escapeJsStr(pp.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">${escapeHtml(t('delete_btn'))}</button>` : ''}
+        </div>
       </div>`).join('');
   } else {
     ppSection.classList.add('hidden');
@@ -6895,6 +6959,7 @@ async function openPaymentDetailModal(paymentId) {
     </div>
     ${breakdownHtml}
     <div id="paymentDetailReceiptBox">${IS_DEMO && p.screenshot_url ? renderReceiptViewerHtml(p.screenshot_url) : (!IS_DEMO ? `<p class="text-[11px] text-slate-400">${escapeHtml(t('pd_checking_receipt'))}</p>` : '')}</div>
+    ${canVoid && !p.student_id ? `<button type="button" onclick="closeModal('paymentDetailModal'); openEditPrepaidModal('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs">${escapeHtml(t('pd_edit_prepaid_btn'))}</button>` : ''}
     ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">${escapeHtml(t('pd_void_btn'))}</button>` : ''}
   `;
   openModal('paymentDetailModal');
@@ -6908,14 +6973,285 @@ async function openPaymentDetailModal(paymentId) {
   }
 }
 
+let editPrepaidInitialRows = [];
+
+function addEditPrepaidParticipantRow(rowData = null) {
+  const box = document.getElementById('editPrepaidParticipantsBox');
+  if (!box) return;
+  const isClaimed = rowData && rowData.status === 'claimed';
+  const row = document.createElement('div');
+  row.className = 'edit-pp-row flex items-center gap-1.5';
+  row.dataset.ppId = rowData?.id || '';
+  row.dataset.status = isClaimed ? 'claimed' : 'pending';
+  if (isClaimed) {
+    row.innerHTML = `
+      <div class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-emerald-950 truncate notranslate">${escapeHtml(rowData.first_name)} ${escapeHtml(rowData.family_name || '')} (+${rowData.classes_count})</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 text-[10px] font-extrabold shrink-0">${escapeHtml(t('pd_claimed'))}</span>
+      </div>`;
+  } else {
+    row.innerHTML = `
+      <input type="text" dir="ltr" value="${escapeHtml(rowData?.first_name || '')}" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('first_name_placeholder'))}" class="edit-pp-first flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+      <input type="text" dir="ltr" value="${escapeHtml(rowData?.family_name || '')}" oninput="enforceEnglishOnlyInput(this)" placeholder="${escapeHtml(t('family_name_placeholder'))}" class="edit-pp-family flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-xs ltr-lock transition" />
+      <input type="number" dir="ltr" value="${Number(rowData?.classes_count || 10)}" oninput="normalizeNumericInput(this)" title="Classes" class="edit-pp-classes w-14 px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center ltr-lock shrink-0" />
+      <button type="button" onclick="this.closest('.edit-pp-row').remove()" aria-label="Remove participant" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm shrink-0">&times;</button>`;
+  }
+  box.appendChild(row);
+}
+
+async function openEditPrepaidModal(paymentId) {
+  if (!isOwnerOrCoOwner()) return showToast('Permission', currentLang === 'ja' ? 'オーナー・共同オーナーのみ操作できます' : 'Owner or Co-Owner permission required');
+  let p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
+  if (!p && !IS_DEMO && paymentId) {
+    const { data: fetched } = await sb.from('payment_logs').select('*').eq('id', paymentId).maybeSingle();
+    if (fetched) p = fetched;
+  }
+  if (!p) return;
+  clearAllFormErrors('editPrepaidModal', 'editPrepaidFormError');
+  document.getElementById('editPrepaidPaymentId').value = p.id;
+  document.getElementById('editPrepaidTotalAmount').value = Number(p.amount_sar || 0);
+  document.getElementById('editPrepaidNoteInput').value = p.note || '';
+
+  const venues = await getVenues();
+  const vSel = document.getElementById('editPrepaidVenueSelect');
+  vSel.innerHTML = venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+  const matchedVenue = venues.find(v => v.name === p.venue_name);
+  if (matchedVenue) vSel.value = matchedVenue.id;
+
+  let linked = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(p.id));
+  let existingReceiptUrl = p.screenshot_url || '';
+  if (!IS_DEMO) {
+    const [ppRes, imgRes] = await Promise.all([
+      sb.from('prepaid_passes').select('*').eq('payment_log_id', p.id).order('created_at', { ascending: true }),
+      sb.from('payment_logs').select('screenshot_url').eq('id', p.id).maybeSingle()
+    ]);
+    if (ppRes.data) linked = ppRes.data;
+    if (imgRes.data?.screenshot_url) existingReceiptUrl = imgRes.data.screenshot_url;
+  }
+  editPrepaidInitialRows = linked;
+
+  const box = document.getElementById('editPrepaidParticipantsBox');
+  box.innerHTML = '';
+  if (linked.length) {
+    linked.forEach(r => addEditPrepaidParticipantRow(r));
+  } else {
+    addEditPrepaidParticipantRow(null);
+  }
+
+  clearReceiptAttachment('editPrepaidReceiptFileInput', 'editPrepaidScreenshotData', 'editPrepaidReceiptPreview', 'editPrepaidReceiptPreviewWrap', 'editPrepaidReceiptPdfBadge');
+  if (existingReceiptUrl) {
+    document.getElementById('editPrepaidScreenshotData').value = existingReceiptUrl;
+    const isPdf = /^data:application\/pdf/i.test(existingReceiptUrl) || /\.pdf(\?|$)/i.test(existingReceiptUrl);
+    if (isPdf) {
+      const badge = document.getElementById('editPrepaidReceiptPdfBadge');
+      if (badge) {
+        const lbl = currentLang === 'ja' ? '登録済みPDF明細' : 'Saved PDF receipt';
+        badge.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">PDF</span><a href="${escapeHtml(existingReceiptUrl)}" target="_blank" rel="noopener noreferrer" class="truncate underline text-slate-800">${escapeHtml(lbl)}</a></div><button type="button" onclick="clearReceiptAttachment('editPrepaidReceiptFileInput', 'editPrepaidScreenshotData', 'editPrepaidReceiptPreview', 'editPrepaidReceiptPreviewWrap', 'editPrepaidReceiptPdfBadge')" aria-label="Remove PDF" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold text-sm flex items-center justify-center shrink-0 transition">&times;</button>`;
+        badge.classList.remove('hidden');
+      }
+    } else {
+      const img = document.getElementById('editPrepaidReceiptPreview');
+      const wrap = document.getElementById('editPrepaidReceiptPreviewWrap');
+      if (img) img.src = existingReceiptUrl;
+      if (wrap) wrap.classList.remove('hidden');
+    }
+  }
+  openModal('editPrepaidModal');
+}
+
+async function saveEditedPrepaidPayment() {
+  if (isBusyAction || !isOwnerOrCoOwner()) return;
+  clearAllFormErrors('editPrepaidModal', 'editPrepaidFormError');
+  const paymentId = document.getElementById('editPrepaidPaymentId').value;
+  if (!paymentId) return;
+
+  const rowEls = Array.from(document.querySelectorAll('#editPrepaidParticipantsBox .edit-pp-row'));
+  if (!rowEls.length) {
+    return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', currentLang === 'ja' ? '参加者を1名以上入力してください（すべて削除する場合は下の「削除」を押してください）。' : 'Keep at least 1 participant (or tap Delete to remove the entire record).');
+  }
+
+  const parsedPending = [];
+  const keptClaimed = [];
+  for (const rEl of rowEls) {
+    const ppId = rEl.dataset.ppId || '';
+    if (rEl.dataset.status === 'claimed') {
+      const orig = editPrepaidInitialRows.find(x => String(x.id) === String(ppId));
+      if (orig) keptClaimed.push(orig);
+      continue;
+    }
+    const fEl = rEl.querySelector('.edit-pp-first');
+    const lEl = rEl.querySelector('.edit-pp-family');
+    const cEl = rEl.querySelector('.edit-pp-classes');
+    const rFn = (fEl?.value || '').trim();
+    const rLn = (lEl?.value || '').trim();
+    const cnt = parseInt(cEl?.value, 10) || 0;
+    if (!rFn || !rLn) {
+      const miss = [];
+      if (!rFn) miss.push(fEl);
+      if (!rLn) miss.push(lEl);
+      return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', t('err_required_fields'), miss);
+    }
+    if (!isValidEnglishName(rFn)) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', t('err_english_only'), [fEl]);
+    if (!isValidEnglishName(rLn)) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', t('err_english_only'), [lEl]);
+    if (cnt <= 0) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', currentLang === 'ja' ? '回数は1以上で入力してください。' : 'Classes must be at least 1.', [cEl]);
+    const first_name = formatProperName(rFn);
+    const family_name = formatProperName(rLn);
+    parsedPending.push({ id: ppId, first_name, family_name, normalized_name: normalizeNameForMatch(first_name, family_name), classes_count: cnt });
+  }
+
+  const totalAmount = Math.max(0, parseFloat(document.getElementById('editPrepaidTotalAmount').value) || 0);
+  const note = (document.getElementById('editPrepaidNoteInput')?.value || '').trim();
+  const venueId = document.getElementById('editPrepaidVenueSelect').value;
+  const venues = await getVenues();
+  const vName = venues.find(v => String(v.id) === String(venueId))?.name || 'Flow Granada';
+  const rawReceipt = document.getElementById('editPrepaidScreenshotData').value || '';
+
+  const allSummaryNames = [
+    ...keptClaimed.map(x => `${x.first_name} ${x.family_name}`.trim()),
+    ...parsedPending.map(x => `${x.first_name} ${x.family_name}`.trim())
+  ];
+  const payer_summary = allSummaryNames.join(', ');
+  const totalClasses = keptClaimed.reduce((a, x) => a + Number(x.classes_count || 0), 0)
+    + parsedPending.reduce((a, x) => a + Number(x.classes_count || 0), 0);
+
+  const keptPendingIds = new Set(parsedPending.map(x => String(x.id)).filter(Boolean));
+  const removedPendingIds = editPrepaidInitialRows
+    .filter(x => x.status === 'pending' && !keptPendingIds.has(String(x.id)))
+    .map(x => x.id);
+
+  isBusyAction = true;
+  setButtonLoading('saveEditPrepaidBtn', true, 'Saving...');
+  try {
+    let screenshot_url = rawReceipt;
+    if (rawReceipt && (rawReceipt.startsWith('data:image/') || rawReceipt.startsWith('data:application/pdf'))) {
+      try { screenshot_url = await uploadImageToStorage('payment-receipts', rawReceipt); }
+      catch (upErr) {
+        return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', `${currentLang === 'ja' ? 'アップロードエラー' : 'Upload Error'}: ${upErr.message}`);
+      }
+    }
+
+    if (IS_DEMO) {
+      const payObj = demoDB.payment_logs.find(x => String(x.id) === String(paymentId));
+      if (payObj) {
+        Object.assign(payObj, { payer_summary, classes_added: totalClasses, amount_sar: totalAmount, venue_name: vName, note: note || null, screenshot_url });
+      }
+      demoDB.prepaid_passes = demoDB.prepaid_passes.filter(x => !removedPendingIds.includes(x.id));
+      parsedPending.forEach((p, idx) => {
+        if (p.id) {
+          const ex = demoDB.prepaid_passes.find(x => String(x.id) === String(p.id));
+          if (ex) Object.assign(ex, { first_name: p.first_name, family_name: p.family_name, normalized_name: p.normalized_name, classes_count: p.classes_count, venue_id: venueId });
+        } else {
+          demoDB.prepaid_passes.unshift({
+            id: 'pp_' + Date.now() + '_' + idx, payment_log_id: paymentId, first_name: p.first_name, family_name: p.family_name,
+            normalized_name: p.normalized_name, classes_count: p.classes_count, venue_id: venueId, status: 'pending', claimed_student_id: null, claimed_at: null, created_at: new Date().toISOString()
+          });
+        }
+      });
+      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Edit Pre-paid', student_name: payer_summary, delta_classes: 0, reason: `${totalAmount.toLocaleString()} SAR`, created_at: new Date().toISOString() });
+    } else {
+      const { error: payErr } = await sb.from('payment_logs').update({
+        payer_summary, classes_added: totalClasses, amount_sar: totalAmount, venue_name: vName, note: note || null, screenshot_url
+      }).eq('id', paymentId);
+      if (payErr) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', payErr.message);
+
+      if (removedPendingIds.length) {
+        const { error: delErr } = await sb.from('prepaid_passes').delete().in('id', removedPendingIds).eq('status', 'pending');
+        if (delErr) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', delErr.message);
+      }
+      for (const p of parsedPending) {
+        if (p.id) {
+          const { error: updErr } = await sb.from('prepaid_passes').update({
+            first_name: p.first_name, family_name: p.family_name, normalized_name: p.normalized_name, classes_count: p.classes_count, venue_id: venueId
+          }).eq('id', p.id).eq('status', 'pending');
+          if (updErr) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', updErr.message);
+        } else {
+          const { error: insErr } = await sb.from('prepaid_passes').insert({
+            payment_log_id: paymentId, first_name: p.first_name, family_name: p.family_name,
+            normalized_name: p.normalized_name, classes_count: p.classes_count, venue_id: venueId, status: 'pending'
+          });
+          if (insErr) return triggerFormValidationError('saveEditPrepaidBtn', 'editPrepaidFormError', insErr.message);
+        }
+      }
+      await sb.from('audit_logs').insert({
+        actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Edit Pre-paid',
+        student_name: payer_summary, delta_classes: 0, reason: `${totalAmount.toLocaleString()} SAR`
+      });
+    }
+
+    closeModal('editPrepaidModal');
+    await renderAdminFinance();
+    showToast('Updated', currentLang === 'ja' ? '事前入金を更新しました' : 'Pre-paid transfer updated');
+  } finally {
+    setButtonLoading('saveEditPrepaidBtn', false);
+    isBusyAction = false;
+  }
+}
+
+async function deleteEditedPrepaidPayment() {
+  const paymentId = document.getElementById('editPrepaidPaymentId').value;
+  if (!paymentId || !isOwnerOrCoOwner()) return;
+  closeModal('editPrepaidModal');
+  await voidPaymentRecord(paymentId);
+}
+
+async function deletePendingPrepaidPass(passId) {
+  if (isBusyAction || !isOwnerOrCoOwner()) return;
+  const pp = cachedPrepaidPasses.find(x => String(x.id) === String(passId));
+  if (!pp) return;
+  const siblingsInPay = cachedPrepaidPasses.filter(x => String(x.payment_log_id) === String(pp.payment_log_id));
+  if (siblingsInPay.length <= 1 && pp.payment_log_id) {
+    return voidPaymentRecord(pp.payment_log_id);
+  }
+  const ok = await showCustomConfirm({
+    title: currentLang === 'ja' ? '事前入金の削除' : 'Delete Pre-paid Pass',
+    message: currentLang === 'ja'
+      ? `${pp.first_name} ${pp.family_name}（+${pp.classes_count}回）の未受取パスを削除しますか？（複数人まとめ振込のため、合計金額を変更する場合は「編集」から調整できます）`
+      : `Remove pending pass for ${pp.first_name} ${pp.family_name} (+${pp.classes_count})? You can adjust the total SAR via Edit if needed.`,
+    confirmLabel: t('delete_btn'),
+    actionType: 'delete'
+  });
+  if (!ok) return;
+
+  isBusyAction = true;
+  try {
+    const remaining = siblingsInPay.filter(x => String(x.id) !== String(pp.id));
+    const nextSummary = remaining.map(x => `${x.first_name} ${x.family_name}`.trim()).join(', ');
+    const nextTotalClasses = remaining.reduce((a, x) => a + Number(x.classes_count || 0), 0);
+    if (IS_DEMO) {
+      demoDB.prepaid_passes = demoDB.prepaid_passes.filter(x => String(x.id) !== String(pp.id));
+      const payObj = demoDB.payment_logs.find(x => String(x.id) === String(pp.payment_log_id));
+      if (payObj) { payObj.payer_summary = nextSummary; payObj.classes_added = nextTotalClasses; }
+      demoDB.audit_logs.unshift({ actor_name: currentAdmin.first_name, action_type: 'Delete Pre-paid', student_name: `${pp.first_name} ${pp.family_name}`, delta_classes: -Number(pp.classes_count || 0), reason: 'Removed pending pass', created_at: new Date().toISOString() });
+    } else {
+      const { error: delErr } = await sb.from('prepaid_passes').delete().eq('id', pp.id).eq('status', 'pending');
+      if (delErr) return showToast('Error', delErr.message);
+      if (pp.payment_log_id) {
+        await sb.from('payment_logs').update({ payer_summary: nextSummary, classes_added: nextTotalClasses }).eq('id', pp.payment_log_id);
+      }
+      await sb.from('audit_logs').insert({
+        actor_name: currentAdmin.first_name, actor_email: currentAdmin.email, action_type: 'Delete Pre-paid',
+        student_name: `${pp.first_name} ${pp.family_name}`, delta_classes: -Number(pp.classes_count || 0), reason: 'Removed pending pass'
+      });
+    }
+    await renderAdminFinance();
+    showToast('Deleted', `${pp.first_name} ${pp.family_name}`);
+  } finally {
+    isBusyAction = false;
+  }
+}
+
 async function voidPaymentRecord(paymentId) {
-  if (isBusyAction) return;
-  const p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
+  if (isBusyAction || !isOwnerOrCoOwner()) return;
+  let p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
+  if (!p && !IS_DEMO && paymentId) {
+    const { data: fetched } = await sb.from('payment_logs').select('*').eq('id', paymentId).maybeSingle();
+    if (fetched) p = fetched;
+  }
   if (!p) return;
   const ok = await showCustomConfirm({
     title: t('confirm_void_pay_title'),
     message: t('confirm_void_pay_msg'),
-    confirmLabel: 'Confirm',
+    confirmLabel: currentLang === 'ja' ? '削除・取消する' : 'Confirm',
     actionType: 'undo'
   });
   if (!ok) return;
