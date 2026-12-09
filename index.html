@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-2005" />
+  <meta name="app-build" content="20261209-2030" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,8 +27,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-2005" />
-  <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261209-2030" />
+  <script src="/vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', Roboto, 'Yu Gothic', sans-serif; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
@@ -129,7 +129,7 @@
           el.style.opacity = '0';
           setTimeout(function(){ el.style.display = 'none'; }, 240);
         }
-      }, 5000);
+      }, 3500);
     }
   } catch (e) {}
 })();
@@ -1819,12 +1819,63 @@ const SUPABASE_URL = "https://zkzbyuplvjjwdtykcnbl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpremJ5dXBsdmpqd2R0eWtjbmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDUwMTIsImV4cCI6MjExMTYyMTAxMn0.5X_w093LsMOgZ5_8oo7ixGSITxtoqkUS2gyv8HX_vks";
 
 const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+async function resilientSupabaseFetch(input, init = {}) {
+  const urlStr = typeof input === 'string' ? input : (input?.url || '');
+  const method = String(init?.method || (typeof input !== 'string' ? input?.method : '') || 'GET').toUpperCase();
+  const isStorage = urlStr.includes('/storage/v1/');
+  const isIdempotentRpc = method === 'POST' && /\/rpc\/(staff_verify_session|member_verify_session|get_public_home_bundle)\b/.test(urlStr);
+  const canRetry = method === 'GET' || method === 'HEAD' || isIdempotentRpc;
+  const timeoutMs = isStorage ? 25000 : 12000;
+
+  const attempt = async () => {
+    const controller = new AbortController();
+    const outerSignal = init?.signal;
+    const onOuterAbort = () => controller.abort();
+    if (outerSignal) {
+      if (outerSignal.aborted) controller.abort();
+      else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+    }
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await window.fetch(input, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+      if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+    }
+  };
+
+  try {
+    return await attempt();
+  } catch (err) {
+    if (!canRetry || init?.signal?.aborted) throw err;
+    await new Promise(r => setTimeout(r, 250));
+    return await attempt();
+  }
+}
+
 function createSbClient(headers = {}) {
   if (IS_DEMO) return null;
   if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
-  return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers } });
+  return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers, fetch: resilientSupabaseFetch }
+  });
 }
 let sb = createSbClient();
+
+function saveJsonCache(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+function loadJsonCache(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function clearAllSessionCaches() {
+  ['judoStaffProfileCache', 'judoAdminSnapshotCache', 'judoMemberProfileCache', 'judoMemberSnapshotCache'].forEach(k => {
+    try { localStorage.removeItem(k); } catch {}
+  });
+}
 
 async function ensureSupabaseReady(maxWaitMs = 5000) {
   if (IS_DEMO || sb) return !!sb;
@@ -2956,16 +3007,48 @@ function showAppUpdateBanner(newBuild) {
   }
 }
 
-function applyAppUpdate(targetBuild) {
+async function applyAppUpdate(targetBuild) {
   const ver = String(targetBuild || Date.now());
   try { sessionStorage.setItem('jjcAppliedBuild', ver); } catch {}
   try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) {
+        try { await reg.update(); } catch {}
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        const worker = reg.active || reg.waiting || reg.installing;
+        if (worker) {
+          await new Promise((resolve) => {
+            const done = setTimeout(resolve, 3000);
+            try {
+              const ch = new MessageChannel();
+              ch.port1.onmessage = () => { clearTimeout(done); resolve(); };
+              worker.postMessage({ type: 'REFRESH_SHELL' }, [ch.port2]);
+            } catch {
+              clearTimeout(done);
+              resolve();
+            }
+          });
+        }
+      }
+    }
+  } catch {}
+  try {
     const u = new URL(window.location.href);
-    u.searchParams.set('v', ver);
-    window.location.replace(u.pathname + u.search);
-  } catch {
-    window.location.replace(`/?v=${encodeURIComponent(ver)}`);
-  }
+    if (u.searchParams.has('v')) {
+      u.searchParams.delete('v');
+      window.location.replace(u.pathname + (u.search || ''));
+      return;
+    }
+  } catch {}
+  window.location.reload();
+}
+
+function registerAppServiceWorker() {
+  if (IS_DEMO || !('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+    try { reg.update(); } catch {}
+  }).catch(() => {});
 }
 
 async function checkForAppAutoUpdate(force = false) {
@@ -3182,19 +3265,99 @@ function initPullToRefresh() {
   }, { passive: true });
 }
 
+let lastAppHiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    lastAppHiddenAt = Date.now();
+    return;
+  }
   if (document.visibilityState === 'visible') {
+    const awayMs = lastAppHiddenAt ? (Date.now() - lastAppHiddenAt) : 0;
     setTimeout(() => checkForAppAutoUpdate(false), 700);
+    if (awayMs >= 45000 && !IS_DEMO && !isBusyAction && !isAnyModalOpen()) {
+      clearMasterCache();
+      if (currentAdmin) {
+        renderAdminDashboard().catch(() => {});
+      } else if (currentFamily) {
+        renderMemberDashboard().catch(() => {});
+      } else {
+        renderPublicHome().catch(() => {});
+      }
+    }
   }
 });
 window.addEventListener('resize', syncHeaderSpacer);
-window.addEventListener('load', syncHeaderSpacer);
+window.addEventListener('load', () => {
+  syncHeaderSpacer();
+  registerAppServiceWorker();
+});
 
 function hideAppSplash() {
   const sp = document.getElementById('appSplash');
   if (!sp || sp.style.display === 'none') return;
   sp.style.opacity = '0';
   setTimeout(() => { sp.style.display = 'none'; }, 230);
+}
+
+function normalizeAdminRow(coachRow) {
+  const em = (coachRow?.email || '').toLowerCase();
+  return {
+    ...coachRow,
+    email: em,
+    role: em === OWNER_EMAIL ? 'owner' : (coachRow?.role || 'coach'),
+    can_edit_students: em === OWNER_EMAIL || coachRow?.role === 'co_owner' || Boolean(coachRow?.can_edit_students)
+  };
+}
+
+function setupAdminShellUI(firstLogin = false) {
+  switchView('admin');
+  const firstAlert = document.getElementById('firstLoginPwAlert');
+  if (firstAlert) firstAlert.classList.toggle('hidden', !firstLogin);
+  if (firstLogin) {
+    switchAdminTab('settings');
+    switchAdminSettingsSubTab('password');
+  } else {
+    let savedAdminTab = 'home';
+    try { savedAdminTab = localStorage.getItem('judoAdminTab') || 'home'; } catch {}
+    const allowedAdminTabs = isOwnerOrCoOwner() ? ['home', 'students', 'schedules', 'finance', 'settings'] : ['home', 'students', 'schedules', 'settings'];
+    switchAdminTab(allowedAdminTabs.includes(savedAdminTab) ? savedAdminTab : 'home');
+  }
+}
+
+function hydrateAdminFromSnapshot() {
+  const snap = loadJsonCache('judoAdminSnapshotCache');
+  if (!snap) return false;
+  try {
+    if (Array.isArray(snap.venues)) masterCache.venues = snap.venues;
+    if (Array.isArray(snap.cats)) masterCache.categories = snap.cats;
+    if (Array.isArray(snap.students)) cachedAllStudents = snap.students;
+    if (Array.isArray(snap.families)) cachedAllFamilies = snap.families;
+    if (Array.isArray(snap.attLogs)) cachedAllAttLogs = snap.attLogs;
+    const today = getTodayRiyadh();
+    const todayLogs = cachedAllAttLogs.filter(l => l.attended_date === today);
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('statTodayCount', todayLogs.length);
+    setTxt('statLowBalance', cachedAllStudents.filter(s => s.remaining_classes <= 2).length);
+    setTxt('statTotalStudents', cachedAllStudents.length);
+    setTxt('statTotalFamilies', cachedAllFamilies.length);
+    ['pcAdminUserName', 'mobAdminUserName'].forEach(id => setTxt(id, `${currentAdmin.first_name} ${currentAdmin.family_name || ''}`.trim()));
+    ['pcAdminUserEmail', 'mobAdminUserEmail'].forEach(id => setTxt(id, currentAdmin.email));
+    const isOwnerOrCo = isOwnerOrCoOwner();
+    document.getElementById('a-side-finance')?.classList.toggle('hidden', !isOwnerOrCo);
+    document.getElementById('a-bot-finance')?.classList.toggle('hidden', !isOwnerOrCo);
+    if (Array.isArray(snap.venues) && Array.isArray(snap.cats)) {
+      const vOpts = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + snap.venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+      const cOpts = `<option value="all">${escapeHtml(t('all_categories'))}</option>` + snap.cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      ['homeVenueFilter', 'dirVenueFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = vOpts; });
+      ['homeCategoryFilter', 'dirCategoryFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = cOpts; });
+      const fv = document.getElementById('finVenueFilter');
+      if (fv) fv.innerHTML = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + snap.venues.map(v => `<option value="${v.name}">${escapeHtml(v.name)}</option>`).join('');
+      renderAdminHomeCheckin();
+      renderAdminAttendanceLogs();
+      renderAdminDirectory();
+    }
+    return true;
+  } catch { return false; }
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -3232,57 +3395,101 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     try { localStorage.removeItem('judoSavedFamily'); } catch {}
 
+    // 1. Instant-paint Staff or Member shell from localStorage cache BEFORE waiting on network!
+    let savedStaffToken = null;
+    try { savedStaffToken = localStorage.getItem('judoStaffToken'); } catch {}
+    let savedToken = null;
+    try { savedToken = localStorage.getItem('judoMemberToken'); } catch {}
+
+    let fastRestoredMode = null;
+    if (savedStaffToken && !IS_QR_MODE && !IS_DEMO) {
+      const cachedStaff = loadJsonCache('judoStaffProfileCache');
+      if (cachedStaff?.coach) {
+        currentStaffToken = savedStaffToken;
+        currentMemberToken = null;
+        currentAdmin = normalizeAdminRow(cachedStaff.coach);
+        setupAdminShellUI(Boolean(cachedStaff.first_login));
+        hydrateAdminFromSnapshot();
+        hideAppSplash();
+        fastRestoredMode = 'staff';
+      }
+    } else if (savedToken && !IS_DEMO) {
+      const cachedMem = loadJsonCache('judoMemberProfileCache');
+      if (cachedMem?.family) {
+        currentFamily = cachedMem.family;
+        currentMemberToken = savedToken;
+        currentStaffToken = null;
+        switchView('member');
+        document.getElementById('headerBellBtn')?.classList.remove('hidden');
+        document.getElementById('qrCheckinBannerBtn')?.classList.toggle('hidden', !IS_QR_MODE);
+        if (!IS_QR_MODE) {
+          let savedMemberTab = 'home';
+          try { savedMemberTab = localStorage.getItem('judoMemberTab') || 'home'; } catch {}
+          if (['home', 'schedule', 'history', 'settings'].includes(savedMemberTab)) switchMemberTab(savedMemberTab);
+        } else {
+          switchMemberTab('home');
+        }
+        const snap = loadJsonCache('judoMemberSnapshotCache');
+        if (snap && String(snap.famId) === String(currentFamily.id)) {
+          paintMemberDashboardUI(currentFamily, snap);
+        }
+        hideAppSplash();
+        fastRestoredMode = 'member';
+      }
+    }
+
     await ensureSupabaseReady(6000);
     if (!IS_DEMO && !sb) {
-      const schedBox = document.getElementById('publicScheduleList');
-      if (schedBox) {
-        schedBox.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-center space-y-2"><p class="text-xs font-bold text-slate-700">${currentLang === 'ja' ? '読み込みに時間がかかっています。通信環境を確認して再読み込みしてください。' : 'Connection is slow. Please tap reload.'}</p><button type="button" onclick="applyAppUpdate(String(Date.now()))" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${currentLang === 'ja' ? '再読み込み' : 'Reload'}</button></div>`;
+      if (!fastRestoredMode) {
+        const schedBox = document.getElementById('publicScheduleList');
+        if (schedBox) {
+          schedBox.innerHTML = `<div class="bg-white rounded-2xl p-4 border border-slate-200 text-center space-y-2"><p class="text-xs font-bold text-slate-700">${currentLang === 'ja' ? '読み込みに時間がかかっています。通信環境を確認して再読み込みしてください。' : 'Connection is slow. Please tap reload.'}</p><button type="button" onclick="applyAppUpdate(String(Date.now()))" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${currentLang === 'ja' ? '再読み込み' : 'Reload'}</button></div>`;
+        }
       }
       return;
     }
 
-    // 1. Restore Staff Session (if not in QR check-in flow)
-    let savedStaffToken = null;
-    try { savedStaffToken = localStorage.getItem('judoStaffToken'); } catch {}
+    // 2. Verify & Refresh Staff Session (NEVER wipe token on transient network error!)
     if (savedStaffToken && !IS_QR_MODE) {
       try {
         if (!IS_DEMO) {
+          applySessionHeaders();
           const { data: sRes, error: sErr } = await sb.rpc('staff_verify_session', { p_token: savedStaffToken });
           if (!sErr && sRes?.ok && sRes?.coach) {
-            const coachRow = sRes.coach;
             currentStaffToken = savedStaffToken;
             currentMemberToken = null;
             applySessionHeaders();
             clearMasterCache('coaches');
-            currentAdmin = {
-              ...coachRow,
-              email: (coachRow.email || '').toLowerCase(),
-              role: (coachRow.email || '').toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
-              can_edit_students: (coachRow.email || '').toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
-            };
-            switchView('admin');
-            const firstAlert = document.getElementById('firstLoginPwAlert');
-            if (firstAlert) firstAlert.classList.toggle('hidden', !sRes.first_login);
-            if (sRes.first_login) {
-              switchAdminTab('settings');
-              switchAdminSettingsSubTab('password');
-            } else {
-              let savedAdminTab = 'home';
-              try { savedAdminTab = localStorage.getItem('judoAdminTab') || 'home'; } catch {}
-              const allowedAdminTabs = isOwnerOrCoOwner() ? ['home', 'students', 'schedules', 'finance', 'settings'] : ['home', 'students', 'schedules', 'settings'];
-              switchAdminTab(allowedAdminTabs.includes(savedAdminTab) ? savedAdminTab : 'home');
+            currentAdmin = normalizeAdminRow(sRes.coach);
+            saveJsonCache('judoStaffProfileCache', { coach: sRes.coach, first_login: Boolean(sRes.first_login) });
+            if (fastRestoredMode !== 'staff') {
+              setupAdminShellUI(Boolean(sRes.first_login));
+              hideAppSplash();
+            } else if (sRes.first_login) {
+              setupAdminShellUI(true);
             }
             await renderAdminDashboard();
             return;
           }
-          try { localStorage.removeItem('judoStaffToken'); } catch {}
+          if (!sErr && sRes && sRes.ok === false) {
+            // Explicitly invalid/expired session from server -> sign out cleanly
+            currentAdmin = null;
+            currentStaffToken = null;
+            try { localStorage.removeItem('judoStaffToken'); } catch {}
+            clearAllSessionCaches();
+            applySessionHeaders();
+            if (fastRestoredMode === 'staff') switchView('login');
+          } else if (fastRestoredMode === 'staff') {
+            // Network glitch / timeout: keep cached view open without logging out
+            return;
+          }
         }
-      } catch { try { localStorage.removeItem('judoStaffToken'); } catch {} }
+      } catch {
+        if (fastRestoredMode === 'staff') return;
+      }
     }
 
-    // 2. Restore Member Session
-    let savedToken = null;
-    try { savedToken = localStorage.getItem('judoMemberToken'); } catch {}
+    // 3. Verify & Refresh Member Session (NEVER wipe token on transient network error!)
     if (savedToken) {
       try {
         if (IS_DEMO) {
@@ -3296,19 +3503,45 @@ window.addEventListener('DOMContentLoaded', async () => {
           }
           try { localStorage.removeItem('judoMemberToken'); } catch {}
         } else {
+          applySessionHeaders();
           const { data: res, error } = await sb.rpc('member_verify_session', { p_token: savedToken });
           if (!error && res?.ok && res?.family) {
             currentFamily = res.family;
             currentMemberToken = savedToken;
             currentStaffToken = null;
             applySessionHeaders();
-            await enterMemberDashboard();
+            saveJsonCache('judoMemberProfileCache', { family: res.family });
+            if (fastRestoredMode !== 'member') {
+              switchView('member');
+              document.getElementById('headerBellBtn')?.classList.remove('hidden');
+              document.getElementById('qrCheckinBannerBtn')?.classList.toggle('hidden', !IS_QR_MODE);
+              if (!IS_QR_MODE) {
+                let savedMemberTab = 'home';
+                try { savedMemberTab = localStorage.getItem('judoMemberTab') || 'home'; } catch {}
+                if (['home', 'schedule', 'history', 'settings'].includes(savedMemberTab)) switchMemberTab(savedMemberTab);
+              } else {
+                switchMemberTab('home');
+              }
+              hideAppSplash();
+            }
+            await renderMemberDashboard();
             if (IS_QR_MODE) openFamilyCheckinModal();
             return;
           }
-          try { localStorage.removeItem('judoMemberToken'); } catch {}
+          if (!error && res && res.ok === false) {
+            currentFamily = null;
+            currentMemberToken = null;
+            try { localStorage.removeItem('judoMemberToken'); } catch {}
+            clearAllSessionCaches();
+            applySessionHeaders();
+            if (fastRestoredMode === 'member') switchView('login');
+          } else if (fastRestoredMode === 'member') {
+            return;
+          }
         }
-      } catch (e) { try { localStorage.removeItem('judoMemberToken'); } catch {} }
+      } catch {
+        if (fastRestoredMode === 'member') return;
+      }
     }
     await renderPublicHome();
   } catch (bootErr) {
@@ -4021,6 +4254,7 @@ async function registerNewFamily() {
     }
 
     localStorage.setItem('judoMemberToken', currentMemberToken);
+    saveJsonCache('judoMemberProfileCache', { family: currentFamily });
     closeModal('registerFamilyModal');
     await enterMemberDashboard();
     if (claimedCount > 0) showToast('Pre-paid Pass Applied!', `+${claimedCount} classes credited`);
@@ -4067,6 +4301,7 @@ async function handleMemberLogin() {
     }
 
     localStorage.setItem('judoMemberToken', currentMemberToken);
+    saveJsonCache('judoMemberProfileCache', { family: currentFamily });
     phoneEl.value = '';
     pinEl.value = '';
     setButtonLoading('memberLoginSubmitBtn', false);
@@ -4119,15 +4354,13 @@ function setReadNotifIds(ids) {
   if (currentFamily) localStorage.setItem(`readNotifs_${currentFamily.id}`, JSON.stringify(ids));
 }
 
-async function renderMemberDashboard() {
-  const fam = currentFamily;
-  if (!fam) return;
+function paintMemberDashboardUI(fam, data) {
+  if (!fam || !data) return;
+  const { notifs = [], notices = [], cats = [], venues = [], coaches = [], allSchedules = [], clubSettings = {}, students = [], attLogs = [], payLogs = [], claimedPrepaid = [] } = data;
   const displayParent = fam.parent_first_name || 'Member';
-  ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = displayParent);
-  ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = fam.phone);
+  ['pcMemberParentName', 'mobMemberParentName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = displayParent; });
+  ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = fam.phone; });
 
-  const [notifs, notices, cats, venues, coaches, allSchedules, clubSettings] = await Promise.all([getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings()]);
-  if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
   const readIds = getReadNotifIds();
   const today = getTodayRiyadh();
 
@@ -4141,30 +4374,6 @@ async function renderMemberDashboard() {
   const hasAnyNewSched = upcoming.some(s => isScheduleNewForMember(s));
   document.getElementById('m-side-sched-new').classList.toggle('hidden', !hasAnyNewSched);
   document.getElementById('m-bot-sched-new').classList.toggle('hidden', !hasAnyNewSched);
-
-  let students = [], attLogs = [], payLogs = [], claimedPrepaid = [];
-  if (IS_DEMO) {
-    students = demoDB.students.filter(s => String(s.family_id) === String(fam.id) && s.is_active !== false);
-    attLogs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(fam.id));
-    payLogs = demoDB.payment_logs.filter(p => String(p.family_id) === String(fam.id));
-    const stIds = students.map(s => String(s.id));
-    claimedPrepaid = demoDB.prepaid_passes.filter(pp => pp.status === 'claimed' && stIds.includes(String(pp.claimed_student_id)));
-  } else {
-    const [sRes, aRes, pRes] = await Promise.all([
-      sb.from('students').select('*').eq('family_id', fam.id),
-      sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50),
-      sb.from('payment_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50)
-    ]);
-    if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
-    students = (sRes.data || []).filter(s => s.is_active !== false);
-    attLogs = aRes.data || [];
-    payLogs = pRes.data || [];
-    if (students.length) {
-      const { data: ppData } = await sb.from('prepaid_passes').select('*').eq('status', 'claimed').in('claimed_student_id', students.map(s => s.id));
-      if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
-      claimedPrepaid = ppData || [];
-    }
-  }
 
   memberCache = { cats, venues, coaches, schedules: allSchedules, students, attLogs };
 
@@ -4293,6 +4502,47 @@ async function renderMemberDashboard() {
         </div>
       </div>`).join('')
     : `<p class="py-4 text-slate-400 text-center">${escapeHtml(t('no_records_filter'))}</p>`;
+}
+
+async function renderMemberDashboard() {
+  const fam = currentFamily;
+  if (!fam) return;
+  const displayParent = fam.parent_first_name || 'Member';
+  ['pcMemberParentName', 'mobMemberParentName'].forEach(id => document.getElementById(id).textContent = displayParent);
+  ['pcMemberParentPhone', 'mobMemberParentPhone'].forEach(id => document.getElementById(id).textContent = fam.phone);
+
+  let notifs = [], notices = [], cats = [], venues = [], coaches = [], allSchedules = [], clubSettings = {};
+  let students = [], attLogs = [], payLogs = [], claimedPrepaid = [];
+  if (IS_DEMO) {
+    [notifs, notices, cats, venues, coaches, allSchedules, clubSettings] = await Promise.all([getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings()]);
+    if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
+    students = demoDB.students.filter(s => String(s.family_id) === String(fam.id) && s.is_active !== false);
+    attLogs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(fam.id));
+    payLogs = demoDB.payment_logs.filter(p => String(p.family_id) === String(fam.id));
+    const stIds = students.map(s => String(s.id));
+    claimedPrepaid = demoDB.prepaid_passes.filter(pp => pp.status === 'claimed' && stIds.includes(String(pp.claimed_student_id)));
+  } else {
+    let sRes, aRes, pRes;
+    [notifs, notices, cats, venues, coaches, allSchedules, clubSettings, sRes, aRes, pRes] = await Promise.all([
+      getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings(),
+      sb.from('students').select('*').eq('family_id', fam.id),
+      sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50),
+      sb.from('payment_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50)
+    ]);
+    if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
+    students = (sRes.data || []).filter(s => s.is_active !== false);
+    attLogs = aRes.data || [];
+    payLogs = pRes.data || [];
+    if (students.length) {
+      const { data: ppData } = await sb.from('prepaid_passes').select('*').eq('status', 'claimed').in('claimed_student_id', students.map(s => s.id));
+      if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
+      claimedPrepaid = ppData || [];
+    }
+  }
+
+  const snapPayload = { famId: fam.id, notifs, notices, cats, venues, coaches, allSchedules, clubSettings, students, attLogs, payLogs, claimedPrepaid };
+  if (!IS_DEMO) saveJsonCache('judoMemberSnapshotCache', snapPayload);
+  paintMemberDashboardUI(fam, snapPayload);
 }
 
 async function markAllUpcomingSchedulesSeen() {
@@ -4794,6 +5044,7 @@ async function updateFamilyPin() {
         currentMemberToken = res.token;
         applySessionHeaders();
         localStorage.setItem('judoMemberToken', currentMemberToken);
+        saveJsonCache('judoMemberProfileCache', { family: currentFamily });
       }
     }
     closeModal('changePinModal');
@@ -4941,12 +5192,8 @@ async function handleStaffLogin() {
       applySessionHeaders();
       clearMasterCache('coaches');
       isFirstLogin = Boolean(res.first_login);
-      currentAdmin = {
-        ...coachRow,
-        email: (coachRow.email || email).toLowerCase(),
-        role: (coachRow.email || email).toLowerCase() === OWNER_EMAIL ? 'owner' : (coachRow.role || 'coach'),
-        can_edit_students: (coachRow.email || email).toLowerCase() === OWNER_EMAIL || coachRow.role === 'co_owner' || Boolean(coachRow.can_edit_students)
-      };
+      currentAdmin = normalizeAdminRow({ ...coachRow, email: (coachRow.email || email).toLowerCase() });
+      saveJsonCache('judoStaffProfileCache', { coach: coachRow, first_login: isFirstLogin });
     }
 
     setStaffLoginLocked(false);
@@ -5295,6 +5542,14 @@ async function renderAdminDashboard() {
   switchAdminSettingsSubTab(savedSubTab);
 
   const [venues, cats] = await Promise.all([getVenues(), getCategories(), refreshAdminCoreData()]);
+  if (!IS_DEMO) {
+    saveJsonCache('judoAdminSnapshotCache', {
+      venues, cats,
+      students: cachedAllStudents.slice(0, 200),
+      families: cachedAllFamilies.slice(0, 200),
+      attLogs: cachedAllAttLogs.slice(0, 120)
+    });
+  }
   const vOpts = `<option value="all">${escapeHtml(t('all_venues'))}</option>` + venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
   const cOpts = `<option value="all">${escapeHtml(t('all_categories'))}</option>` + cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
 
@@ -7940,6 +8195,7 @@ async function logout() {
   localStorage.removeItem('judoAdminTab');
   localStorage.removeItem('judoAdminSettingsSubTab');
   localStorage.removeItem('judoMemberTab');
+  clearAllSessionCaches();
   clearMasterCache('coaches');
   document.getElementById('headerBellBtn').classList.add('hidden');
   const firstAlert = document.getElementById('firstLoginPwAlert');

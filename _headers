@@ -7,6 +7,9 @@
 /manifest.json
   Cache-Control: no-cache, must-revalidate
 
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /manuals/*
   Cache-Control: no-cache, must-revalidate
 
