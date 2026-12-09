@@ -1,12 +1,13 @@
-const SW_BUILD = '20261209-2030';
+const SW_BUILD = '20261209-2230';
 const CACHE_NAME = `jjc-shell-${SW_BUILD}`;
+const SCOPE_PATH = new URL('./', self.location.href).pathname;
 const APP_SHELL = [
-  '/',
-  `/styles.css?v=${SW_BUILD}`,
-  '/vendor/supabase.min.js?v=2',
-  '/icon-192.png?v=4',
-  '/icon-512.png?v=4',
-  '/apple-touch-icon.png?v=4'
+  SCOPE_PATH,
+  `${SCOPE_PATH}styles.css?v=${SW_BUILD}`,
+  `${SCOPE_PATH}vendor/supabase.min.js?v=2`,
+  `${SCOPE_PATH}icon-192.png?v=4`,
+  `${SCOPE_PATH}icon-512.png?v=4`,
+  `${SCOPE_PATH}apple-touch-icon.png?v=4`
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,10 +40,10 @@ self.addEventListener('message', (event) => {
   if (data.type === 'REFRESH_SHELL') {
     event.waitUntil((async () => {
       try {
-        const res = await fetch('/', { cache: 'no-store' });
+        const res = await fetch(SCOPE_PATH, { cache: 'no-store' });
         if (res && res.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put('/', res.clone());
+          await cache.put(SCOPE_PATH, res.clone());
         }
       } catch {}
       if (event.ports && event.ports[0]) {
@@ -58,20 +59,23 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith(SCOPE_PATH)) return;
 
-  // Never intercept manual PDFs or update check pings
-  if (url.pathname.startsWith('/manuals/') || url.pathname === '/sw.js' || url.searchParams.has('_v')) {
+  const relPath = url.pathname.slice(SCOPE_PATH.length);
+
+  // Never intercept manual PDFs, sw.js itself, or update check pings
+  if (relPath.startsWith('manuals/') || relPath === 'sw.js' || url.searchParams.has('_v')) {
     return;
   }
 
   // HTML navigation: Stale-While-Revalidate for instant iOS Home Screen launch
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+  if (req.mode === 'navigate' || relPath === '' || relPath === 'index.html') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match('/');
-      const networkUpdate = fetch(new Request('/', { cache: 'no-store' }))
+      const cached = await cache.match(SCOPE_PATH);
+      const networkUpdate = fetch(new Request(SCOPE_PATH, { cache: 'no-store' }))
         .then((res) => {
-          if (res && res.ok) cache.put('/', res.clone());
+          if (res && res.ok) cache.put(SCOPE_PATH, res.clone());
           return res;
         })
         .catch(() => null);
@@ -92,12 +96,12 @@ self.addEventListener('fetch', (event) => {
 
   // Static app shell assets: Cache-First with network fallback
   if (
-    url.pathname === '/styles.css' ||
-    url.pathname.startsWith('/vendor/') ||
-    url.pathname === '/icon-192.png' ||
-    url.pathname === '/icon-512.png' ||
-    url.pathname === '/apple-touch-icon.png' ||
-    url.pathname === '/manifest.json'
+    relPath === 'styles.css' ||
+    relPath.startsWith('vendor/') ||
+    relPath === 'icon-192.png' ||
+    relPath === 'icon-512.png' ||
+    relPath === 'apple-touch-icon.png' ||
+    relPath === 'manifest.json'
   ) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

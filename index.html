@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-2030" />
+  <meta name="app-build" content="20261209-2230" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -22,13 +22,13 @@
   <meta name="twitter:title" content="JAPAN JUDO CLUB | Riyadh" />
   <meta name="twitter:description" content="Class schedule, pass balance & venue QR check-in for Japan Judo Club members." />
   <meta name="twitter:image" content="https://judo-club-app.pages.dev/icon-512.png?v=3" />
-  <link rel="manifest" href="/manifest.json?v=4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
+  <link rel="manifest" href="./manifest.json?v=5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-2030" />
-  <script src="/vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261209-2230" />
+  <script src="./vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Segoe UI', Roboto, 'Yu Gothic', sans-serif; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
@@ -114,7 +114,7 @@
 </head>
 <body class="bg-[#F7F7F5] text-slate-900 min-h-screen safe-pb antialiased" style="background-color:#F7F7F5;color:#0f172a;">
 <div id="appSplash" style="display:none;position:fixed;inset:0;z-index:9999;background:#faf9f8;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,2.5vw,32px);transition:opacity 0.22s ease-out;">
-  <img src="/icon-512.png?v=4" alt="JAPAN JUDO CLUB" width="200" height="200" style="width:clamp(120px,16vw,200px);height:clamp(120px,16vw,200px);object-fit:contain;display:block;" />
+  <img src="./icon-512.png?v=4" alt="JAPAN JUDO CLUB" width="200" height="200" style="width:clamp(120px,16vw,200px);height:clamp(120px,16vw,200px);object-fit:contain;display:block;" />
   <div style="width:clamp(26px,2.2vw,34px);height:clamp(26px,2.2vw,34px);border-radius:9999px;border:3px solid #e2e8f0;border-top-color:#0f172a;animation:jjcSplashSpin 0.85s linear infinite;"></div>
 </div>
 <script>
@@ -3046,7 +3046,7 @@ async function applyAppUpdate(targetBuild) {
 
 function registerAppServiceWorker() {
   if (IS_DEMO || !('serviceWorker' in navigator) || location.protocol === 'file:') return;
-  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     try { reg.update(); } catch {}
   }).catch(() => {});
 }
@@ -3057,7 +3057,7 @@ async function checkForAppAutoUpdate(force = false) {
   if (!force && now - lastUpdateCheckAt < 30000) return;
   lastUpdateCheckAt = now;
   try {
-    const res = await fetch(`/?_v=${now}`, { cache: 'no-store' });
+    const res = await fetch(`./?_v=${now}`, { cache: 'no-store' });
     if (!res.ok) return;
     const htmlText = await res.text();
     const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
@@ -3084,7 +3084,7 @@ async function runPullToRefresh() {
   try {
     if (!IS_DEMO && APP_BUILD_VERSION) {
       try {
-        const res = await fetch(`/?_v=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`./?_v=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const htmlText = await res.text();
           const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
@@ -3631,7 +3631,7 @@ function renderGuides() {
       <div class="space-y-0.5"><div class="font-bold text-slate-900 text-xs">${it.title}</div><p class="text-xs text-slate-600 leading-relaxed">${it.body}</p></div>
     </div>`).join('')}</div>`;
   const isStaff = Boolean(currentAdmin);
-  const memberPdfUrl = currentLang === 'ja' ? '/manuals/member-guide-ja.pdf?v=20261209' : '/manuals/member-guide-en.pdf?v=20261209';
+  const memberPdfUrl = currentLang === 'ja' ? './manuals/member-guide-ja.pdf?v=20261209' : './manuals/member-guide-en.pdf?v=20261209';
   const memberPdfLabel = currentLang === 'ja' ? '画像つきご利用ガイド（PDF）' : 'Illustrated User Guide (PDF)';
   const staffPdfLabel = currentLang === 'ja' ? 'スタッフ操作マニュアル（PDF）' : 'Staff Operations Manual (JP PDF)';
   const pdfLinksHtml = `
@@ -3644,7 +3644,7 @@ function renderGuides() {
         <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
       </a>
       ${isStaff ? `
-      <a href="/manuals/staff-guide-ja.pdf?v=20261209" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 text-xs font-bold text-amber-950 transition">
+      <a href="./manuals/staff-guide-ja.pdf?v=20261209" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 text-xs font-bold text-amber-950 transition">
         <span class="flex items-center gap-2 min-w-0">
           <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold shrink-0">STAFF</span>
           <span class="truncate">${staffPdfLabel}</span>
