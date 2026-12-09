@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-1525" />
+  <meta name="app-build" content="20261209-1535" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-1525" />
+  <link rel="stylesheet" href="/styles.css?v=20261209-1535" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -1402,30 +1402,38 @@
   </div>
 </div>
 
-<div id="paymentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
+<div id="paymentModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
       <h3 class="font-bold text-base text-slate-900" data-i18n="modal_add_pass_title">Add Class Pass / Bank Transfer</h3>
       <button type="button" onclick="closeModal('paymentModal')" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xl leading-none transition shrink-0">&times;</button>
     </div>
     <input type="hidden" id="payStudentId" />
-    <div class="bg-slate-50 p-3 rounded-xl flex items-center justify-between">
+    <div id="paySingleStudentBox" class="bg-slate-50 p-3 rounded-xl flex items-center justify-between">
       <div>
         <div class="text-xs text-slate-500" data-i18n="student_label">Student</div>
         <div id="payStudentName" class="font-bold text-base text-slate-900">Student</div>
       </div>
       <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-extrabold" data-i18n="bank_transfer_lbl">Bank Transfer</span>
     </div>
+    <div id="payFamilyMembersBox" class="hidden bg-amber-50/70 p-3 rounded-xl border border-amber-200 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-amber-950" data-i18n="pay_family_bulk_label">Same Family (Bulk Transfer OK)</span>
+        <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-extrabold shrink-0" data-i18n="bank_transfer_lbl">Bank Transfer</span>
+      </div>
+      <div id="payFamilyCheckboxes" class="space-y-1.5"></div>
+    </div>
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="classes_to_add">Classes</label>
-        <input id="payClassesCount" type="number" oninput="normalizeNumericInput(this)" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+        <label id="payClassesLabel" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="classes_to_add">Classes</label>
+        <input id="payClassesCount" type="number" oninput="normalizeNumericInput(this); recalcPaymentModalAmount();" value="10" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="amount_sar">Amount (SAR)</label>
-        <input id="payAmountSar" type="number" oninput="normalizeNumericInput(this)" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
+        <label id="payAmountLabel" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="amount_sar">Amount (SAR)</label>
+        <input id="payAmountSar" type="number" oninput="normalizeNumericInput(this); payAmountManuallyEdited = true; updatePayBulkSummaryHint();" value="1500" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm ltr-lock" />
       </div>
     </div>
+    <p id="payBulkSummaryHint" class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 text-center"></p>
     <div>
       <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="payment_note_label">Note (Optional)</label>
       <input id="payNoteInput" type="text" data-i18n-placeholder="payment_note_placeholder" placeholder="e.g. Parent bank name, sibling discount..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-slate-900" />
@@ -1782,6 +1790,7 @@ let currentStaffToken = null;
 let currentMemberToken = null;
 let deferredPwaPrompt = null;
 let prepaidAmountManuallyEdited = false;
+let payAmountManuallyEdited = false;
 
 function applySessionHeaders() {
   if (IS_DEMO) return;
@@ -2349,7 +2358,8 @@ const i18n = {
     err_student_not_found: "Student not found",
     settings_sub_coaches: "Coaches", settings_sub_notices: "Notices", settings_sub_club: "Venues & SNS", settings_sub_password: "Password",
     cat_icon_none: "Icon: None", cat_icon_kid: "Icon: Kids", cat_icon_adult: "Icon: Adults", cat_icon_family: "Icon: Family / All",
-    cat_icon_star: "Icon: Star", cat_icon_shield: "Icon: Shield", cat_icon_flame: "Icon: Flame", cat_icon_trophy: "Icon: Trophy", cat_icon_heart: "Icon: Heart"
+    cat_icon_star: "Icon: Star", cat_icon_shield: "Icon: Shield", cat_icon_flame: "Icon: Flame", cat_icon_trophy: "Icon: Trophy", cat_icon_heart: "Icon: Heart",
+    pay_family_bulk_label: "Same Family (Bulk Transfer OK)"
   },
   ja: {
     pwa_banner: "ホーム画面に追加するとすぐアクセスできます",
@@ -2550,7 +2560,8 @@ const i18n = {
     err_student_not_found: "生徒が見つかりません",
     settings_sub_coaches: "コーチ", settings_sub_notices: "お知らせ", settings_sub_club: "会場・SNS", settings_sub_password: "パスワード",
     cat_icon_none: "アイコン：なし", cat_icon_kid: "アイコン：子ども", cat_icon_adult: "アイコン：大人", cat_icon_family: "アイコン：親子・全員",
-    cat_icon_star: "アイコン：星", cat_icon_shield: "アイコン：盾", cat_icon_flame: "アイコン：炎", cat_icon_trophy: "アイコン：トロフィー", cat_icon_heart: "アイコン：ハート"
+    cat_icon_star: "アイコン：星", cat_icon_shield: "アイコン：盾", cat_icon_flame: "アイコン：炎", cat_icon_trophy: "アイコン：トロフィー", cat_icon_heart: "アイコン：ハート",
+    pay_family_bulk_label: "対象メンバー（同じ家族をまとめて選択OK）"
   }
 };
 
@@ -6185,9 +6196,49 @@ async function renderAdminSchedules() {
   }
 }
 
+function getSelectedPayStudentIds() {
+  const cbs = Array.from(document.querySelectorAll('.pay-family-cb'));
+  if (cbs.length) return cbs.filter(cb => cb.checked).map(cb => cb.value);
+  const singleId = document.getElementById('payStudentId')?.value;
+  return singleId ? [singleId] : [];
+}
+
+function updatePayBulkSummaryHint() {
+  const ids = getSelectedPayStudentIds();
+  const count = ids.length;
+  const classesEach = parseInt(document.getElementById('payClassesCount')?.value, 10) || 0;
+  const totalSar = parseFloat(document.getElementById('payAmountSar')?.value) || 0;
+  const cLbl = document.getElementById('payClassesLabel');
+  const aLbl = document.getElementById('payAmountLabel');
+  const hint = document.getElementById('payBulkSummaryHint');
+  if (cLbl) cLbl.textContent = count > 1 ? t('classes_per_person') : t('classes_to_add');
+  if (aLbl) aLbl.textContent = count > 1 ? t('total_amount_sar') : t('amount_sar');
+  if (hint) {
+    if (count > 1) {
+      hint.textContent = currentLang === 'ja'
+        ? `${count}名に各 +${classesEach}回（計 ${count * classesEach}回・合計 ${totalSar.toLocaleString()} SAR）を記録します`
+        : `Adding +${classesEach} classes each to ${count} members (${count * classesEach} total · ${totalSar.toLocaleString()} SAR)`;
+      hint.classList.remove('hidden');
+    } else {
+      hint.classList.add('hidden');
+    }
+  }
+}
+
+function recalcPaymentModalAmount() {
+  const count = Math.max(1, getSelectedPayStudentIds().length);
+  const classesEach = parseInt(document.getElementById('payClassesCount')?.value, 10) || 10;
+  if (!payAmountManuallyEdited) {
+    const amtEl = document.getElementById('payAmountSar');
+    if (amtEl) amtEl.value = Math.round(count * (classesEach / 10) * 1500);
+  }
+  updatePayBulkSummaryHint();
+}
+
 function openPaymentModal(studentId, studentName) {
   const errEl = document.getElementById('submitPaymentError');
   if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+  payAmountManuallyEdited = false;
   document.getElementById('payStudentId').value = studentId;
   document.getElementById('payStudentName').textContent = studentName;
   document.getElementById('payClassesCount').value = 10;
@@ -6198,6 +6249,36 @@ function openPaymentModal(studentId, studentName) {
   const fileInp = document.getElementById('payReceiptFileInput');
   if (fileInp) fileInp.value = '';
   document.getElementById('payReceiptPreview').classList.add('hidden');
+
+  const allSt = IS_DEMO ? demoDB.students.filter(s => s.is_active !== false) : (cachedAllStudents || []);
+  const targetSt = allSt.find(s => String(s.id) === String(studentId));
+  const siblings = targetSt?.family_id
+    ? allSt.filter(s => String(s.family_id) === String(targetSt.family_id) && s.is_active !== false)
+    : [];
+  const singleBox = document.getElementById('paySingleStudentBox');
+  const famBox = document.getElementById('payFamilyMembersBox');
+  const cbWrap = document.getElementById('payFamilyCheckboxes');
+  if (siblings.length > 1 && famBox && cbWrap) {
+    if (singleBox) singleBox.classList.add('hidden');
+    famBox.classList.remove('hidden');
+    cbWrap.innerHTML = siblings.map(s => {
+      const checked = String(s.id) === String(studentId) ? 'checked' : '';
+      const remTxt = currentLang === 'ja' ? `残り${s.remaining_classes || 0}回` : `${s.remaining_classes || 0} left`;
+      return `
+        <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-amber-200 cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <input type="checkbox" value="${escapeHtml(s.id)}" ${checked} onchange="recalcPaymentModalAmount()" class="pay-family-cb w-4 h-4 accent-slate-900 rounded shrink-0" />
+            <span class="font-bold text-xs text-slate-900 truncate notranslate">${escapeHtml(s.first_name)} ${escapeHtml(s.family_name || '')}</span>
+          </span>
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">${remTxt}</span>
+        </label>`;
+    }).join('');
+  } else {
+    if (singleBox) singleBox.classList.remove('hidden');
+    if (famBox) famBox.classList.add('hidden');
+    if (cbWrap) cbWrap.innerHTML = '';
+  }
+  updatePayBulkSummaryHint();
   openModal('paymentModal');
 }
 
@@ -6230,13 +6311,25 @@ async function submitPayment() {
   const errEl = document.getElementById('submitPaymentError');
   if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
 
+  const targetIds = getSelectedPayStudentIds();
+  if (!targetIds.length) {
+    if (errEl) {
+      errEl.textContent = currentLang === 'ja' ? '対象メンバーを1名以上選択してください。' : 'Please select at least 1 member.';
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
+
   isBusyAction = true;
   setButtonLoading('submitPaymentBtn', true, 'Saving...');
   try {
-    const studentId = document.getElementById('payStudentId').value;
     const classes_added = parseInt(document.getElementById('payClassesCount').value, 10) || 10;
-    const amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
-    const note = (document.getElementById('payNoteInput')?.value || '').trim();
+    const total_amount_sar = parseFloat(document.getElementById('payAmountSar').value) || 0;
+    const rawNote = (document.getElementById('payNoteInput')?.value || '').trim();
+    const bulkTag = targetIds.length > 1
+      ? (currentLang === 'ja' ? `一括振込 ${total_amount_sar.toLocaleString()} SAR（${targetIds.length}名分）` : `Family bulk transfer ${total_amount_sar.toLocaleString()} SAR (${targetIds.length} members)`)
+      : '';
+    const finalNote = rawNote && bulkTag ? `${rawNote} / ${bulkTag}` : (rawNote || bulkTag || null);
     const payment_method = 'Transfer';
     const rawScreenshot = document.getElementById('payScreenshotData').value || '';
     let screenshot_url = '';
@@ -6248,42 +6341,52 @@ async function submitPayment() {
       }
     }
     const venues = await getVenues();
+    const baseShare = Math.floor(total_amount_sar / targetIds.length);
+    const remainder = Math.round((total_amount_sar - baseShare * targetIds.length) * 100) / 100;
 
-    if (IS_DEMO) {
-      const st = demoDB.students.find(x => String(x.id) === String(studentId));
-      const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
-      st.remaining_classes += classes_added;
-      demoDB.payment_logs.unshift({
-        id: 'p_' + Date.now(), student_id: studentId, family_id: st.family_id, venue_name: vName, student_name: st.first_name,
-        classes_added, amount_sar, note, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
-        handover_status: 'not_required', created_at: new Date().toISOString()
-      });
-    } else {
-      const { data: st, error: stErr } = await sb.from('students').select('*').eq('id', studentId).single();
-      if (stErr || !st) {
-        if (errEl) { errEl.textContent = stErr?.message || 'Student not found'; errEl.classList.remove('hidden'); }
-        return;
-      }
-      const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
-      const { data: payRow, error: pErr } = await sb.from('payment_logs').insert({
-        student_id: studentId, family_id: st.family_id, venue_name: vName, classes_added, amount_sar, note: note || null, payment_method, screenshot_url,
-        received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
-      }).select('id').single();
-      if (pErr) {
-        if (errEl) { errEl.textContent = pErr.message; errEl.classList.remove('hidden'); }
-        return;
-      }
-      const { error: uErr } = await sb.from('students').update({ remaining_classes: Number(st.remaining_classes || 0) + classes_added }).eq('id', studentId);
-      if (uErr) {
-        if (payRow?.id) await sb.from('payment_logs').delete().eq('id', payRow.id);
-        if (errEl) { errEl.textContent = uErr.message; errEl.classList.remove('hidden'); }
-        return;
+    for (let i = 0; i < targetIds.length; i++) {
+      const sid = targetIds[i];
+      const shareSar = i === 0 ? (baseShare + remainder) : baseShare;
+      if (IS_DEMO) {
+        const st = demoDB.students.find(x => String(x.id) === String(sid));
+        if (!st) continue;
+        const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
+        st.remaining_classes += classes_added;
+        demoDB.payment_logs.unshift({
+          id: 'p_' + Date.now() + '_' + i, student_id: sid, family_id: st.family_id, venue_name: vName, student_name: st.first_name,
+          classes_added, amount_sar: shareSar, note: finalNote, payment_method, screenshot_url, received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name,
+          handover_status: 'not_required', created_at: new Date().toISOString()
+        });
+      } else {
+        const { data: st, error: stErr } = await sb.from('students').select('*').eq('id', sid).single();
+        if (stErr || !st) {
+          if (errEl) { errEl.textContent = stErr?.message || 'Student not found'; errEl.classList.remove('hidden'); }
+          return;
+        }
+        const vName = venues.find(v => String(v.id) === String(st.venue_id))?.name || 'Flow Granada';
+        const { data: payRow, error: pErr } = await sb.from('payment_logs').insert({
+          student_id: sid, family_id: st.family_id, venue_name: vName, classes_added, amount_sar: shareSar, note: finalNote, payment_method, screenshot_url,
+          received_by_role: currentAdmin.role, received_by_name: currentAdmin.first_name, handover_status: 'not_required'
+        }).select('id').single();
+        if (pErr) {
+          if (errEl) { errEl.textContent = pErr.message; errEl.classList.remove('hidden'); }
+          return;
+        }
+        const { error: uErr } = await sb.from('students').update({ remaining_classes: Number(st.remaining_classes || 0) + classes_added }).eq('id', sid);
+        if (uErr) {
+          if (payRow?.id) await sb.from('payment_logs').delete().eq('id', payRow.id);
+          if (errEl) { errEl.textContent = uErr.message; errEl.classList.remove('hidden'); }
+          return;
+        }
       }
     }
     closeModal('paymentModal');
     await refreshAdminCoreData();
     await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
-    showToast('Pass Added', `+${classes_added} classes`);
+    const toastMsg = targetIds.length > 1
+      ? (currentLang === 'ja' ? `${targetIds.length}名に各 +${classes_added}回（合計 ${total_amount_sar.toLocaleString()} SAR）` : `+${classes_added} classes each (${targetIds.length} members)`)
+      : `+${classes_added} classes`;
+    showToast('Pass Added', toastMsg);
     if (isOwnerOrCoOwner()) renderAdminFinance();
   } finally {
     setButtonLoading('submitPaymentBtn', false);
