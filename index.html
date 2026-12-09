@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-1615" />
+  <meta name="app-build" content="20261209-1625" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="/styles.css?v=20261209-1615" />
+  <link rel="stylesheet" href="/styles.css?v=20261209-1625" />
   <script src="/vendor/supabase.min.js?v=2" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -1440,9 +1440,12 @@
     </div>
     <div id="transferScreenshotBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Receipt (Image / PDF)</label>
-      <input id="payReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview', 'payReceiptPdfBadge')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
-      <img id="payReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
-      <div id="payReceiptPdfBadge" class="hidden flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800"></div>
+      <input id="payReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'payScreenshotData', 'payReceiptPreview', 'payReceiptPdfBadge', 'payReceiptPreviewWrap', 'payReceiptFileInput')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <div id="payReceiptPreviewWrap" class="hidden relative inline-block mx-auto">
+        <img id="payReceiptPreview" src="" class="max-h-36 rounded-lg border border-slate-300 block mx-auto" />
+        <button type="button" onclick="clearReceiptAttachment('payReceiptFileInput', 'payScreenshotData', 'payReceiptPreview', 'payReceiptPreviewWrap', 'payReceiptPdfBadge')" aria-label="Remove attachment" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 hover:bg-rose-600 text-white text-sm font-bold flex items-center justify-center shadow transition">&times;</button>
+      </div>
+      <div id="payReceiptPdfBadge" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800"></div>
       <input type="hidden" id="payScreenshotData" />
     </div>
     <button id="submitPaymentBtn" type="button" onclick="submitPayment()" class="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl shadow text-xs" data-i18n="record_payment_btn">Record Payment & Add Classes</button>
@@ -1489,9 +1492,12 @@
     </div>
     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
       <label class="block text-xs font-bold text-slate-700" data-i18n="upload_receipt_label">Bank Transfer Receipt (Image / PDF)</label>
-      <input id="prepaidReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview', 'prepaidReceiptPdfBadge')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
-      <img id="prepaidReceiptPreview" src="" class="hidden max-h-36 rounded-lg border border-slate-300 mx-auto" />
-      <div id="prepaidReceiptPdfBadge" class="hidden flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800"></div>
+      <input id="prepaidReceiptFileInput" type="file" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event, 'prepaidScreenshotData', 'prepaidReceiptPreview', 'prepaidReceiptPdfBadge', 'prepaidReceiptPreviewWrap', 'prepaidReceiptFileInput')" class="w-full max-w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+      <div id="prepaidReceiptPreviewWrap" class="hidden relative inline-block mx-auto">
+        <img id="prepaidReceiptPreview" src="" class="max-h-36 rounded-lg border border-slate-300 block mx-auto" />
+        <button type="button" onclick="clearReceiptAttachment('prepaidReceiptFileInput', 'prepaidScreenshotData', 'prepaidReceiptPreview', 'prepaidReceiptPreviewWrap', 'prepaidReceiptPdfBadge')" aria-label="Remove attachment" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 hover:bg-rose-600 text-white text-sm font-bold flex items-center justify-center shadow transition">&times;</button>
+      </div>
+      <div id="prepaidReceiptPdfBadge" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-800"></div>
       <input type="hidden" id="prepaidScreenshotData" />
     </div>
 
@@ -6250,12 +6256,7 @@ function openPaymentModal(studentId, studentName) {
   document.getElementById('payAmountSar').value = 1500;
   const noteEl = document.getElementById('payNoteInput');
   if (noteEl) noteEl.value = '';
-  document.getElementById('payScreenshotData').value = '';
-  const fileInp = document.getElementById('payReceiptFileInput');
-  if (fileInp) fileInp.value = '';
-  document.getElementById('payReceiptPreview').classList.add('hidden');
-  const pdfBadge = document.getElementById('payReceiptPdfBadge');
-  if (pdfBadge) { pdfBadge.textContent = ''; pdfBadge.classList.add('hidden'); }
+  clearReceiptAttachment('payReceiptFileInput', 'payScreenshotData', 'payReceiptPreview', 'payReceiptPreviewWrap', 'payReceiptPdfBadge');
 
   const allSt = IS_DEMO ? demoDB.students.filter(s => s.is_active !== false) : (cachedAllStudents || []);
   const targetSt = allSt.find(s => String(s.id) === String(studentId));
@@ -6289,10 +6290,24 @@ function openPaymentModal(studentId, studentName) {
   openModal('paymentModal');
 }
 
-function handleReceiptUpload(e, hiddenInputId = 'payScreenshotData', previewImgId = 'payReceiptPreview', pdfBadgeId = 'payReceiptPdfBadge') {
+function clearReceiptAttachment(fileInputId, hiddenInputId, previewImgId, previewWrapId, pdfBadgeId) {
+  const fInp = document.getElementById(fileInputId);
+  const hid = document.getElementById(hiddenInputId);
+  const img = document.getElementById(previewImgId);
+  const wrap = document.getElementById(previewWrapId);
+  const badge = document.getElementById(pdfBadgeId);
+  if (fInp) fInp.value = '';
+  if (hid) hid.value = '';
+  if (img) img.src = '';
+  if (wrap) wrap.classList.add('hidden');
+  if (badge) { badge.innerHTML = ''; badge.classList.add('hidden'); }
+}
+
+function handleReceiptUpload(e, hiddenInputId = 'payScreenshotData', previewImgId = 'payReceiptPreview', pdfBadgeId = 'payReceiptPdfBadge', previewWrapId = 'payReceiptPreviewWrap', fileInputId = 'payReceiptFileInput') {
   const file = e.target.files[0];
   if (!file) return;
   const prev = document.getElementById(previewImgId);
+  const wrap = document.getElementById(previewWrapId);
   const badge = document.getElementById(pdfBadgeId);
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
 
@@ -6309,10 +6324,11 @@ function handleReceiptUpload(e, hiddenInputId = 'payScreenshotData', previewImgI
         dataUrl = dataUrl.replace('data:application/octet-stream;', 'data:application/pdf;');
       }
       document.getElementById(hiddenInputId).value = dataUrl;
-      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      if (prev) prev.src = '';
+      if (wrap) wrap.classList.add('hidden');
       if (badge) {
         const kb = Math.max(1, Math.round(file.size / 1024));
-        badge.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">PDF</span><span class="truncate">${escapeHtml(file.name || 'receipt.pdf')}</span><span class="text-[10px] text-slate-400 shrink-0">(${kb} KB)</span>`;
+        badge.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">PDF</span><span class="truncate">${escapeHtml(file.name || 'receipt.pdf')}</span><span class="text-[10px] text-slate-400 shrink-0">(${kb} KB)</span></div><button type="button" onclick="clearReceiptAttachment('${fileInputId}', '${hiddenInputId}', '${previewImgId}', '${previewWrapId}', '${pdfBadgeId}')" aria-label="Remove PDF" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-bold text-sm flex items-center justify-center shrink-0 transition">&times;</button>`;
         badge.classList.remove('hidden');
       }
     };
@@ -6332,8 +6348,9 @@ function handleReceiptUpload(e, hiddenInputId = 'payScreenshotData', previewImgI
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
       document.getElementById(hiddenInputId).value = dataUrl;
-      if (badge) { badge.textContent = ''; badge.classList.add('hidden'); }
-      if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+      if (badge) { badge.innerHTML = ''; badge.classList.add('hidden'); }
+      if (prev) prev.src = dataUrl;
+      if (wrap) wrap.classList.remove('hidden');
     };
     img.src = evt.target.result;
   };
@@ -6437,12 +6454,7 @@ async function openPrepaidModal() {
   const noteEl = document.getElementById('prepaidNoteInput');
   if (noteEl) noteEl.value = '';
   addPrepaidStudentRow(true);
-  document.getElementById('prepaidScreenshotData').value = '';
-  const fInp = document.getElementById('prepaidReceiptFileInput');
-  if (fInp) fInp.value = '';
-  document.getElementById('prepaidReceiptPreview').classList.add('hidden');
-  const ppPdfBadge = document.getElementById('prepaidReceiptPdfBadge');
-  if (ppPdfBadge) { ppPdfBadge.textContent = ''; ppPdfBadge.classList.add('hidden'); }
+  clearReceiptAttachment('prepaidReceiptFileInput', 'prepaidScreenshotData', 'prepaidReceiptPreview', 'prepaidReceiptPreviewWrap', 'prepaidReceiptPdfBadge');
   const venues = await getVenues();
   document.getElementById('prepaidVenueSelect').innerHTML = venues.map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
   openModal('prepaidPaymentModal');
