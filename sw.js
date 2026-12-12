@@ -1,4 +1,4 @@
-const SW_BUILD = '20261209-2230';
+const SW_BUILD = '20261212-2100';
 const CACHE_NAME = `jjc-shell-${SW_BUILD}`;
 const SCOPE_PATH = new URL('./', self.location.href).pathname;
 const APP_SHELL = [

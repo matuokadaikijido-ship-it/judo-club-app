@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261209-2230" />
+  <meta name="app-build" content="20261212-2100" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="./styles.css?v=20261209-2230" />
+  <link rel="stylesheet" href="./styles.css?v=20261212-2100" />
   <script src="./vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -368,8 +368,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <h3 class="font-bold text-slate-900 text-base" data-i18n="recent_history">History</h3>
               <div class="flex flex-wrap items-center gap-2">
-                <select id="histChildFilter" onchange="renderMemberDashboard()" class="hidden sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none"></select>
-                <select id="histPeriodFilter" onchange="renderMemberDashboard()" class="sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none">
+                <select id="histChildFilter" onchange="repaintMemberFromCache()" class="hidden sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none"></select>
+                <select id="histPeriodFilter" onchange="repaintMemberFromCache()" class="sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none">
                   <option value="all" data-i18n="period_all">All Time</option>
                   <option value="this_month" data-i18n="period_this_month">This Month</option>
                   <option value="last_month" data-i18n="period_last_month">Last Month</option>
@@ -1819,15 +1819,26 @@ const SUPABASE_URL = "https://zkzbyuplvjjwdtykcnbl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpremJ5dXBsdmpqd2R0eWtjbmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDUwMTIsImV4cCI6MjExMTYyMTAxMn0.5X_w093LsMOgZ5_8oo7ixGSITxtoqkUS2gyv8HX_vks";
 
 const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+async function fetchWithTimeout(input, init = {}, timeoutMs = 4000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await window.fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function resilientSupabaseFetch(input, init = {}) {
   const urlStr = typeof input === 'string' ? input : (input?.url || '');
   const method = String(init?.method || (typeof input !== 'string' ? input?.method : '') || 'GET').toUpperCase();
   const isStorage = urlStr.includes('/storage/v1/');
-  const isIdempotentRpc = method === 'POST' && /\/rpc\/(staff_verify_session|member_verify_session|get_public_home_bundle)\b/.test(urlStr);
+  const isIdempotentRpc = method === 'POST' && /\/rpc\/(staff_verify_session|member_verify_session|get_public_home_bundle|get_member_dashboard_bundle)\b/.test(urlStr);
   const canRetry = method === 'GET' || method === 'HEAD' || isIdempotentRpc;
-  const timeoutMs = isStorage ? 25000 : 12000;
+  const firstTimeoutMs = isStorage ? 25000 : (canRetry ? 7000 : 10000);
+  const retryTimeoutMs = 6000;
 
-  const attempt = async () => {
+  const attempt = async (ms) => {
     const controller = new AbortController();
     const outerSignal = init?.signal;
     const onOuterAbort = () => controller.abort();
@@ -1835,7 +1846,7 @@ async function resilientSupabaseFetch(input, init = {}) {
       if (outerSignal.aborted) controller.abort();
       else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
     }
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), ms);
     try {
       return await window.fetch(input, { ...init, signal: controller.signal });
     } finally {
@@ -1845,11 +1856,11 @@ async function resilientSupabaseFetch(input, init = {}) {
   };
 
   try {
-    return await attempt();
+    return await attempt(firstTimeoutMs);
   } catch (err) {
     if (!canRetry || init?.signal?.aborted) throw err;
     await new Promise(r => setTimeout(r, 250));
-    return await attempt();
+    return await attempt(retryTimeoutMs);
   }
 }
 
@@ -3057,7 +3068,7 @@ async function checkForAppAutoUpdate(force = false) {
   if (!force && now - lastUpdateCheckAt < 30000) return;
   lastUpdateCheckAt = now;
   try {
-    const res = await fetch(`./?_v=${now}`, { cache: 'no-store' });
+    const res = await fetchWithTimeout(`./?_v=${now}`, { cache: 'no-store' }, 3500);
     if (!res.ok) return;
     const htmlText = await res.text();
     const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
@@ -3084,7 +3095,7 @@ async function runPullToRefresh() {
   try {
     if (!IS_DEMO && APP_BUILD_VERSION) {
       try {
-        const res = await fetch(`./?_v=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetchWithTimeout(`./?_v=${Date.now()}`, { cache: 'no-store' }, 3500);
         if (res.ok) {
           const htmlText = await res.text();
           const match = htmlText.match(/<meta\s+name="app-build"\s+content="([^"]+)"/i);
@@ -3205,6 +3216,7 @@ function initPullToRefresh() {
       if (doneIcon) doneIcon.classList.add('hidden');
     }
     if (dy <= 0) {
+      pulling = false;
       currentPull = 0;
       slot.style.height = '0px';
       pill.style.opacity = '0';
@@ -3243,8 +3255,14 @@ function initPullToRefresh() {
     spinner.classList.add('animate-spin', 'text-amber-500');
     label.textContent = currentLang === 'ja' ? '更新中...' : 'Refreshing...';
 
-    const reloading = await runPullToRefresh();
-    if (reloading) return;
+    const reloading = await Promise.race([
+      runPullToRefresh(),
+      new Promise(r => setTimeout(() => r(false), 10000))
+    ]);
+    if (reloading) {
+      setTimeout(() => { refreshing = false; resetSlot(); }, 4000);
+      return;
+    }
 
     spinner.classList.remove('animate-spin');
     spinner.classList.add('hidden');
@@ -3609,7 +3627,7 @@ function setLang(lang, rerender = true) {
   if (calBox && calBtnTxt) calBtnTxt.textContent = calBox.classList.contains('hidden') ? t('open_calendar') : t('close_calendar');
   renderGuides();
   if (!rerender) return;
-  if (currentFamily) { renderMemberDashboard(); renderCalendarGrid(); }
+  if (currentFamily) { repaintMemberFromCache(); paintCalendarGridFromList(memberCache?.schedules || latestSchedulesCache || []); }
   else if (currentAdmin) renderAdminDashboard();
   else renderPublicHome();
 }
@@ -4354,8 +4372,20 @@ function setReadNotifIds(ids) {
   if (currentFamily) localStorage.setItem(`readNotifs_${currentFamily.id}`, JSON.stringify(ids));
 }
 
+let lastMemberSnap = null;
+
+function repaintMemberFromCache() {
+  if (!currentFamily) return;
+  if (lastMemberSnap && String(lastMemberSnap.famId) === String(currentFamily.id)) {
+    paintMemberDashboardUI(currentFamily, lastMemberSnap);
+    return;
+  }
+  renderMemberDashboard();
+}
+
 function paintMemberDashboardUI(fam, data) {
   if (!fam || !data) return;
+  lastMemberSnap = data;
   const { notifs = [], notices = [], cats = [], venues = [], coaches = [], allSchedules = [], clubSettings = {}, students = [], attLogs = [], payLogs = [], claimedPrepaid = [] } = data;
   const displayParent = fam.parent_first_name || 'Member';
   ['pcMemberParentName', 'mobMemberParentName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = displayParent; });
@@ -4522,21 +4552,47 @@ async function renderMemberDashboard() {
     const stIds = students.map(s => String(s.id));
     claimedPrepaid = demoDB.prepaid_passes.filter(pp => pp.status === 'claimed' && stIds.includes(String(pp.claimed_student_id)));
   } else {
-    let sRes, aRes, pRes;
-    [notifs, notices, cats, venues, coaches, allSchedules, clubSettings, sRes, aRes, pRes] = await Promise.all([
-      getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings(),
-      sb.from('students').select('*').eq('family_id', fam.id),
-      sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50),
-      sb.from('payment_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50)
-    ]);
-    if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
-    students = (sRes.data || []).filter(s => s.is_active !== false);
-    attLogs = aRes.data || [];
-    payLogs = pRes.data || [];
-    if (students.length) {
-      const { data: ppData } = await sb.from('prepaid_passes').select('*').eq('status', 'claimed').in('claimed_student_id', students.map(s => s.id));
+    let loadedViaBundle = false;
+    try {
+      const { data: bundle, error: bErr } = await sb.rpc('get_member_dashboard_bundle');
       if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
-      claimedPrepaid = ppData || [];
+      if (!bErr && bundle && bundle.ok) {
+        notifs = Array.isArray(bundle.notifs) ? bundle.notifs : [];
+        notices = Array.isArray(bundle.notices) ? bundle.notices : [];
+        cats = Array.isArray(bundle.categories) ? bundle.categories : [];
+        venues = Array.isArray(bundle.venues) ? bundle.venues : [];
+        coaches = Array.isArray(bundle.coaches) ? bundle.coaches : [];
+        allSchedules = Array.isArray(bundle.schedules) ? bundle.schedules : [];
+        clubSettings = bundle.club_settings || {};
+        students = Array.isArray(bundle.students) ? bundle.students : [];
+        attLogs = Array.isArray(bundle.att_logs) ? bundle.att_logs : [];
+        payLogs = Array.isArray(bundle.pay_logs) ? bundle.pay_logs : [];
+        claimedPrepaid = Array.isArray(bundle.claimed_prepaid) ? bundle.claimed_prepaid : [];
+        masterCache.categories = cats;
+        masterCache.venues = venues;
+        if (!currentStaffToken) { masterCache.coaches = coaches; masterCache.coachesMode = 'public'; }
+        masterCache.clubSettings = clubSettings;
+        latestSchedulesCache = allSchedules;
+        loadedViaBundle = true;
+      }
+    } catch {}
+    if (!loadedViaBundle) {
+      let sRes, aRes, pRes;
+      [notifs, notices, cats, venues, coaches, allSchedules, clubSettings, sRes, aRes, pRes] = await Promise.all([
+        getNotifications(), getNotices(), getCategories(), getVenues(), getCoaches(), getSchedules(), getClubSettings(),
+        sb.from('students').select('*').eq('family_id', fam.id),
+        sb.from('attendance_logs').select('*, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50),
+        sb.from('payment_logs').select('id, student_id, family_id, venue_name, payer_summary, classes_added, amount_sar, payment_method, created_at, students(first_name)').eq('family_id', fam.id).order('created_at', { ascending: false }).limit(50)
+      ]);
+      if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
+      students = (sRes.data || []).filter(s => s.is_active !== false);
+      attLogs = aRes.data || [];
+      payLogs = pRes.data || [];
+      if (students.length) {
+        const { data: ppData } = await sb.from('prepaid_passes').select('*').eq('status', 'claimed').in('claimed_student_id', students.map(s => s.id));
+        if (!currentFamily || String(currentFamily.id) !== String(fam.id)) return;
+        claimedPrepaid = ppData || [];
+      }
     }
   }
 
@@ -4547,14 +4603,17 @@ async function renderMemberDashboard() {
 
 async function markAllUpcomingSchedulesSeen() {
   if (!currentFamily) return;
-  const allSchedules = await getSchedules();
+  const allSchedules = (memberCache?.schedules?.length ? memberCache.schedules : latestSchedulesCache) || await getSchedules();
   const tokens = getSeenScheduleTokens();
+  let changed = false;
   allSchedules.forEach(s => {
     const tok = getScheduleToken(s);
-    if (!tokens.includes(tok)) tokens.push(tok);
+    if (!tokens.includes(tok)) { tokens.push(tok); changed = true; }
   });
-  setSeenScheduleTokens(tokens);
-  await renderMemberDashboard();
+  if (changed) setSeenScheduleTokens(tokens);
+  document.getElementById('m-side-sched-new')?.classList.add('hidden');
+  document.getElementById('m-bot-sched-new')?.classList.add('hidden');
+  repaintMemberFromCache();
 }
 
 async function openSeparateAccountModal(targetFamilyId = null, preselectStudentId = null) {
@@ -4687,10 +4746,10 @@ function changeCalMonth(delta) {
   if (calMonth < 0) { calMonth = 11; calYear--; }
   renderCalendarGrid();
 }
-async function clearCalFilter() {
+function clearCalFilter() {
   selectedCalDate = null;
-  await renderCalendarGrid();
-  await renderMemberDashboard();
+  paintCalendarGridFromList(memberCache?.schedules || latestSchedulesCache || []);
+  repaintMemberFromCache();
 }
 function paintCalendarGridFromList(schedules) {
   const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -4730,15 +4789,14 @@ async function renderCalendarGrid() {
   const schedules = await getSchedules();
   paintCalendarGridFromList(schedules);
 }
-async function selectCalDay(dateStr) {
+function selectCalDay(dateStr) {
   selectedCalDate = (selectedCalDate === dateStr) ? null : dateStr;
-  await renderCalendarGrid();
-  await renderMemberDashboard();
+  paintCalendarGridFromList(memberCache?.schedules || latestSchedulesCache || []);
+  repaintMemberFromCache();
 }
 
-async function openNotificationModal() {
-  const notifs = await getNotifications();
-  const noticeNotifs = notifs.filter(n => n.source_type === 'notice');
+function paintNotificationList(notifs) {
+  const noticeNotifs = (notifs || []).filter(n => n.source_type === 'notice');
   const readIds = getReadNotifIds();
   document.getElementById('notificationListBox').innerHTML = noticeNotifs.length
     ? noticeNotifs.map(n => {
@@ -4753,46 +4811,43 @@ async function openNotificationModal() {
           </div>`;
       }).join('')
     : `<p class="py-4 text-center text-slate-400">${escapeHtml(t('no_announcements'))}</p>`;
+}
+
+async function openNotificationModal() {
+  if (lastMemberSnap?.notifs) {
+    paintNotificationList(lastMemberSnap.notifs);
+    openModal('notificationModal');
+    if (!IS_DEMO) {
+      getNotifications().then(fresh => {
+        if (lastMemberSnap) lastMemberSnap.notifs = fresh;
+        paintNotificationList(fresh);
+      }).catch(() => {});
+    }
+    return;
+  }
+  const notifs = await getNotifications();
+  paintNotificationList(notifs);
   openModal('notificationModal');
 }
 function markSingleNotifRead(id) {
   const ids = getReadNotifIds();
-  if (!ids.includes(id)) { ids.push(id); setReadNotifIds(ids); renderMemberDashboard(); openNotificationModal(); }
+  if (!ids.includes(id)) {
+    ids.push(id);
+    setReadNotifIds(ids);
+    repaintMemberFromCache();
+    if (lastMemberSnap?.notifs) paintNotificationList(lastMemberSnap.notifs);
+  }
 }
 async function markAllNotificationsRead() {
-  const notifs = await getNotifications();
+  const notifs = lastMemberSnap?.notifs || await getNotifications();
   setReadNotifIds(notifs.map(n => n.id));
-  await renderMemberDashboard();
+  repaintMemberFromCache();
   closeModal('notificationModal');
 }
 
-async function openFamilyCheckinModal() {
-  const venues = await getVenues();
-  const vSel = document.getElementById('memberCheckinVenue');
-  vSel.innerHTML = venues.map(v => `<option value="${v.name}" ${String(v.id) === String(QR_VENUE_PARAM) ? 'selected' : ''}>${v.name}</option>`).join('');
-  const isVenueLocked = IS_QR_MODE && !!QR_VENUE_PARAM;
-  vSel.disabled = isVenueLocked;
-  vSel.classList.toggle('sel-locked', isVenueLocked);
-  vSel.classList.toggle('sel-arrow-fix', !isVenueLocked);
-
-  const today = getTodayRiyadh();
-  document.getElementById('checkinTodayDateLabel').textContent = `${t('start_date')}: ${formatHumanDate(today)}`;
-
-  let students = [], logs = [];
-  if (IS_DEMO) {
-    students = demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id) && s.is_active !== false);
-    logs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(currentFamily.id) && l.attended_date === today);
-  } else {
-    const [sRes, lRes] = await Promise.all([
-      sb.from('students').select('*').eq('family_id', currentFamily.id),
-      sb.from('attendance_logs').select('*').eq('family_id', currentFamily.id).eq('attended_date', today)
-    ]);
-    students = (sRes.data || []).filter(s => s.is_active !== false);
-    logs = lRes.data || [];
-  }
-
-  document.getElementById('checkinCheckboxesList').innerHTML = students.map(s => {
-    const already = logs.some(l => String(l.student_id) === String(s.id));
+function paintFamilyCheckinOptions(students, logs) {
+  document.getElementById('checkinCheckboxesList').innerHTML = (students || []).map(s => {
+    const already = (logs || []).some(l => String(l.student_id) === String(s.id));
     const noPass = s.remaining_classes <= 0;
     const disabled = already || noPass;
     const note = already ? t('already_checked_txt') : (noPass ? t('zero_pass_txt') : `${s.remaining_classes} ${t('classes_left_txt')}`);
@@ -4807,7 +4862,58 @@ async function openFamilyCheckinModal() {
         </div>
       </label>`;
   }).join('');
+}
 
+async function openFamilyCheckinModal() {
+  const today = getTodayRiyadh();
+  document.getElementById('checkinTodayDateLabel').textContent = `${t('start_date')}: ${formatHumanDate(today)}`;
+  const vSel = document.getElementById('memberCheckinVenue');
+  const applyVenues = (venues) => {
+    vSel.innerHTML = (venues || []).map(v => `<option value="${v.name}" ${String(v.id) === String(QR_VENUE_PARAM) ? 'selected' : ''}>${v.name}</option>`).join('');
+    const isVenueLocked = IS_QR_MODE && !!QR_VENUE_PARAM;
+    vSel.disabled = isVenueLocked;
+    vSel.classList.toggle('sel-locked', isVenueLocked);
+    vSel.classList.toggle('sel-arrow-fix', !isVenueLocked);
+  };
+
+  const hasWarmCache = !IS_DEMO && memberCache?.students?.length && (masterCache.venues?.length || memberCache?.venues?.length);
+  if (hasWarmCache) {
+    applyVenues(masterCache.venues || memberCache.venues);
+    const cachedTodayLogs = (memberCache.attLogs || []).filter(l => l.attended_date === today);
+    paintFamilyCheckinOptions(memberCache.students, cachedTodayLogs);
+    document.getElementById('checkinStepSelect').classList.remove('hidden');
+    document.getElementById('checkinStepConfirm').classList.add('hidden');
+    openModal('familyCheckinModal');
+    const famId = currentFamily?.id;
+    Promise.all([
+      sb.from('students').select('*').eq('family_id', famId),
+      sb.from('attendance_logs').select('*').eq('family_id', famId).eq('attended_date', today)
+    ]).then(([sRes, lRes]) => {
+      if (!currentFamily || String(currentFamily.id) !== String(famId)) return;
+      if (document.getElementById('checkinStepSelect').classList.contains('hidden')) return;
+      const freshStudents = (sRes.data || []).filter(s => s.is_active !== false);
+      paintFamilyCheckinOptions(freshStudents, lRes.data || []);
+    }).catch(() => {});
+    return;
+  }
+
+  const venues = await getVenues();
+  applyVenues(venues);
+
+  let students = [], logs = [];
+  if (IS_DEMO) {
+    students = demoDB.students.filter(s => String(s.family_id) === String(currentFamily.id) && s.is_active !== false);
+    logs = demoDB.attendance_logs.filter(l => String(l.family_id) === String(currentFamily.id) && l.attended_date === today);
+  } else {
+    const [sRes, lRes] = await Promise.all([
+      sb.from('students').select('*').eq('family_id', currentFamily.id),
+      sb.from('attendance_logs').select('*').eq('family_id', currentFamily.id).eq('attended_date', today)
+    ]);
+    students = (sRes.data || []).filter(s => s.is_active !== false);
+    logs = lRes.data || [];
+  }
+
+  paintFamilyCheckinOptions(students, logs);
   document.getElementById('checkinStepSelect').classList.remove('hidden');
   document.getElementById('checkinStepConfirm').classList.add('hidden');
   openModal('familyCheckinModal');
@@ -8186,6 +8292,7 @@ async function logout() {
   if (lp) lp.value = '';
   if (lpin) lpin.value = '';
   currentFamily = null;
+  lastMemberSnap = null;
   currentAdmin = null;
   currentStaffToken = null;
   currentMemberToken = null;
