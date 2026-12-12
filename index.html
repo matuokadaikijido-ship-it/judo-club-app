@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261212-2135" />
+  <meta name="app-build" content="20261212-2145" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="./styles.css?v=20261212-2135" />
+  <link rel="stylesheet" href="./styles.css?v=20261212-2145" />
   <script src="./vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -8343,6 +8343,7 @@ async function logout() {
   if (lpin) lpin.value = '';
   currentFamily = null;
   lastMemberSnap = null;
+  memberCache = { cats: [], venues: [], coaches: [], schedules: [], students: [], attLogs: [] };
   currentAdmin = null;
   currentStaffToken = null;
   currentMemberToken = null;
@@ -8354,6 +8355,12 @@ async function logout() {
   localStorage.removeItem('judoMemberTab');
   clearAllSessionCaches();
   clearMasterCache('coaches');
+  ['memberStudentsList', 'memberHistoryList', 'memberHomeScheduleList', 'memberFullScheduleList', 'memberHomeAnnouncementsList', 'notificationListBox'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+  const bellBadge = document.getElementById('bellUnreadBadge');
+  if (bellBadge) { bellBadge.textContent = '0'; bellBadge.classList.add('hidden'); }
   document.getElementById('headerBellBtn').classList.add('hidden');
   const firstAlert = document.getElementById('firstLoginPwAlert');
   if (firstAlert) firstAlert.classList.add('hidden');
