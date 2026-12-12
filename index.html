@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261212-2100" />
+  <meta name="app-build" content="20261212-2135" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="./styles.css?v=20261212-2100" />
+  <link rel="stylesheet" href="./styles.css?v=20261212-2135" />
   <script src="./vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -661,11 +661,11 @@
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_venue">Venue</label>
-              <select id="finVenueFilter" onchange="renderAdminFinance()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"></select>
+              <select id="finVenueFilter" onchange="repaintAdminFinanceFromCache()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"></select>
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" data-i18n="filter_period">Period</label>
-              <select id="finPeriodFilter" onchange="renderAdminFinance()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none">
+              <select id="finPeriodFilter" onchange="repaintAdminFinanceFromCache()" class="w-full sel-arrow-fix bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none">
                 <option value="this_month" selected data-i18n="period_this_month">This Month</option>
                 <option value="last_month" data-i18n="period_last_month">Last Month</option>
                 <option value="all" data-i18n="period_all">All Time</option>
@@ -3628,7 +3628,14 @@ function setLang(lang, rerender = true) {
   renderGuides();
   if (!rerender) return;
   if (currentFamily) { repaintMemberFromCache(); paintCalendarGridFromList(memberCache?.schedules || latestSchedulesCache || []); }
-  else if (currentAdmin) renderAdminDashboard();
+  else if (currentAdmin) {
+    renderAdminHomeCheckin();
+    renderAdminAttendanceLogs();
+    renderAdminDirectory();
+    if (isOwnerOrCoOwner()) repaintAdminFinanceFromCache();
+    renderAdminSchedules();
+    renderAdminSettings();
+  }
   else renderPublicHome();
 }
 
@@ -5873,7 +5880,8 @@ async function saveEditedAttendance() {
       const idx = demoDB.attendance_logs.findIndex(x => String(x.id) === String(id));
       if (idx > -1) demoDB.attendance_logs[idx] = { ...demoDB.attendance_logs[idx], ...payload };
     } else {
-      await sb.from('attendance_logs').update(payload).eq('id', id);
+      const { error } = await sb.from('attendance_logs').update(payload).eq('id', id);
+      if (error) return showToast('Error', error.message);
     }
     closeModal('editAttendanceModal');
     await refreshAdminCoreData();
@@ -5982,20 +5990,33 @@ async function openStudentDetailModal(studentId) {
 }
 
 async function adminResetFamilyPin() {
+  if (isBusyAction || !isOwnerOrCoOwner()) return;
   const familyId = document.getElementById('editStFamilyId').value;
   const pinEl = document.getElementById('adminNewPinInput');
   const newPin = pinEl.value.trim();
   if (!/^\d{4}$/.test(newPin)) { pinEl.classList.add('input-error'); return; }
-  if (IS_DEMO) {
-    const fam = demoDB.families.find(f => String(f.id) === String(familyId));
-    if (fam) fam.pin_code = newPin;
-  } else {
-    await sb.from('families').update({ pin_code: newPin }).eq('id', familyId);
+  isBusyAction = true;
+  try {
+    if (IS_DEMO) {
+      const fam = demoDB.families.find(f => String(f.id) === String(familyId));
+      if (fam) fam.pin_code = newPin;
+    } else {
+      const { error } = await sb.from('families').update({ pin_code: newPin }).eq('id', familyId);
+      if (error) return showToast('Error', error.message);
+      cachedAllStudents.forEach(s => {
+        if (String(s.family_id) === String(familyId)) {
+          s.pin_code = newPin;
+          if (s.families) s.families.pin_code = newPin;
+        }
+      });
+    }
+    document.getElementById('editStPinDisplay').textContent = `PIN: ${newPin}`;
+    pinEl.value = '';
+    pinEl.classList.remove('input-error');
+    showToast('PIN Reset', `New PIN: ${newPin}`);
+  } finally {
+    isBusyAction = false;
   }
-  document.getElementById('editStPinDisplay').textContent = `PIN: ${newPin}`;
-  pinEl.value = '';
-  pinEl.classList.remove('input-error');
-  showToast('PIN Reset', `New PIN: ${newPin}`);
 }
 
 function openAdminTransferChildModal() {
@@ -6057,12 +6078,18 @@ async function saveStudentDetails() {
       if (fam) fam.phone = phone;
       demoDB.students.filter(s => String(s.family_id) === String(famId)).forEach(s => s.contact_phone = phone);
     } else {
-      const [{ error }] = await Promise.all([
+      const [r1, r2, r3] = await Promise.all([
         sb.from('students').update(payload).eq('id', id),
         sb.from('families').update({ phone }).eq('id', famId),
         sb.from('students').update({ contact_phone: phone }).eq('family_id', famId)
       ]);
-      if (error) return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', error.message);
+      const err = r1.error || r2.error || r3.error;
+      if (err) {
+        const msg = /duplicate|unique/i.test(err.message || '')
+          ? (currentLang === 'ja' ? 'この電話番号はすでに別の家族アカウントで登録されています。' : 'This phone number is already used by another family.')
+          : err.message;
+        return triggerFormValidationError('saveStDetailBtn', 'saveStDetailError', msg, /duplicate|unique/i.test(err.message || '') ? [phoneEl] : []);
+      }
     }
     closeModal('studentDetailModal');
     await refreshAdminCoreData();
@@ -6083,7 +6110,10 @@ async function softDeleteStudent() {
   try {
     const id = document.getElementById('editStId').value;
     if (IS_DEMO) { const st = demoDB.students.find(x => String(x.id) === String(id)); if (st) st.is_active = false; }
-    else await sb.from('students').update({ is_active: false }).eq('id', id);
+    else {
+      const { error } = await sb.from('students').update({ is_active: false }).eq('id', id);
+      if (error) return showToast('Error', error.message);
+    }
     closeModal('studentDetailModal');
     await refreshAdminCoreData();
     await Promise.all([renderAdminHomeCheckin(), renderAdminDirectory()]);
@@ -7106,8 +7136,21 @@ async function confirmLinkPrepaidToStudent(studentId) {
   }
 }
 
+let cachedAuditLogs = [];
+let cachedFinanceVenues = [];
+
+function repaintAdminFinanceFromCache() {
+  if (!cachedFinanceVenues.length && masterCache.venues?.length) cachedFinanceVenues = masterCache.venues;
+  if (!cachedFinanceVenues.length && !IS_DEMO) {
+    renderAdminFinance();
+    return;
+  }
+  paintAdminFinanceUI(cachedFinanceVenues.length ? cachedFinanceVenues : (IS_DEMO ? demoDB.venues.filter(v => v.is_active !== false) : []), cachedAuditLogs);
+}
+
 async function renderAdminFinance() {
   const venues = await getVenues();
+  cachedFinanceVenues = venues;
   let audits = [];
   if (IS_DEMO) {
     cachedPaymentLogs = demoDB.payment_logs;
@@ -7129,6 +7172,11 @@ async function renderAdminFinance() {
     cachedPrepaidPasses = ppRes.data || [];
     audits = auRes.data || [];
   }
+  cachedAuditLogs = audits;
+  paintAdminFinanceUI(venues, audits);
+}
+
+function paintAdminFinanceUI(venues, audits) {
 
   const pendingPrepaid = cachedPrepaidPasses.filter(pp => pp.status === 'pending');
   document.getElementById('finKpiPendingPrepaid').textContent = pendingPrepaid.length;
@@ -7290,15 +7338,10 @@ async function openPaymentDetailModal(paymentId) {
   const p = cachedPaymentLogs.find(x => String(x.id) === String(paymentId));
   if (!p) return;
   const canVoid = isOwnerOrCoOwner();
-  let linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(p.id));
-  if (!IS_DEMO && !p.student_id) {
-    const { data: freshPp } = await sb.from('prepaid_passes').select('*').eq('payment_log_id', p.id);
-    if (freshPp) linkedPrepaid = freshPp;
-  }
-  const breakdownHtml = linkedPrepaid.length
+  const buildBreakdownHtml = (list) => (list && list.length)
     ? `<div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200 space-y-1.5">
         <div class="font-bold text-amber-950 text-[11px]">${escapeHtml(t('pd_breakdown'))}:</div>
-        ${linkedPrepaid.map(pp => `
+        ${list.map(pp => `
           <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-amber-100">
             <span class="font-bold text-slate-900 notranslate">${escapeHtml(pp.first_name)} ${escapeHtml(pp.family_name)} (+${pp.classes_count})</span>
             ${pp.status === 'claimed'
@@ -7307,6 +7350,7 @@ async function openPaymentDetailModal(paymentId) {
           </div>`).join('')}
       </div>`
     : '';
+  const linkedPrepaid = cachedPrepaidPasses.filter(pp => String(pp.payment_log_id) === String(p.id));
 
   document.getElementById('paymentDetailBody').innerHTML = `
     <div class="bg-slate-50 p-3.5 rounded-xl space-y-1.5 border border-slate-200">
@@ -7318,7 +7362,7 @@ async function openPaymentDetailModal(paymentId) {
       <div><strong>${escapeHtml(t('pd_recorded_by'))}:</strong> ${escapeHtml(p.received_by_name || '-')}</div>
       <div><strong>${escapeHtml(t('pd_date_riyadh'))}:</strong> <span class="ltr-lock">${formatDateTimeRiyadh(p.created_at)}</span></div>
     </div>
-    ${breakdownHtml}
+    <div id="paymentDetailBreakdownBox">${buildBreakdownHtml(linkedPrepaid)}</div>
     <div id="paymentDetailReceiptBox">${IS_DEMO && p.screenshot_url ? renderReceiptViewerHtml(p.screenshot_url) : (!IS_DEMO ? `<p class="text-[11px] text-slate-400">${escapeHtml(t('pd_checking_receipt'))}</p>` : '')}</div>
     ${canVoid && !p.student_id ? `<button type="button" onclick="closeModal('paymentDetailModal'); openEditPrepaidModal('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs">${escapeHtml(t('pd_edit_prepaid_btn'))}</button>` : ''}
     ${canVoid ? `<button type="button" onclick="voidPaymentRecord('${escapeJsStr(p.id)}')" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">${escapeHtml(t('pd_void_btn'))}</button>` : ''}
@@ -7326,10 +7370,16 @@ async function openPaymentDetailModal(paymentId) {
   openModal('paymentDetailModal');
 
   if (!IS_DEMO) {
-    const { data: imgRow } = await sb.from('payment_logs').select('screenshot_url').eq('id', p.id).maybeSingle();
+    const tasks = [sb.from('payment_logs').select('screenshot_url').eq('id', p.id).maybeSingle()];
+    if (!p.student_id) tasks.push(sb.from('prepaid_passes').select('*').eq('payment_log_id', p.id));
+    const [imgRes, ppRes] = await Promise.all(tasks);
     const box = document.getElementById('paymentDetailReceiptBox');
     if (box) {
-      box.innerHTML = imgRow?.screenshot_url ? renderReceiptViewerHtml(imgRow.screenshot_url) : '';
+      box.innerHTML = imgRes?.data?.screenshot_url ? renderReceiptViewerHtml(imgRes.data.screenshot_url) : '';
+    }
+    if (ppRes?.data) {
+      const bd = document.getElementById('paymentDetailBreakdownBox');
+      if (bd) bd.innerHTML = buildBreakdownHtml(ppRes.data);
     }
   }
 }
