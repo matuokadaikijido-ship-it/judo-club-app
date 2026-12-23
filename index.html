@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="JAPAN JUDO CLUB" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="app-build" content="20261212-2145" />
+  <meta name="app-build" content="20261223-1550" />
   <meta name="description" content="Japan Judo Club Riyadh — Member Portal, Class Schedule, Pass Balance & QR Check-in." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JAPAN JUDO CLUB" />
@@ -27,7 +27,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
   <link rel="preconnect" href="https://zkzbyuplvjjwdtykcnbl.supabase.co" crossorigin />
   <title>JAPAN JUDO CLUB</title>
-  <link rel="stylesheet" href="./styles.css?v=20261212-2145" />
+  <link rel="stylesheet" href="./styles.css?v=20261223-1550" />
   <script src="./vendor/supabase.min.js?v=2" defer onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
   <style>
     html, body { overscroll-behavior-y: contain; }
@@ -2000,6 +2000,32 @@ let isStaffLoggingIn = false;
 const urlParams = new URLSearchParams(window.location.search);
 let IS_QR_MODE = urlParams.get('checkin') === '1' || urlParams.get('qr') === '1';
 const QR_VENUE_PARAM = urlParams.get('venue') || '';
+const QR_GRACE_MS = 15 * 60 * 1000;
+let qrVerifiedUntil = IS_QR_MODE ? (Date.now() + QR_GRACE_MS) : 0;
+let qrGraceTimer = null;
+function hasActiveQrSession() {
+  return IS_QR_MODE || (qrVerifiedUntil > Date.now());
+}
+function syncQrCheckinBannerVisibility() {
+  const banner = document.getElementById('qrCheckinBannerBtn');
+  if (!banner) return;
+  if (!hasActiveQrSession() || !currentFamily) {
+    banner.classList.add('hidden');
+    return;
+  }
+  const today = getTodayRiyadh();
+  const students = memberCache?.students || [];
+  const logs = memberCache?.attLogs || [];
+  const hasUnchecked = !students.length || students.some(s => !logs.some(l => String(l.student_id) === String(s.id) && l.attended_date === today));
+  banner.classList.toggle('hidden', !hasUnchecked);
+}
+if (IS_QR_MODE) {
+  qrGraceTimer = setTimeout(() => {
+    qrVerifiedUntil = 0;
+    IS_QR_MODE = false;
+    syncQrCheckinBannerVisibility();
+  }, QR_GRACE_MS + 500);
+}
 let adminTargetFamilyForSibling = null;
 let memberCache = { cats: [], venues: [], coaches: [], schedules: [], students: [], attLogs: [] };
 
@@ -2061,8 +2087,7 @@ async function claimPrepaidPassesForStudents(createdStudents) {
 function closeGiantSuccessAndClearQr() {
   closeModal('giantSuccessOverlay');
   IS_QR_MODE = false;
-  const banner = document.getElementById('qrCheckinBannerBtn');
-  if (banner) banner.classList.add('hidden');
+  syncQrCheckinBannerVisibility();
   if (window.location.search) {
     window.history.replaceState({}, document.title, window.location.pathname);
   }
@@ -4413,6 +4438,7 @@ function paintMemberDashboardUI(fam, data) {
   document.getElementById('m-bot-sched-new').classList.toggle('hidden', !hasAnyNewSched);
 
   memberCache = { cats, venues, coaches, schedules: allSchedules, students, attLogs };
+  syncQrCheckinBannerVisibility();
 
   document.getElementById('memberStudentsList').innerHTML = students.map(s => {
     const checkedToday = attLogs.some(l => String(l.student_id) === String(s.id) && l.attended_date === today);
@@ -4877,7 +4903,7 @@ async function openFamilyCheckinModal() {
   const vSel = document.getElementById('memberCheckinVenue');
   const applyVenues = (venues) => {
     vSel.innerHTML = (venues || []).map(v => `<option value="${v.name}" ${String(v.id) === String(QR_VENUE_PARAM) ? 'selected' : ''}>${v.name}</option>`).join('');
-    const isVenueLocked = IS_QR_MODE && !!QR_VENUE_PARAM;
+    const isVenueLocked = hasActiveQrSession() && !!QR_VENUE_PARAM;
     vSel.disabled = isVenueLocked;
     vSel.classList.toggle('sel-locked', isVenueLocked);
     vSel.classList.toggle('sel-arrow-fix', !isVenueLocked);
@@ -8343,6 +8369,9 @@ async function logout() {
   if (lpin) lpin.value = '';
   currentFamily = null;
   lastMemberSnap = null;
+  IS_QR_MODE = false;
+  qrVerifiedUntil = 0;
+  if (qrGraceTimer) { clearTimeout(qrGraceTimer); qrGraceTimer = null; }
   memberCache = { cats: [], venues: [], coaches: [], schedules: [], students: [], attLogs: [] };
   currentAdmin = null;
   currentStaffToken = null;
